@@ -15,9 +15,9 @@ const impactMetrics = [
 	},
 	{
 		label: 'Certifications',
-		value: '10 Active',
-		badge: '+1 SECURITY+ · NOV 2026',
-		subtext: 'CompTIA Security+ SY0-701',
+		value: '11 Active',
+		badge: '+1 CSIS · NOV 2026',
+		subtext: 'CompTIA CIOS & CSIS Stacks',
 		accent: 'emerald',
 	},
 	{
@@ -69,6 +69,17 @@ const stackCerts = {
 		description: 'Earned by stacking CompTIA A+ and Network+—validating end-to-end operational mastery spanning physical hosts, OS tiers, and complex network infrastructure.',
 		tags: ['A+ + Network+ Stack', 'Infrastructure Ops', 'Systems & Network Mastery'],
 		verificationUrl: 'https://www.credly.com/badges/42b705f3-02ad-4397-bb7a-e8a4099e9c58',
+	},
+	compTiaCsis: {
+		id: 'comptia-csis',
+		code: 'STACKABLE CREDENTIAL',
+		title: 'CompTIA Secure Infrastructure Specialist (CSIS)',
+		issuer: 'CompTIA',
+		date: 'Nov 2026',
+		statusBadge: 'STACK UNLOCKED',
+		description: 'Earned by holding CompTIA A+, Network+, and Security+—validating secure infrastructure expertise across endpoints, networks, and cybersecurity operations.',
+		tags: ['A+ + Network+ + Security+', 'Secure Infrastructure', 'Systems & Security Mastery'],
+		verificationUrl: '',
 	},
 };
 
@@ -369,6 +380,15 @@ const toolkitDomains = [
 		  "hasCredential": [
 		    {
 		      "@type": "EducationalOccupationalCredential",
+		      "name": "CompTIA Secure Infrastructure Specialist (CSIS)",
+		      "credentialCategory": "certification",
+		      "recognizedBy": {
+		        "@type": "Organization",
+		        "name": "CompTIA"
+		      }
+		    },
+		    {
+		      "@type": "EducationalOccupationalCredential",
 		      "name": "CompTIA Security+",
 		      "credentialCategory": "certification",
 		      "recognizedBy": {
@@ -495,7 +515,7 @@ const toolkitDomains = [
 						<span class="telemetry-item"><span class="k">ROLE:</span> <strong class="v">NET_ENGINEER</strong></span>
 						<span class="telemetry-item"><span class="k">SITES:</span> <strong class="v-accent">70+ ONLINE</strong></span>
 						<span class="telemetry-item"><span class="k">DATA_CENTERS:</span> <strong class="v-accent">2 ACTIVE</strong></span>
-						<span class="telemetry-item"><span class="k">CERT_STACK:</span> <strong class="v-cios">SECURITY_PLUS & CIOS_ACTIVE</strong></span>
+						<span class="telemetry-item"><span class="k">CERT_STACK:</span> <strong class="v-cios">CSIS & CIOS_ACTIVE</strong></span>
 					</div>
 				</header>
 
@@ -533,7 +553,7 @@ const toolkitDomains = [
 							<span class="meta-chip">📍 SF Bay Area</span>
 							<span class="meta-chip">🎓 B.S. Math-CS (UCSD)</span>
 							<span class="meta-chip">🎓 M.S. ITM (WGU '27)</span>
-							<span class="meta-chip chip-highlight">🛡️ CompTIA CIOS Stack</span>
+							<span class="meta-chip chip-highlight">🛡️ CompTIA CIOS & CSIS</span>
 							<span class="meta-chip chip-highlight">🔒 Fortinet NSE 1-3</span>
 						</div>
 
@@ -581,7 +601,7 @@ const toolkitDomains = [
 						</div>
 						<div class="celebration-badge">
 							<span class="celebration-icon">⚡</span>
-							<span>Passed CompTIA Security+ (SY0-701) · Nov 2026</span>
+							<span>Passed Security+ · Unlocked CompTIA CSIS Stack (Nov 2026)</span>
 						</div>
 					</div>
 
@@ -704,6 +724,44 @@ const toolkitDomains = [
 										<span class="cert-pending-pill cios-pending">
 											<span class="pulse-dot-cyan"></span>
 											<span>Stack Active · Verification Link Syncing</span>
+										</span>
+									)}
+								</div>
+							</div>
+
+							<!-- Stacked Result: CSIS (A+ + Network+ + Security+) -->
+							<div class="stack-card cert-node cert-cios-unlocked stack-csis-slot" id="cert-csis">
+								<div class="cert-card-header">
+									<span class="cert-code cios-code">{stackCerts.compTiaCsis.code}</span>
+									<span class="cert-status-pill status-cios">{stackCerts.compTiaCsis.statusBadge}</span>
+								</div>
+								<div class="cert-emblem-wrap">
+									<div class="cert-icon-circle cios-icon">
+										<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+									</div>
+									<div class="cert-title-group">
+										<h3 class="cert-title title-cios">{stackCerts.compTiaCsis.title}</h3>
+										<span class="cert-meta">{stackCerts.compTiaCsis.issuer} · {stackCerts.compTiaCsis.date}</span>
+									</div>
+								</div>
+								<p class="cert-desc">{stackCerts.compTiaCsis.description}</p>
+								<div class="cert-tag-list">
+									{stackCerts.compTiaCsis.tags.map((tag) => (
+										<span class="cert-tag tag-cios">{tag}</span>
+									))}
+								</div>
+								<div class="cert-action-wrap">
+									{stackCerts.compTiaCsis.verificationUrl ? (
+										<span class="verify-pill-wrapper">
+											<a href={stackCerts.compTiaCsis.verificationUrl} target="_blank" rel="noopener noreferrer" class="cert-verify-link">
+												<span>Verify Credential</span>
+												<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+											</a>
+										</span>
+									) : (
+										<span class="cert-pending-pill cios-pending">
+											<span class="pulse-dot-cyan"></span>
+											<span>Verification Link Pending</span>
 										</span>
 									)}
 								</div>
@@ -1403,6 +1461,9 @@ const toolkitDomains = [
 				border: 2px solid rgba(52, 211, 153, 0.65);
 				background: linear-gradient(165deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.9) 100%);
 				box-shadow: 0 0 32px rgba(16, 185, 129, 0.22);
+			}
+			.stack-csis-slot {
+				grid-column: 5;
 			}
 			.cert-card-header {
 				display: flex;
@@ -2184,6 +2245,9 @@ const toolkitDomains = [
 				.stack-flow-grid {
 					grid-template-columns: 1fr;
 					gap: 1rem;
+				}
+				.stack-csis-slot {
+					grid-column: auto;
 				}
 				.flow-connector-cell {
 					width: 100%;
