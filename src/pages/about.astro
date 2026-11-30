@@ -54,10 +54,21 @@ const stackCerts = {
 		title: 'CompTIA Network+',
 		issuer: 'CompTIA',
 		date: 'Oct 2026',
-		statusBadge: 'NEW · PASSED OCT 2026',
+		statusBadge: 'PASSED OCT 2026',
 		description: 'Routing, switching, VLAN segmentation, IP addressing, wireless standards, network hardening, and high-availability architecture.',
 		tags: ['Routing & Switching', 'VLANs & Subnets', 'Network Hardening', 'High Availability'],
 		verificationUrl: 'https://www.credly.com/badges/be369d7e-f2eb-4872-92b4-7c641a5f419d',
+	},
+	compTiaSec: {
+		id: 'comptia-sec',
+		code: 'SY0-701',
+		title: 'CompTIA Security+',
+		issuer: 'CompTIA',
+		date: 'Nov 2026',
+		statusBadge: 'NEW · PASSED NOV 2026',
+		description: 'Threats, vulnerabilities, and mitigations; security architecture; identity and access management; security operations; and governance, risk, and compliance.',
+		tags: ['Threats & Mitigations', 'Security Architecture', 'Identity & Access', 'Security Operations / GRC'],
+		verificationUrl: '',
 	},
 	compTiaCios: {
 		id: 'comptia-cios',
@@ -84,16 +95,6 @@ const stackCerts = {
 };
 
 const secondaryCerts = [
-	{
-		id: 'security-plus',
-		title: 'CompTIA Security+',
-		issuer: 'CompTIA',
-		date: 'Nov 2026',
-		badge: 'SY0-701',
-		description: 'Threats, vulnerabilities, and mitigations; security architecture; identity and access management; security operations; and governance, risk, and compliance.',
-		verificationUrl: '',
-		isRoadmap: false,
-	},
 	{
 		id: 'fortinet-nse-1',
 		title: 'Fortinet NSE 1',
@@ -607,6 +608,7 @@ const toolkitDomains = [
 
 					<!-- Visual CompTIA Stack Flow Diagram -->
 					<div class="stack-visualizer-container">
+						<!-- Row 1: A+ + Network+ → CIOS -->
 						<div class="stack-flow-grid">
 							<!-- Stack Node 1: A+ -->
 							<div class="stack-card cert-node" id="cert-a-plus">
@@ -646,11 +648,11 @@ const toolkitDomains = [
 								<div class="connector-line-right"></div>
 							</div>
 
-							<!-- Stack Node 2: Network+ (Passed Oct 2026) -->
-							<div class="stack-card cert-node cert-highlight-net" id="cert-net-plus">
+							<!-- Stack Node 2: Network+ -->
+							<div class="stack-card cert-node" id="cert-net-plus">
 								<div class="cert-card-header">
 									<span class="cert-code">{stackCerts.compTiaNet.code}</span>
-									<span class="cert-status-pill status-new">{stackCerts.compTiaNet.statusBadge}</span>
+									<span class="cert-status-pill status-verified">{stackCerts.compTiaNet.statusBadge}</span>
 								</div>
 								<div class="cert-emblem-wrap">
 									<div class="cert-icon-circle net-icon">
@@ -668,23 +670,16 @@ const toolkitDomains = [
 									))}
 								</div>
 								<div class="cert-action-wrap">
-									{stackCerts.compTiaNet.verificationUrl ? (
-										<span class="verify-pill-wrapper">
-											<a href={stackCerts.compTiaNet.verificationUrl} target="_blank" rel="noopener noreferrer" class="cert-verify-link">
-												<span>Verify Credential</span>
-												<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-											</a>
-										</span>
-									) : (
-										<span class="cert-pending-pill">
-											<span class="pulse-dot"></span>
-											<span>Issued Oct 2026 · Verification Link Syncing</span>
-										</span>
-									)}
+									<span class="verify-pill-wrapper">
+										<a href={stackCerts.compTiaNet.verificationUrl} target="_blank" rel="noopener noreferrer" class="cert-verify-link">
+											<span>Verify Credential</span>
+											<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+										</a>
+									</span>
 								</div>
 							</div>
 
-							<!-- Connector: Equals/Arrow (➔) Operator -->
+							<!-- Connector: Arrow (➔) Operator -->
 							<div class="flow-connector-cell" aria-hidden="true">
 								<div class="connector-line-left"></div>
 								<div class="operator-badge stack-arrow-badge" title="Stacks into">➔</div>
@@ -728,9 +723,62 @@ const toolkitDomains = [
 									)}
 								</div>
 							</div>
+						</div>
 
-							<!-- Stacked Result: CSIS (A+ + Network+ + Security+) -->
-							<div class="stack-card cert-node cert-cios-unlocked stack-csis-slot" id="cert-csis">
+						<!-- Bridge: CIOS stack + Security+ → CSIS -->
+						<div class="stack-path-bridge" aria-hidden="true">
+							<div class="operator-badge plus-badge" title="Stacked with Security+">+</div>
+						</div>
+
+						<!-- Row 2: Security+ → CSIS -->
+						<div class="stack-flow-grid stack-flow-csis">
+							<!-- Stack Node: Security+ (NEW · Nov 2026) -->
+							<div class="stack-card cert-node cert-highlight-net" id="cert-sec-plus">
+								<div class="cert-card-header">
+									<span class="cert-code">{stackCerts.compTiaSec.code}</span>
+									<span class="cert-status-pill status-new">{stackCerts.compTiaSec.statusBadge}</span>
+								</div>
+								<div class="cert-emblem-wrap">
+									<div class="cert-icon-circle net-icon">
+										<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+									</div>
+									<div class="cert-title-group">
+										<h3 class="cert-title">{stackCerts.compTiaSec.title}</h3>
+										<span class="cert-meta">{stackCerts.compTiaSec.issuer} · {stackCerts.compTiaSec.date}</span>
+									</div>
+								</div>
+								<p class="cert-desc">{stackCerts.compTiaSec.description}</p>
+								<div class="cert-tag-list">
+									{stackCerts.compTiaSec.tags.map((tag) => (
+										<span class="cert-tag tag-net">{tag}</span>
+									))}
+								</div>
+								<div class="cert-action-wrap">
+									{stackCerts.compTiaSec.verificationUrl ? (
+										<span class="verify-pill-wrapper">
+											<a href={stackCerts.compTiaSec.verificationUrl} target="_blank" rel="noopener noreferrer" class="cert-verify-link">
+												<span>Verify Credential</span>
+												<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+											</a>
+										</span>
+									) : (
+										<span class="cert-pending-pill">
+											<span class="pulse-dot"></span>
+											<span>Verification Link Pending</span>
+										</span>
+									)}
+								</div>
+							</div>
+
+							<!-- Connector: Arrow (➔) Operator -->
+							<div class="flow-connector-cell" aria-hidden="true">
+								<div class="connector-line-left"></div>
+								<div class="operator-badge stack-arrow-badge" title="Stacks into">➔</div>
+								<div class="connector-line-right"></div>
+							</div>
+
+							<!-- Stacked Result: CSIS -->
+							<div class="stack-card cert-node cert-cios-unlocked" id="cert-csis">
 								<div class="cert-card-header">
 									<span class="cert-code cios-code">{stackCerts.compTiaCsis.code}</span>
 									<span class="cert-status-pill status-cios">{stackCerts.compTiaCsis.statusBadge}</span>
@@ -1429,12 +1477,26 @@ const toolkitDomains = [
 			}
 			.stack-visualizer-container {
 				margin-bottom: 2rem;
+				display: flex;
+				flex-direction: column;
+				gap: 0.75rem;
 			}
 			.stack-flow-grid {
 				display: grid;
 				grid-template-columns: 1fr auto 1.05fr auto 1.25fr;
 				align-items: center;
 				gap: 0.75rem;
+			}
+			.stack-flow-csis {
+				grid-template-columns: 1fr auto 1.25fr;
+				max-width: 72%;
+				margin-left: auto;
+			}
+			.stack-path-bridge {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				padding: 0.15rem 0;
 			}
 			.stack-card {
 				background: rgba(20, 27, 49, 0.75);
@@ -1461,9 +1523,6 @@ const toolkitDomains = [
 				border: 2px solid rgba(52, 211, 153, 0.65);
 				background: linear-gradient(165deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.9) 100%);
 				box-shadow: 0 0 32px rgba(16, 185, 129, 0.22);
-			}
-			.stack-csis-slot {
-				grid-column: 5;
 			}
 			.cert-card-header {
 				display: flex;
@@ -2242,12 +2301,12 @@ const toolkitDomains = [
 				.bento-hero-row {
 					grid-template-columns: 1fr;
 				}
-				.stack-flow-grid {
+				.stack-flow-grid,
+				.stack-flow-csis {
 					grid-template-columns: 1fr;
 					gap: 1rem;
-				}
-				.stack-csis-slot {
-					grid-column: auto;
+					max-width: none;
+					margin-left: 0;
 				}
 				.flow-connector-cell {
 					width: 100%;
@@ -2255,6 +2314,9 @@ const toolkitDomains = [
 				}
 				.operator-badge {
 					transform: rotate(90deg);
+				}
+				.stack-path-bridge .operator-badge {
+					transform: none;
 				}
 				.secondary-certs-grid {
 					grid-template-columns: repeat(2, 1fr);
