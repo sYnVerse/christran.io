@@ -15,9 +15,9 @@ const impactMetrics = [
 	},
 	{
 		label: 'Certifications',
-		value: '9 Active',
-		badge: '+3 FORTINET · OCT 2026',
-		subtext: 'Fortinet NSE & CompTIA CIOS',
+		value: '11 Active',
+		badge: '+1 CSIS · NOV 2026',
+		subtext: 'CompTIA CIOS & CSIS Stacks',
 		accent: 'emerald',
 	},
 	{
@@ -54,10 +54,21 @@ const stackCerts = {
 		title: 'CompTIA Network+',
 		issuer: 'CompTIA',
 		date: 'Oct 2026',
-		statusBadge: 'NEW · PASSED OCT 2026',
+		statusBadge: 'PASSED OCT 2026',
 		description: 'Routing, switching, VLAN segmentation, IP addressing, wireless standards, network hardening, and high-availability architecture.',
 		tags: ['Routing & Switching', 'VLANs & Subnets', 'Network Hardening', 'High Availability'],
 		verificationUrl: 'https://www.credly.com/badges/be369d7e-f2eb-4872-92b4-7c641a5f419d',
+	},
+	compTiaSec: {
+		id: 'comptia-sec',
+		code: 'SY0-701',
+		title: 'CompTIA Security+',
+		issuer: 'CompTIA',
+		date: 'Nov 2026',
+		statusBadge: 'NEW · PASSED NOV 2026',
+		description: 'Threats, vulnerabilities, and mitigations; security architecture; identity and access management; security operations; and governance, risk, and compliance.',
+		tags: ['Threats & Mitigations', 'Security Architecture', 'Identity & Access', 'Security Operations / GRC'],
+		verificationUrl: '',
 	},
 	compTiaCios: {
 		id: 'comptia-cios',
@@ -69,6 +80,17 @@ const stackCerts = {
 		description: 'Earned by stacking CompTIA A+ and Network+—validating end-to-end operational mastery spanning physical hosts, OS tiers, and complex network infrastructure.',
 		tags: ['A+ + Network+ Stack', 'Infrastructure Ops', 'Systems & Network Mastery'],
 		verificationUrl: 'https://www.credly.com/badges/42b705f3-02ad-4397-bb7a-e8a4099e9c58',
+	},
+	compTiaCsis: {
+		id: 'comptia-csis',
+		code: 'STACKABLE CREDENTIAL',
+		title: 'CompTIA Secure Infrastructure Specialist (CSIS)',
+		issuer: 'CompTIA',
+		date: 'Nov 2026',
+		statusBadge: 'STACK UNLOCKED',
+		description: 'Earned by holding CompTIA A+, Network+, and Security+—validating secure infrastructure expertise across endpoints, networks, and cybersecurity operations.',
+		tags: ['A+ + Network+ + Security+', 'Secure Infrastructure', 'Systems & Security Mastery'],
+		verificationUrl: '',
 	},
 };
 
@@ -136,16 +158,6 @@ const secondaryCerts = [
 		description: 'Networking protocols, Linux/Windows administration, system security, and troubleshooting customer escalations.',
 		verificationUrl: 'https://www.coursera.org/account/accomplishments/professional-cert/4YFTG9CZXK29',
 		isRoadmap: false,
-	},
-	{
-		id: 'security-plus',
-		title: 'CompTIA Security+ (→ CSIS)',
-		issuer: 'Next Target on Roadmap',
-		date: 'Target: Nov 2026',
-		badge: 'NEXT STACK TARGET',
-		description: 'Completes the CompTIA Secure Infrastructure Specialist (CSIS) stack alongside A+ and Network+.',
-		verificationUrl: '',
-		isRoadmap: true,
 	},
 ];
 
@@ -369,6 +381,24 @@ const toolkitDomains = [
 		  "hasCredential": [
 		    {
 		      "@type": "EducationalOccupationalCredential",
+		      "name": "CompTIA Secure Infrastructure Specialist (CSIS)",
+		      "credentialCategory": "certification",
+		      "recognizedBy": {
+		        "@type": "Organization",
+		        "name": "CompTIA"
+		      }
+		    },
+		    {
+		      "@type": "EducationalOccupationalCredential",
+		      "name": "CompTIA Security+",
+		      "credentialCategory": "certification",
+		      "recognizedBy": {
+		        "@type": "Organization",
+		        "name": "CompTIA"
+		      }
+		    },
+		    {
+		      "@type": "EducationalOccupationalCredential",
 		      "name": "Fortinet NSE 3 Certified in Cybersecurity",
 		      "credentialCategory": "certification",
 		      "url": "https://www.credly.com/badges/55adaa15-0224-47a4-bc34-635dbe629287",
@@ -486,7 +516,7 @@ const toolkitDomains = [
 						<span class="telemetry-item"><span class="k">ROLE:</span> <strong class="v">NET_ENGINEER</strong></span>
 						<span class="telemetry-item"><span class="k">SITES:</span> <strong class="v-accent">70+ ONLINE</strong></span>
 						<span class="telemetry-item"><span class="k">DATA_CENTERS:</span> <strong class="v-accent">2 ACTIVE</strong></span>
-						<span class="telemetry-item"><span class="k">CERT_STACK:</span> <strong class="v-cios">CIOS & NSE_ACTIVE</strong></span>
+						<span class="telemetry-item"><span class="k">CERT_STACK:</span> <strong class="v-cios">CSIS & CIOS_ACTIVE</strong></span>
 					</div>
 				</header>
 
@@ -524,7 +554,7 @@ const toolkitDomains = [
 							<span class="meta-chip">📍 SF Bay Area</span>
 							<span class="meta-chip">🎓 B.S. Math-CS (UCSD)</span>
 							<span class="meta-chip">🎓 M.S. ITM (WGU '27)</span>
-							<span class="meta-chip chip-highlight">🛡️ CompTIA CIOS Stack</span>
+							<span class="meta-chip chip-highlight">🛡️ CompTIA CIOS & CSIS</span>
 							<span class="meta-chip chip-highlight">🔒 Fortinet NSE 1-3</span>
 						</div>
 
@@ -572,12 +602,13 @@ const toolkitDomains = [
 						</div>
 						<div class="celebration-badge">
 							<span class="celebration-icon">⚡</span>
-							<span>Earned Fortinet NSE 1-3 · Unlocked CompTIA CIOS Stack (Oct 2026)</span>
+							<span>Passed Security+ · Unlocked CompTIA CSIS Stack (Nov 2026)</span>
 						</div>
 					</div>
 
 					<!-- Visual CompTIA Stack Flow Diagram -->
 					<div class="stack-visualizer-container">
+						<!-- Row 1: A+ + Network+ → CIOS -->
 						<div class="stack-flow-grid">
 							<!-- Stack Node 1: A+ -->
 							<div class="stack-card cert-node" id="cert-a-plus">
@@ -617,11 +648,11 @@ const toolkitDomains = [
 								<div class="connector-line-right"></div>
 							</div>
 
-							<!-- Stack Node 2: Network+ (Passed Oct 2026) -->
-							<div class="stack-card cert-node cert-highlight-net" id="cert-net-plus">
+							<!-- Stack Node 2: Network+ -->
+							<div class="stack-card cert-node" id="cert-net-plus">
 								<div class="cert-card-header">
 									<span class="cert-code">{stackCerts.compTiaNet.code}</span>
-									<span class="cert-status-pill status-new">{stackCerts.compTiaNet.statusBadge}</span>
+									<span class="cert-status-pill status-verified">{stackCerts.compTiaNet.statusBadge}</span>
 								</div>
 								<div class="cert-emblem-wrap">
 									<div class="cert-icon-circle net-icon">
@@ -639,23 +670,16 @@ const toolkitDomains = [
 									))}
 								</div>
 								<div class="cert-action-wrap">
-									{stackCerts.compTiaNet.verificationUrl ? (
-										<span class="verify-pill-wrapper">
-											<a href={stackCerts.compTiaNet.verificationUrl} target="_blank" rel="noopener noreferrer" class="cert-verify-link">
-												<span>Verify Credential</span>
-												<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-											</a>
-										</span>
-									) : (
-										<span class="cert-pending-pill">
-											<span class="pulse-dot"></span>
-											<span>Issued Oct 2026 · Verification Link Syncing</span>
-										</span>
-									)}
+									<span class="verify-pill-wrapper">
+										<a href={stackCerts.compTiaNet.verificationUrl} target="_blank" rel="noopener noreferrer" class="cert-verify-link">
+											<span>Verify Credential</span>
+											<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+										</a>
+									</span>
 								</div>
 							</div>
 
-							<!-- Connector: Equals/Arrow (➔) Operator -->
+							<!-- Connector: Arrow (➔) Operator -->
 							<div class="flow-connector-cell" aria-hidden="true">
 								<div class="connector-line-left"></div>
 								<div class="operator-badge stack-arrow-badge" title="Stacks into">➔</div>
@@ -695,6 +719,97 @@ const toolkitDomains = [
 										<span class="cert-pending-pill cios-pending">
 											<span class="pulse-dot-cyan"></span>
 											<span>Stack Active · Verification Link Syncing</span>
+										</span>
+									)}
+								</div>
+							</div>
+						</div>
+
+						<!-- Bridge: CIOS stack + Security+ → CSIS -->
+						<div class="stack-path-bridge" aria-hidden="true">
+							<div class="operator-badge plus-badge" title="Stacked with Security+">+</div>
+						</div>
+
+						<!-- Row 2: Security+ → CSIS -->
+						<div class="stack-flow-grid stack-flow-csis">
+							<!-- Stack Node: Security+ (NEW · Nov 2026) -->
+							<div class="stack-card cert-node cert-highlight-net" id="cert-sec-plus">
+								<div class="cert-card-header">
+									<span class="cert-code">{stackCerts.compTiaSec.code}</span>
+									<span class="cert-status-pill status-new">{stackCerts.compTiaSec.statusBadge}</span>
+								</div>
+								<div class="cert-emblem-wrap">
+									<div class="cert-icon-circle net-icon">
+										<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+									</div>
+									<div class="cert-title-group">
+										<h3 class="cert-title">{stackCerts.compTiaSec.title}</h3>
+										<span class="cert-meta">{stackCerts.compTiaSec.issuer} · {stackCerts.compTiaSec.date}</span>
+									</div>
+								</div>
+								<p class="cert-desc">{stackCerts.compTiaSec.description}</p>
+								<div class="cert-tag-list">
+									{stackCerts.compTiaSec.tags.map((tag) => (
+										<span class="cert-tag tag-net">{tag}</span>
+									))}
+								</div>
+								<div class="cert-action-wrap">
+									{stackCerts.compTiaSec.verificationUrl ? (
+										<span class="verify-pill-wrapper">
+											<a href={stackCerts.compTiaSec.verificationUrl} target="_blank" rel="noopener noreferrer" class="cert-verify-link">
+												<span>Verify Credential</span>
+												<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+											</a>
+										</span>
+									) : (
+										<span class="cert-pending-pill">
+											<span class="pulse-dot"></span>
+											<span>Verification Link Pending</span>
+										</span>
+									)}
+								</div>
+							</div>
+
+							<!-- Connector: Arrow (➔) Operator -->
+							<div class="flow-connector-cell" aria-hidden="true">
+								<div class="connector-line-left"></div>
+								<div class="operator-badge stack-arrow-badge" title="Stacks into">➔</div>
+								<div class="connector-line-right"></div>
+							</div>
+
+							<!-- Stacked Result: CSIS -->
+							<div class="stack-card cert-node cert-cios-unlocked" id="cert-csis">
+								<div class="cert-card-header">
+									<span class="cert-code cios-code">{stackCerts.compTiaCsis.code}</span>
+									<span class="cert-status-pill status-cios">{stackCerts.compTiaCsis.statusBadge}</span>
+								</div>
+								<div class="cert-emblem-wrap">
+									<div class="cert-icon-circle cios-icon">
+										<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+									</div>
+									<div class="cert-title-group">
+										<h3 class="cert-title title-cios">{stackCerts.compTiaCsis.title}</h3>
+										<span class="cert-meta">{stackCerts.compTiaCsis.issuer} · {stackCerts.compTiaCsis.date}</span>
+									</div>
+								</div>
+								<p class="cert-desc">{stackCerts.compTiaCsis.description}</p>
+								<div class="cert-tag-list">
+									{stackCerts.compTiaCsis.tags.map((tag) => (
+										<span class="cert-tag tag-cios">{tag}</span>
+									))}
+								</div>
+								<div class="cert-action-wrap">
+									{stackCerts.compTiaCsis.verificationUrl ? (
+										<span class="verify-pill-wrapper">
+											<a href={stackCerts.compTiaCsis.verificationUrl} target="_blank" rel="noopener noreferrer" class="cert-verify-link">
+												<span>Verify Credential</span>
+												<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+											</a>
+										</span>
+									) : (
+										<span class="cert-pending-pill cios-pending">
+											<span class="pulse-dot-cyan"></span>
+											<span>Verification Link Pending</span>
 										</span>
 									)}
 								</div>
@@ -1362,12 +1477,26 @@ const toolkitDomains = [
 			}
 			.stack-visualizer-container {
 				margin-bottom: 2rem;
+				display: flex;
+				flex-direction: column;
+				gap: 0.75rem;
 			}
 			.stack-flow-grid {
 				display: grid;
 				grid-template-columns: 1fr auto 1.05fr auto 1.25fr;
 				align-items: center;
 				gap: 0.75rem;
+			}
+			.stack-flow-csis {
+				grid-template-columns: 1fr auto 1.25fr;
+				max-width: 72%;
+				margin-left: auto;
+			}
+			.stack-path-bridge {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				padding: 0.15rem 0;
 			}
 			.stack-card {
 				background: rgba(20, 27, 49, 0.75);
@@ -2172,9 +2301,12 @@ const toolkitDomains = [
 				.bento-hero-row {
 					grid-template-columns: 1fr;
 				}
-				.stack-flow-grid {
+				.stack-flow-grid,
+				.stack-flow-csis {
 					grid-template-columns: 1fr;
 					gap: 1rem;
+					max-width: none;
+					margin-left: 0;
 				}
 				.flow-connector-cell {
 					width: 100%;
@@ -2182,6 +2314,9 @@ const toolkitDomains = [
 				}
 				.operator-badge {
 					transform: rotate(90deg);
+				}
+				.stack-path-bridge .operator-badge {
+					transform: none;
 				}
 				.secondary-certs-grid {
 					grid-template-columns: repeat(2, 1fr);
