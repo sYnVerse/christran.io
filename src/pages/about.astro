@@ -15,9 +15,9 @@ const impactMetrics = [
 	},
 	{
 		label: 'Certifications',
-		value: '9 Active',
-		badge: '+3 FORTINET · OCT 2026',
-		subtext: 'Fortinet NSE & CompTIA CIOS',
+		value: '10 Active',
+		badge: '+1 SECURITY+ · NOV 2026',
+		subtext: 'CompTIA Security+ SY0-701',
 		accent: 'emerald',
 	},
 	{
@@ -73,6 +73,16 @@ const stackCerts = {
 };
 
 const secondaryCerts = [
+	{
+		id: 'security-plus',
+		title: 'CompTIA Security+',
+		issuer: 'CompTIA',
+		date: 'Nov 2026',
+		badge: 'SY0-701',
+		description: 'Threats, vulnerabilities, and mitigations; security architecture; identity and access management; security operations; and governance, risk, and compliance.',
+		verificationUrl: '',
+		isRoadmap: false,
+	},
 	{
 		id: 'fortinet-nse-1',
 		title: 'Fortinet NSE 1',
@@ -136,16 +146,6 @@ const secondaryCerts = [
 		description: 'Networking protocols, Linux/Windows administration, system security, and troubleshooting customer escalations.',
 		verificationUrl: 'https://www.coursera.org/account/accomplishments/professional-cert/4YFTG9CZXK29',
 		isRoadmap: false,
-	},
-	{
-		id: 'security-plus',
-		title: 'CompTIA Security+ (→ CSIS)',
-		issuer: 'Next Target on Roadmap',
-		date: 'Target: Nov 2026',
-		badge: 'NEXT STACK TARGET',
-		description: 'Completes the CompTIA Secure Infrastructure Specialist (CSIS) stack alongside A+ and Network+.',
-		verificationUrl: '',
-		isRoadmap: true,
 	},
 ];
 
@@ -369,6 +369,15 @@ const toolkitDomains = [
 		  "hasCredential": [
 		    {
 		      "@type": "EducationalOccupationalCredential",
+		      "name": "CompTIA Security+",
+		      "credentialCategory": "certification",
+		      "recognizedBy": {
+		        "@type": "Organization",
+		        "name": "CompTIA"
+		      }
+		    },
+		    {
+		      "@type": "EducationalOccupationalCredential",
 		      "name": "Fortinet NSE 3 Certified in Cybersecurity",
 		      "credentialCategory": "certification",
 		      "url": "https://www.credly.com/badges/55adaa15-0224-47a4-bc34-635dbe629287",
@@ -486,7 +495,7 @@ const toolkitDomains = [
 						<span class="telemetry-item"><span class="k">ROLE:</span> <strong class="v">NET_ENGINEER</strong></span>
 						<span class="telemetry-item"><span class="k">SITES:</span> <strong class="v-accent">70+ ONLINE</strong></span>
 						<span class="telemetry-item"><span class="k">DATA_CENTERS:</span> <strong class="v-accent">2 ACTIVE</strong></span>
-						<span class="telemetry-item"><span class="k">CERT_STACK:</span> <strong class="v-cios">CIOS & NSE_ACTIVE</strong></span>
+						<span class="telemetry-item"><span class="k">CERT_STACK:</span> <strong class="v-cios">SECURITY_PLUS & CIOS_ACTIVE</strong></span>
 					</div>
 				</header>
 
@@ -572,7 +581,7 @@ const toolkitDomains = [
 						</div>
 						<div class="celebration-badge">
 							<span class="celebration-icon">⚡</span>
-							<span>Earned Fortinet NSE 1-3 · Unlocked CompTIA CIOS Stack (Oct 2026)</span>
+							<span>Passed CompTIA Security+ (SY0-701) · Nov 2026</span>
 						</div>
 					</div>
 
