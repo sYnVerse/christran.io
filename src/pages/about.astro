@@ -2,8 +2,17 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import NetworkCanvas from '../components/NetworkCanvas.astro';
 import { Image } from 'astro:assets';
 import profileImg from '../assets/img/profile.png';
+
+const sectionNavItems = [
+	{ id: 'overview', label: 'Overview' },
+	{ id: 'certifications', label: 'Certifications' },
+	{ id: 'story', label: 'Story' },
+	{ id: 'career', label: 'Career' },
+	{ id: 'toolkit', label: 'Toolkit' },
+];
 
 const impactMetrics = [
 	{
@@ -22,9 +31,9 @@ const impactMetrics = [
 	},
 	{
 		label: 'Experience',
-		value: '4+ Years',
-		subtext: 'Enterprise IT & NetEng',
-		badge: 'PROMOTED 2025',
+		value: '8+ Years',
+		subtext: 'Tech Ops & IT · 4+ yrs NetEng',
+		badge: '6+ YRS IT',
 		accent: 'indigo',
 	},
 	{
@@ -94,7 +103,22 @@ const stackCerts = {
 	},
 };
 
-const secondaryCerts = [
+type SecondaryCertCategory = 'fortinet' | 'ops-cloud';
+
+interface SecondaryCert {
+	id: string;
+	title: string;
+	subtitle?: string;
+	issuer: string;
+	date: string;
+	badge: string;
+	category: SecondaryCertCategory;
+	description: string;
+	verificationUrl: string;
+	isRoadmap: boolean;
+}
+
+const secondaryCerts: SecondaryCert[] = [
 	{
 		id: 'fortinet-nse-1',
 		title: 'Fortinet NSE 1',
@@ -102,6 +126,7 @@ const secondaryCerts = [
 		issuer: 'Fortinet',
 		date: 'Oct 2026',
 		badge: 'FORTINET NSE',
+		category: 'fortinet',
 		description: 'Foundational cybersecurity concepts, modern threat landscape analysis, threat intelligence, and core information security principles.',
 		verificationUrl: 'https://www.credly.com/badges/3f536388-f68d-42b1-9b34-e6853d738c94',
 		isRoadmap: false,
@@ -113,6 +138,7 @@ const secondaryCerts = [
 		issuer: 'Fortinet',
 		date: 'Oct 2026',
 		badge: 'FORTINET NSE',
+		category: 'fortinet',
 		description: 'Evolution of enterprise network defense, Next-Generation Firewall (NGFW) technical architecture, and threat mitigation mechanisms.',
 		verificationUrl: 'https://www.credly.com/badges/ae1df511-7bd5-473e-b279-999863473b1f',
 		isRoadmap: false,
@@ -124,6 +150,7 @@ const secondaryCerts = [
 		issuer: 'Fortinet',
 		date: 'Oct 2026',
 		badge: 'FORTINET NSE',
+		category: 'fortinet',
 		description: 'High-level FortiGate device operations, SSL inspection, antivirus, web filtering, application control, and IPsec/SSL VPN security policies.',
 		verificationUrl: 'https://www.credly.com/badges/55adaa15-0224-47a4-bc34-635dbe629287',
 		isRoadmap: false,
@@ -134,6 +161,7 @@ const secondaryCerts = [
 		issuer: 'PeopleCert',
 		date: '2025',
 		badge: 'ITSM',
+		category: 'ops-cloud',
 		description: 'Service value system, incident & problem management, change enablement, and organizational alignment.',
 		verificationUrl: 'https://media.licdn.com/dms/image/v2/D562DAQFBu1n8_pe09g/profile-treasury-image-shrink_800_800/profile-treasury-image-shrink_800_800/0/1737055028556?e=1793588400&v=beta&t=qQ0gX5c-F7Be76vmS1rPfCpHe-UTrjgl3bRTO2d2DT4',
 		isRoadmap: false,
@@ -145,6 +173,7 @@ const secondaryCerts = [
 		issuer: 'UKG',
 		date: 'Jul 2024',
 		badge: 'ENTERPRISE SYSTEMS',
+		category: 'ops-cloud',
 		description: 'Core system administration, security roles, enterprise workflows, and identity integration.',
 		verificationUrl: 'https://www.credential.net/35dabac7-b2f6-4b23-b70a-f03cb8d38d21#acc.KFJWudmi',
 		isRoadmap: false,
@@ -155,10 +184,17 @@ const secondaryCerts = [
 		issuer: 'Coursera / Google',
 		date: '2022',
 		badge: 'FOUNDATIONS',
+		category: 'ops-cloud',
 		description: 'Networking protocols, Linux/Windows administration, system security, and troubleshooting customer escalations.',
 		verificationUrl: 'https://www.coursera.org/account/accomplishments/professional-cert/4YFTG9CZXK29',
 		isRoadmap: false,
 	},
+];
+
+const secondaryCertFilters = [
+	{ value: 'all', label: 'All', count: secondaryCerts.length },
+	{ value: 'fortinet', label: 'Fortinet', count: secondaryCerts.filter((c) => c.category === 'fortinet').length },
+	{ value: 'ops-cloud', label: 'Operations & Cloud', count: secondaryCerts.filter((c) => c.category === 'ops-cloud').length },
 ];
 
 const storyChapters = [
@@ -168,7 +204,7 @@ const storyChapters = [
 		title: 'The Packets & The Logic',
 		summary: 'How a Mathematics-CS foundation shapes deterministic network architecture.',
 		content: [
-			'I’ve always believed that the best networks are the ones you never notice. They are the invisible arteries of modern business—quietly routing data, securing systems, and enabling seamless collaboration across distributed sites.',
+			'I’ve been building, breaking, and tinkering with PCs and home networks since I was 10—and I’ve always believed that the best networks are the ones you never notice. They are the invisible arteries of modern business, quietly routing data, securing systems, and enabling seamless collaboration across distributed sites.',
 			'My approach to systems and network engineering is heavily shaped by my background in Mathematics and Computer Science at UC San Diego. Instead of viewing systems purely as physical hardware or disjointed configuration files, I see them as graphs, algorithms, and deterministic flow systems. This mathematical lens helps me model complex traffic routing, predict bottleneck behaviors, and approach security hardening with structural rigor.',
 		],
 		takeaways: ['Graph Theory & Discrete Topology', 'Traffic Flow Modeling', 'Algorithmic Bottleneck Mitigation'],
@@ -180,9 +216,9 @@ const storyChapters = [
 		summary: 'Multi-site scale, Fortinet security, and 24/7 reliability across 70+ locations.',
 		content: [
 			'Throughout my career, I’ve had the privilege of working in environments ranging from municipal public services to tech giants, including Microsoft, Amazon, and Santa Clara County. At Santa Clara County, I individually certified and deployed 1,200+ iPads and election hardware across 100+ polling centers—instilling an unyielding appreciation for strict SLA management, operational discipline, and bulletproof deployments.',
-			'Currently, I serve as a Network Engineer at Auto-Chlor System, where I was promoted after demonstrating a track record for scalable infrastructure design and proactive automation. Today, I oversee enterprise networking across 70+ remote sites and 2 on-premises data centers, leading Fortinet firewall administration (FortiGate, FortiManager, FortiAnalyzer), VPN/cloud connectivity, physical server hosts, and central tier-3 escalations.',
+			'Currently, I serve as a Network Engineer at Auto-Chlor System (promoted in 2025 after starting as Jr. Network Engineer in 2022), overseeing enterprise networking across 70+ remote sites and 2 on-premises data centers—including Fortinet firewall administration (FortiGate, FortiManager, FortiAnalyzer), VPN/cloud connectivity, and physical server hosts. Beyond day-to-day engineering, I act as the senior technical escalation point across an 11-person IT department, mentor junior engineers, partner with the CTO and IT Manager on carrier contract negotiations (cutting telecom OpEx by 40% alongside near-zero capex Galaxy S-series fleet procurement), and led the rollout of an in-house branch DVR solution across nearly a dozen satellite sites.',
 		],
-		takeaways: ['70+ Remote Branch Sites', '2 On-Premises Data Centers', 'Fortinet Security Fabric (Gate/Manager/Analyzer)'],
+		takeaways: ['70+ Sites · 2 On-Prem Data Centers', 'Fortinet Security Fabric (Gate/Manager/Analyzer)', '-40% Telecom OpEx & 11-Person IT Escalation Lead'],
 	},
 	{
 		id: 'chapter-03',
@@ -202,13 +238,27 @@ const storyChapters = [
 		summary: 'Aligning packets and infrastructure with executive IT governance.',
 		content: [
 			'Technology is only half the equation; the other half is understanding how it serves organizational goals. To bridge the gap between technical design and business strategy, I am pursuing my M.S. in Information Technology Management at Western Governors University (expected 2027).',
-			'Combined with ITIL 4 Foundation principles and my newly unlocked CompTIA IT Operations Specialist (CIOS) certification, my goal is to ensure that every server I deploy or firewall policy I commit directly reinforces governance, risk management, and overall operational efficiency.',
+			'Combined with ITIL 4 Foundation principles and my CompTIA CIOS & CSIS stacks, my goal is to ensure that every server I deploy or firewall policy I commit directly reinforces governance, risk management, and overall operational efficiency.',
 		],
 		takeaways: ['M.S. IT Management (WGU 2027)', 'ITIL 4 Service Value System', 'Risk & Regulatory Governance'],
 	},
 ];
 
-const careerHops = [
+interface CareerHop {
+	hopNumber: string;
+	org: string;
+	role: string;
+	timeframe: string;
+	latency: string;
+	location: string;
+	summary: string;
+	badges: string[];
+	url: string;
+	isCurrent?: boolean;
+	relatedLinks?: Array<{ label: string; href: string }>;
+}
+
+const careerHops: CareerHop[] = [
 	{
 		hopNumber: '01',
 		org: 'Foothill College',
@@ -256,14 +306,19 @@ const careerHops = [
 	{
 		hopNumber: '05',
 		org: 'Auto-Chlor System',
-		role: 'Network Engineer (Promoted from Jr. NetEng)',
+		role: 'Network Engineer (2025–Present; Jr. NetEng 2022–2025)',
 		timeframe: '2022 – Present',
 		latency: '22.3 ms [ACTIVE_NODE]',
 		location: 'Mountain View, CA',
-		summary: 'Promoted to Network Engineer overseeing infrastructure across 70+ branches and 2 data centers. Direct Fortinet administration (FortiGate, FortiManager, FortiAnalyzer), VPN/SD-WAN, tier-3 escalations, and Samsung Knox MDM.',
-		badges: ['70+ Sites Managed', '2 On-Prem DCs', 'Fortinet Security Suite', 'Primary Escalations'],
+		summary: 'Oversees enterprise infrastructure across 70+ branches and 2 data centers—directing Fortinet administration (FortiGate, FortiManager, FortiAnalyzer), VPN/SD-WAN, and Samsung Knox MDM. Serves as the senior escalation point and mentor across an 11-person IT department, owning multi-site rollouts end to end including an in-house DVR deployment across ~12 satellite branches and carrier contract negotiations with the CTO & IT Manager that cut telecom OpEx by 40% alongside near-zero capex Galaxy S-series fleet procurement.',
+		badges: ['70+ Sites · 2 DCs', 'Fortinet Security Suite', '-40% Telecom OpEx', '11-Person IT Escalation Lead'],
 		url: 'https://www.autochlor.com',
 		isCurrent: true,
+		relatedLinks: [
+			{ label: 'Enterprise Home Lab', href: '/portfolio/homelab' },
+			{ label: 'Zero-Trust Tunnels', href: '/blog/zero-ports-open-securing-home-lab-entry-points-with-cloudflare-tunnels-and-access' },
+			{ label: 'ZFS Storage Lab', href: '/blog/beyond-nas-building-a-future-proof-zfs-home-lab-server' },
+		],
 	},
 	{
 		hopNumber: '06',
@@ -275,6 +330,9 @@ const careerHops = [
 		summary: 'Master’s degree focusing on executive IT governance, organizational leadership, risk & compliance, financial management, and enterprise technology strategy.',
 		badges: ['M.S. IT Management', 'IT Governance', 'Executive Strategy'],
 		url: 'https://wgu.edu',
+		relatedLinks: [
+			{ label: 'WGU BS/MS Guide', href: '/blog/wgu' },
+		],
 	},
 ];
 
@@ -349,6 +407,11 @@ const toolkitDomains = [
 			title="About Me | Chris Tran"
 			description="Network Engineer specializing in enterprise infrastructure across 70+ sites, Fortinet security, virtualization, and automation."
 		/>
+		<script is:inline>
+			if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				document.documentElement.classList.add('reveal-ready');
+			}
+		</script>
 		<script type="application/ld+json" is:inline>
 		{
 		  "@context": "https://schema.org",
@@ -499,7 +562,8 @@ const toolkitDomains = [
 		}
 		</script>
 	</head>
-	<body>
+	<body class="about-body">
+		<NetworkCanvas />
 		<Header />
 		<main class="about-page">
 			<div class="about-container">
@@ -522,10 +586,26 @@ const toolkitDomains = [
 					</div>
 				</header>
 
+				<!-- Sticky Section Jump-Nav Bar -->
+				<nav class="section-jump-nav" aria-label="Jump to page section">
+					<div class="jump-nav-track">
+						{sectionNavItems.map((item, i) => (
+							<a
+								href={`#${item.id}`}
+								class:list={['jump-nav-pill', { 'is-active': i === 0 }]}
+								data-jump-link={item.id}
+								aria-current={i === 0 ? 'location' : undefined}
+							>
+								{item.label}
+							</a>
+						))}
+					</div>
+				</nav>
+
 				<!-- Row 1: Bento Grid — Profile Hero (Left) + 2x2 Impact Grid (Right) -->
-				<section class="bento-row bento-hero-row" aria-label="Profile summary and impact telemetry">
+				<section id="overview" class="bento-row bento-hero-row jump-section" aria-label="Profile summary and impact telemetry">
 					<!-- Hero Profile Dossier Card -->
-					<div class="bento-card hero-dossier-card">
+					<div class="bento-card hero-dossier-card" data-reveal>
 						<div class="dossier-top">
 							<div class="avatar-container">
 								<div class="avatar-glow-ring"></div>
@@ -549,7 +629,7 @@ const toolkitDomains = [
 						</div>
 
 						<p class="dossier-bio">
-							Applying a <strong>Mathematics & Computer Science</strong> foundation from <strong>UC San Diego</strong> to enterprise infrastructure, multi-site network architecture, and proactive automation. Currently pursuing an <strong>M.S. in IT Management</strong> at <strong>WGU</strong>.
+							Building, breaking, and networking systems since age 10—now backed by <strong>8+ years in technical operations &amp; IT</strong> and a <strong>Mathematics &amp; Computer Science</strong> foundation from <strong>UC San Diego</strong>. Focused on multi-site network architecture, Fortinet security, and automation while pursuing an <strong>M.S. in IT Management</strong> at <strong>WGU</strong>.
 						</p>
 
 						<div class="dossier-meta-chips">
@@ -582,8 +662,12 @@ const toolkitDomains = [
 
 					<!-- 2x2 Impact Grid -->
 					<div class="impact-grid" aria-label="Key operational telemetry statistics">
-						{impactMetrics.map((metric) => (
-							<div class:list={['bento-card', 'impact-card', `accent-${metric.accent}`]}>
+						{impactMetrics.map((metric, i) => (
+							<div
+								class:list={['bento-card', 'impact-card', `accent-${metric.accent}`]}
+								data-reveal
+								style={`--reveal-delay: ${60 + i * 55}ms`}
+							>
 								<div class="impact-header">
 									<span class="impact-label">{metric.label}</span>
 									{metric.badge && <span class="impact-badge">{metric.badge}</span>}
@@ -596,7 +680,7 @@ const toolkitDomains = [
 				</section>
 
 				<!-- Row 2: Certifications & CompTIA Stack Showcase Bento -->
-				<section id="certifications" class="bento-card certs-showcase-section" aria-label="Certifications and CompTIA Stack Showcase">
+				<section id="certifications" class="bento-card certs-showcase-section jump-section" aria-label="Certifications and CompTIA Stack Showcase" data-reveal>
 					<div class="section-title-wrap">
 						<div class="title-with-pill">
 							<span class="section-pill">CREDENTIAL VERIFICATION</span>
@@ -644,7 +728,7 @@ const toolkitDomains = [
 							</div>
 
 							<!-- Connector: Plus (+) Operator -->
-							<div class="flow-connector-cell" aria-hidden="true">
+							<div class="flow-connector-cell" id="conn-a-net" aria-hidden="true">
 								<div class="connector-line-left"></div>
 								<div class="operator-badge plus-badge" title="Stacked with">+</div>
 								<div class="connector-line-right"></div>
@@ -682,14 +766,21 @@ const toolkitDomains = [
 							</div>
 
 							<!-- Connector: Arrow (➔) Operator -->
-							<div class="flow-connector-cell" aria-hidden="true">
+							<div class="flow-connector-cell" id="conn-net-cios" aria-hidden="true">
 								<div class="connector-line-left"></div>
 								<div class="operator-badge stack-arrow-badge" title="Stacks into">➔</div>
 								<div class="connector-line-right"></div>
 							</div>
 
 							<!-- Stacked Result: CIOS -->
-							<div class="stack-card cert-node cert-cios-unlocked" id="cert-cios">
+							<div
+								class="stack-card cert-node cert-cios-unlocked stack-trigger-card"
+								id="cert-cios"
+								tabindex="0"
+								data-stack-trigger="cios"
+								aria-label="CompTIA IT Operations Specialist (CIOS) stackable credential — highlight A+ and Network+ prerequisites"
+								title="Hover or focus to highlight A+ and Network+ prerequisites"
+							>
 								<div class="cert-card-header">
 									<span class="cert-code cios-code">{stackCerts.compTiaCios.code}</span>
 									<span class="cert-status-pill status-cios">{stackCerts.compTiaCios.statusBadge}</span>
@@ -727,14 +818,42 @@ const toolkitDomains = [
 							</div>
 						</div>
 
-						<!-- Bridge: CIOS stack + Security+ → CSIS -->
-						<div class="stack-path-bridge" aria-hidden="true">
-							<div class="operator-badge plus-badge" title="Stacked with Security+">+</div>
-						</div>
+						<!-- Row 2: CIOS Carry-Over + Security+ → CSIS -->
+						<div class="stack-flow-grid">
+							<!-- Column 1: CIOS Carry-Over Input Card -->
+							<div
+								class="stack-card stack-carry-card"
+								id="cert-cios-carry"
+								role="note"
+								aria-label="CIOS Stack input carried over from Row 1: A+ and Network+ unlocked"
+							>
+								<div class="carry-header">
+									<span class="carry-pill">STACK INPUT</span>
+									<span class="carry-from" aria-hidden="true">FROM ROW 1 ↵</span>
+								</div>
+								<div class="carry-body">
+									<div class="carry-icon" aria-hidden="true">
+										<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+									</div>
+									<div class="carry-text">
+										<div class="carry-title">CIOS Stack</div>
+										<div class="carry-subtitle">A+ &amp; Network+ Unlocked</div>
+									</div>
+								</div>
+								<div class="carry-chips" aria-hidden="true">
+									<span class="carry-chip">✔ A+</span>
+									<span class="carry-chip">✔ Network+</span>
+								</div>
+							</div>
 
-						<!-- Row 2: Security+ → CSIS -->
-						<div class="stack-flow-grid stack-flow-csis">
-							<!-- Stack Node: Security+ (NEW · Nov 2026) -->
+							<!-- Column 2: Connector: Plus (+) Operator -->
+							<div class="flow-connector-cell" id="conn-cios-sec" aria-hidden="true">
+								<div class="connector-line-left"></div>
+								<div class="operator-badge plus-badge" title="Stacked with Security+">+</div>
+								<div class="connector-line-right"></div>
+							</div>
+
+							<!-- Column 3: Stack Node: Security+ (NEW · Nov 2026) -->
 							<div class="stack-card cert-node cert-highlight-net" id="cert-sec-plus">
 								<div class="cert-card-header">
 									<span class="cert-code">{stackCerts.compTiaSec.code}</span>
@@ -773,14 +892,21 @@ const toolkitDomains = [
 							</div>
 
 							<!-- Connector: Arrow (➔) Operator -->
-							<div class="flow-connector-cell" aria-hidden="true">
+							<div class="flow-connector-cell" id="conn-sec-csis" aria-hidden="true">
 								<div class="connector-line-left"></div>
 								<div class="operator-badge stack-arrow-badge" title="Stacks into">➔</div>
 								<div class="connector-line-right"></div>
 							</div>
 
 							<!-- Stacked Result: CSIS -->
-							<div class="stack-card cert-node cert-cios-unlocked" id="cert-csis">
+							<div
+								class="stack-card cert-node cert-cios-unlocked stack-trigger-card"
+								id="cert-csis"
+								tabindex="0"
+								data-stack-trigger="csis"
+								aria-label="CompTIA Secure Infrastructure Specialist (CSIS) stackable credential — highlight A+, Network+, CIOS, and Security+ prerequisites"
+								title="Hover or focus to highlight the full A+, Network+, CIOS, and Security+ chain"
+							>
 								<div class="cert-card-header">
 									<span class="cert-code cios-code">{stackCerts.compTiaCsis.code}</span>
 									<span class="cert-status-pill status-cios">{stackCerts.compTiaCsis.statusBadge}</span>
@@ -821,13 +947,28 @@ const toolkitDomains = [
 
 					<!-- Secondary Certifications & Roadmap Grid -->
 					<div class="secondary-certs-header">
-						<span class="secondary-certs-title">Fortinet Security Fabric & Additional Credentials</span>
-						<span class="secondary-certs-note">Verified Third-Party Issuers</span>
+						<div class="secondary-certs-meta">
+							<span class="secondary-certs-title">Fortinet Security Fabric &amp; Additional Credentials</span>
+							<span class="secondary-certs-note">Verified Third-Party Issuers</span>
+						</div>
+						<div class="cert-filter-group" role="group" aria-label="Filter additional certifications">
+							{secondaryCertFilters.map((filter, i) => (
+								<button
+									type="button"
+									class:list={['cert-filter-chip', { 'is-active': i === 0 }]}
+									data-cert-filter={filter.value}
+									aria-pressed={i === 0 ? 'true' : 'false'}
+								>
+									<span>{filter.label}</span>
+									<span class="cert-filter-count">{filter.count}</span>
+								</button>
+							))}
+						</div>
 					</div>
 
 					<div class="secondary-certs-grid">
 						{secondaryCerts.map((cert) => (
-							<div class:list={['secondary-cert-card', { 'roadmap-card': cert.isRoadmap }]}>
+							<div class:list={['secondary-cert-card', { 'roadmap-card': cert.isRoadmap }]} data-cert-category={cert.category}>
 								<div class="secondary-card-top">
 									<div class="sec-badge-row">
 										<span class:list={['sec-category', { 'fortinet-category': cert.badge === 'FORTINET NSE' }]}>{cert.badge}</span>
@@ -858,7 +999,7 @@ const toolkitDomains = [
 				</section>
 
 				<!-- Row 3: Interactive Tabbed Story Console -->
-				<section class="bento-card story-console-section" aria-label="Engineering story and philosophy">
+				<section id="story" class="bento-card story-console-section jump-section" aria-label="Engineering story and philosophy" data-reveal>
 					<div class="console-header-bar">
 						<div class="console-title-group">
 							<span class="console-prompt-indicator" aria-hidden="true">SYS_LOG //</span>
@@ -921,7 +1062,7 @@ const toolkitDomains = [
 				</section>
 
 				<!-- Row 4: Full-Width Horizontal traceroute career Pipeline -->
-				<section class="bento-card traceroute-section" aria-label="Interactive career traceroute progression">
+				<section id="career" class="bento-card traceroute-section jump-section" aria-label="Interactive career traceroute progression" data-reveal>
 					<div class="traceroute-header">
 						<div class="traceroute-prompt">
 							<span class="term-green">visitor@christran.io:~$</span>
@@ -933,28 +1074,33 @@ const toolkitDomains = [
 
 					<!-- Horizontal Hops Timeline Track -->
 					<div class="traceroute-track-container">
-						<div class="traceroute-track" role="tablist" aria-label="Career traceroute hops">
-							{careerHops.map((hop, i) => (
-								<button
-									role="tab"
-									id={`hop-tab-${i}`}
-									aria-selected={hop.isCurrent ? 'true' : 'false'}
-									aria-controls={`hop-panel-${i}`}
-									tabindex={hop.isCurrent ? '0' : '-1'}
-									class:list={['hop-node-btn', { active: hop.isCurrent, 'is-current': hop.isCurrent }]}
-									data-index={i}
-									title={`${hop.org} (${hop.timeframe})`}
-								>
-									<div class="hop-node-marker">
-										<span class="hop-dot"></span>
-										<span class="hop-num">{hop.hopNumber}</span>
-									</div>
-									<div class="hop-summary-text">
-										<span class="hop-org">{hop.org}</span>
-										<span class="hop-rtt">{hop.latency}</span>
-									</div>
-								</button>
-							))}
+						<div class="traceroute-track-inner">
+							<div class="traceroute-progress-rail" aria-hidden="true">
+								<div class="traceroute-progress-fill" id="traceroute-progress-fill"></div>
+							</div>
+							<div class="traceroute-track" role="tablist" aria-label="Career traceroute hops">
+								{careerHops.map((hop, i) => (
+									<button
+										role="tab"
+										id={`hop-tab-${i}`}
+										aria-selected={hop.isCurrent ? 'true' : 'false'}
+										aria-controls={`hop-panel-${i}`}
+										tabindex={hop.isCurrent ? '0' : '-1'}
+										class:list={['hop-node-btn', { active: hop.isCurrent, 'is-current': hop.isCurrent }]}
+										data-index={i}
+										title={`${hop.org} (${hop.timeframe})`}
+									>
+										<div class="hop-node-marker">
+											<span class="hop-dot"></span>
+											<span class="hop-num">{hop.hopNumber}</span>
+										</div>
+										<div class="hop-summary-text">
+											<span class="hop-org">{hop.org}</span>
+											<span class="hop-rtt">{hop.latency}</span>
+										</div>
+									</button>
+								))}
+							</div>
 						</div>
 					</div>
 
@@ -994,6 +1140,20 @@ const toolkitDomains = [
 										<span class="inspector-badge">{badge}</span>
 									))}
 								</div>
+
+								{hop.relatedLinks && hop.relatedLinks.length > 0 && (
+									<div class="inspector-related-row">
+										<span class="inspector-related-label">Related:</span>
+										<div class="inspector-related-links">
+											{hop.relatedLinks.map((link) => (
+												<a href={link.href} class="inspector-related-link">
+													<span>{link.label}</span>
+													<span aria-hidden="true">→</span>
+												</a>
+											))}
+										</div>
+									</div>
+								)}
 							</div>
 						))}
 
@@ -1006,13 +1166,19 @@ const toolkitDomains = [
 				</section>
 
 				<!-- Row 5: 4-Domain Core Toolkit Bento Matrix -->
-				<section class="bento-card toolkit-section" aria-label="Core technical competencies matrix">
+				<section id="toolkit" class="bento-card toolkit-section jump-section" aria-label="Core technical competencies matrix" data-reveal>
 					<div class="section-title-wrap">
 						<div class="title-with-pill">
 							<span class="section-pill">SYSTEM ARCHITECTURE</span>
 							<h2 class="section-heading">Core Technical Toolkit</h2>
 						</div>
-						<span class="toolkit-count-pill">32 Enterprise Technologies</span>
+						<div class="toolkit-header-actions">
+							<span class="toolkit-count-pill">32 Enterprise Technologies</span>
+							<a href="/explore" class="toolkit-explore-link">
+								<span>Explore in Knowledge Graph</span>
+								<span aria-hidden="true">→</span>
+							</a>
+						</div>
 					</div>
 
 					<div class="toolkit-matrix-grid">
@@ -1024,7 +1190,18 @@ const toolkitDomains = [
 								</div>
 								<div class="domain-skills-wrap">
 									{domain.skills.map((skill) => (
-										<span class="skill-badge">{skill}</span>
+										<button
+											type="button"
+											class="skill-badge"
+											data-search-query={skill}
+											aria-label={`Search site for ${skill}`}
+										>
+											<span class="skill-badge-label">{skill}</span>
+											<svg class="skill-badge-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+												<circle cx="11" cy="11" r="8"></circle>
+												<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+											</svg>
+										</button>
 									))}
 								</div>
 							</div>
@@ -1083,7 +1260,22 @@ const toolkitDomains = [
 
 				// Traceroute hop tabs
 				const hopTrack = document.querySelector('.traceroute-track-container');
+				const hopTrackInner = document.querySelector('.traceroute-track-inner');
+				const hopProgressFill = document.getElementById('traceroute-progress-fill');
 				const hopButtons = Array.from(document.querySelectorAll('.hop-node-btn'));
+
+				function updateTracerouteProgress(activeIdx) {
+					hopButtons.forEach(function (btn, i) {
+						btn.classList.toggle('is-passed', i < activeIdx);
+					});
+					if (!hopProgressFill || !hopTrackInner || !hopButtons[activeIdx]) return;
+					const innerRect = hopTrackInner.getBoundingClientRect();
+					const activeRect = hopButtons[activeIdx].getBoundingClientRect();
+					if (innerRect.width <= 0) return;
+					const centerOffset = activeRect.left - innerRect.left + activeRect.width / 2;
+					const pct = Math.max(0, Math.min(100, (centerOffset / innerRect.width) * 100));
+					hopProgressFill.style.width = pct.toFixed(2) + '%';
+				}
 
 				// Center the selected hop inside the horizontally scrolling hop row
 				// (only that container scrolls, never the page).
@@ -1102,19 +1294,205 @@ const toolkitDomains = [
 					hopButtons,
 					Array.from(document.querySelectorAll('.hop-detail-panel')),
 					{ next: ['ArrowRight'], prev: ['ArrowLeft'] },
-					revealHop
+					function (btn, animate) {
+						const idx = hopButtons.indexOf(btn);
+						if (idx !== -1) updateTracerouteProgress(idx);
+						revealHop(btn, animate);
+					}
 				);
 
-				const selectedHop = hopButtons.find(function (b) {
+				const selectedHopIdx = hopButtons.findIndex(function (b) {
 					return b.getAttribute('aria-selected') === 'true';
 				});
-				if (selectedHop) revealHop(selectedHop, false);
+				if (selectedHopIdx !== -1) {
+					updateTracerouteProgress(selectedHopIdx);
+					revealHop(hopButtons[selectedHopIdx], false);
+				}
+
+				window.addEventListener('resize', function () {
+					const idx = hopButtons.findIndex(function (b) {
+						return b.getAttribute('aria-selected') === 'true';
+					});
+					if (idx !== -1) updateTracerouteProgress(idx);
+				}, { passive: true });
+
+				// 1. Pointer-tracking radial spotlight borders on .bento-card
+				if (!reduceMotion.matches && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+					document.querySelectorAll('.bento-card').forEach(function (card) {
+						card.addEventListener('pointermove', function (e) {
+							if (e.pointerType !== 'mouse') return;
+							const rect = card.getBoundingClientRect();
+							card.style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
+							card.style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
+						}, { passive: true });
+					});
+				}
+
+				// 2. Progressive-enhancement [data-reveal] scroll choreography
+				const revealTargets = document.querySelectorAll('[data-reveal]');
+				if (reduceMotion.matches || !('IntersectionObserver' in window)) {
+					revealTargets.forEach(function (el) { el.classList.add('is-visible'); });
+				} else {
+					const revealObserver = new IntersectionObserver(function (entries) {
+						entries.forEach(function (entry) {
+							if (entry.isIntersecting) {
+								entry.target.classList.add('is-visible');
+								revealObserver.unobserve(entry.target);
+							}
+						});
+					}, {
+						threshold: 0.05,
+						rootMargin: '0px 0px -24px 0px',
+					});
+					revealTargets.forEach(function (el) { revealObserver.observe(el); });
+				}
+
+				// 3. Sticky section jump-nav scrollspy
+				const jumpLinks = Array.from(document.querySelectorAll('[data-jump-link]'));
+				const jumpSections = jumpLinks
+					.map(function (link) {
+						const id = link.getAttribute('data-jump-link');
+						return id ? document.getElementById(id) : null;
+					})
+					.filter(Boolean);
+
+				function setActiveJump(activeId) {
+					jumpLinks.forEach(function (link) {
+						const isActive = link.getAttribute('data-jump-link') === activeId;
+						link.classList.toggle('is-active', isActive);
+						if (isActive) link.setAttribute('aria-current', 'location');
+						else link.removeAttribute('aria-current');
+					});
+				}
+
+				jumpLinks.forEach(function (link) {
+					link.addEventListener('click', function () {
+						const id = link.getAttribute('data-jump-link');
+						if (id) setActiveJump(id);
+					});
+				});
+
+				if (jumpSections.length > 0 && 'IntersectionObserver' in window) {
+					const visibleSectionIds = new Set();
+					const spyObserver = new IntersectionObserver(function (entries) {
+						entries.forEach(function (entry) {
+							if (entry.isIntersecting) visibleSectionIds.add(entry.target.id);
+							else visibleSectionIds.delete(entry.target.id);
+						});
+						const activeSection = jumpSections.find(function (sec) {
+							return visibleSectionIds.has(sec.id);
+						});
+						if (activeSection) {
+							setActiveJump(activeSection.id);
+						}
+					}, {
+						rootMargin: '-18% 0px -65% 0px',
+						threshold: 0,
+					});
+					jumpSections.forEach(function (sec) { spyObserver.observe(sec); });
+				}
+
+				// 4. Interactive CompTIA Stack prerequisite path highlighting
+				const stackPaths = {
+					cios: {
+						nodes: ['cert-a-plus', 'cert-net-plus', 'cert-cios'],
+						connectors: ['conn-a-net', 'conn-net-cios'],
+					},
+					csis: {
+						nodes: ['cert-a-plus', 'cert-net-plus', 'cert-cios', 'cert-cios-carry', 'cert-sec-plus', 'cert-csis'],
+						connectors: ['conn-a-net', 'conn-net-cios', 'conn-cios-sec', 'conn-sec-csis'],
+					},
+				};
+				const allStackNodes = ['cert-a-plus', 'cert-net-plus', 'cert-cios', 'cert-cios-carry', 'cert-sec-plus', 'cert-csis']
+					.map(function (id) { return document.getElementById(id); })
+					.filter(Boolean);
+				const allStackConnectors = ['conn-a-net', 'conn-net-cios', 'conn-cios-sec', 'conn-sec-csis']
+					.map(function (id) { return document.getElementById(id); })
+					.filter(Boolean);
+
+				function highlightStackPath(key) {
+					const path = stackPaths[key];
+					if (!path) return;
+					allStackNodes.forEach(function (node) {
+						const active = path.nodes.indexOf(node.id) !== -1;
+						node.classList.toggle('is-path-active', active);
+						node.classList.toggle('is-path-dimmed', !active);
+					});
+					allStackConnectors.forEach(function (conn) {
+						const active = path.connectors.indexOf(conn.id) !== -1;
+						conn.classList.toggle('is-path-active', active);
+						conn.classList.toggle('is-path-dimmed', !active);
+					});
+				}
+
+				function clearStackHighlight() {
+					allStackNodes.forEach(function (node) {
+						node.classList.remove('is-path-active', 'is-path-dimmed');
+					});
+					allStackConnectors.forEach(function (conn) {
+						conn.classList.remove('is-path-active', 'is-path-dimmed');
+					});
+				}
+
+				document.querySelectorAll('[data-stack-trigger]').forEach(function (card) {
+					const key = card.getAttribute('data-stack-trigger');
+					card.addEventListener('mouseenter', function () {
+						highlightStackPath(key);
+					});
+					card.addEventListener('mouseleave', clearStackHighlight);
+					card.addEventListener('focusin', function () {
+						highlightStackPath(key);
+					});
+					card.addEventListener('focusout', function (e) {
+						if (e.relatedTarget && card.contains(e.relatedTarget)) return;
+						clearStackHighlight();
+					});
+				});
+
+				// 5. Filterable secondary certifications
+				const certFilterButtons = Array.from(document.querySelectorAll('[data-cert-filter]'));
+				const secondaryCertCards = Array.from(document.querySelectorAll('.secondary-cert-card[data-cert-category]'));
+				certFilterButtons.forEach(function (btn) {
+					btn.addEventListener('click', function () {
+						const selected = btn.getAttribute('data-cert-filter') || 'all';
+						certFilterButtons.forEach(function (b) {
+							const active = b === btn;
+							b.classList.toggle('is-active', active);
+							b.setAttribute('aria-pressed', active ? 'true' : 'false');
+						});
+						secondaryCertCards.forEach(function (card) {
+							const cat = card.getAttribute('data-cert-category') || '';
+							card.hidden = selected !== 'all' && cat !== selected;
+						});
+					});
+				});
+
+				// 6. Wire Core Technical Toolkit badges to live SearchModal discovery
+				document.querySelectorAll('.skill-badge[data-search-query]').forEach(function (btn) {
+					btn.addEventListener('click', function () {
+						const query = btn.getAttribute('data-search-query') || '';
+						if (!query) return;
+						document.dispatchEvent(
+							new CustomEvent('christran:search-open', {
+								detail: { query: query, trigger: btn },
+							})
+						);
+					});
+				});
 			});
 		</script>
 
 		<style>
+			/* Stacking context so fixed NetworkCanvas renders behind main content */
+			.about-body {
+				position: relative;
+				isolation: isolate;
+			}
+
 			/* Page Base & Grid Container */
 			.about-page {
+				position: relative;
+				z-index: 1;
 				width: 100% !important;
 				max-width: 100% !important;
 				padding: 1.5rem 1rem 4rem 1rem;
@@ -1128,10 +1506,31 @@ const toolkitDomains = [
 				flex-direction: column;
 				gap: 1.75rem;
 			}
+			.jump-section {
+				scroll-margin-top: 5.5rem;
+			}
 
-			/* Bento Generic Card Styles */
+			/* Progressive enhancement reveal animations */
+			@media (prefers-reduced-motion: no-preference) {
+				:global(html.reveal-ready) [data-reveal] {
+					opacity: 0;
+					transform: translateY(22px);
+					transition:
+						opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+						transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+					transition-delay: var(--reveal-delay, 0ms);
+				}
+				:global(html.reveal-ready) [data-reveal].is-visible {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			/* Bento Generic Card Styles with pointer-tracking radial spotlight border */
 			.bento-card {
-				background: rgba(11, 16, 33, 0.82);
+				position: relative;
+				overflow: hidden;
+				background: rgba(13, 19, 38, 0.72);
 				backdrop-filter: blur(16px);
 				-webkit-backdrop-filter: blur(16px);
 				border: 1px solid rgba(123, 158, 255, 0.14);
@@ -1140,9 +1539,106 @@ const toolkitDomains = [
 				box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
 				transition: border-color 0.25s ease, box-shadow 0.25s ease;
 			}
-			.bento-card:hover {
-				border-color: rgba(123, 158, 255, 0.28);
-				box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+			.bento-card > * {
+				position: relative;
+				z-index: 1;
+			}
+			.bento-card::before,
+			.bento-card::after {
+				content: '';
+				position: absolute;
+				inset: 0;
+				border-radius: inherit;
+				pointer-events: none;
+				opacity: 0;
+				transition: opacity 0.28s ease;
+			}
+			.bento-card::before {
+				z-index: 0;
+				background: radial-gradient(
+					380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+					rgba(123, 158, 255, 0.12),
+					transparent 65%
+				);
+			}
+			.bento-card::after {
+				z-index: 2;
+				padding: 1px;
+				background: radial-gradient(
+					280px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+					rgba(103, 232, 249, 0.65),
+					rgba(123, 158, 255, 0.38) 38%,
+					transparent 72%
+				);
+				-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+				-webkit-mask-composite: xor;
+				mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+				mask-composite: exclude;
+			}
+			@media (hover: hover) and (pointer: fine) {
+				.bento-card:hover::before,
+				.bento-card:hover::after {
+					opacity: 1;
+				}
+				.bento-card:hover {
+					border-color: rgba(123, 158, 255, 0.28);
+					box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+				}
+			}
+
+			/* Sticky Section Jump-Nav Bar */
+			.section-jump-nav {
+				position: sticky;
+				top: 0.75rem;
+				z-index: 15;
+				margin-top: -0.75rem;
+				display: flex;
+				justify-content: center;
+			}
+			.jump-nav-track {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.3rem;
+				max-width: 100%;
+				padding: 0.35rem;
+				border-radius: 9999px;
+				background: rgba(11, 16, 33, 0.74);
+				backdrop-filter: blur(16px);
+				-webkit-backdrop-filter: blur(16px);
+				border: 1px solid rgba(123, 158, 255, 0.2);
+				box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+				overflow-x: auto;
+				scrollbar-width: none;
+			}
+			.jump-nav-track::-webkit-scrollbar {
+				display: none;
+			}
+			.jump-nav-pill {
+				display: inline-flex;
+				align-items: center;
+				padding: 0.38rem 0.9rem;
+				border-radius: 9999px;
+				font-size: 0.78rem;
+				font-weight: 600;
+				color: rgb(var(--gray));
+				text-decoration: none;
+				white-space: nowrap;
+				border: 1px solid transparent;
+				transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+			}
+			.jump-nav-pill:hover {
+				color: #ffffff;
+				background: rgba(123, 158, 255, 0.12);
+			}
+			.jump-nav-pill.is-active {
+				color: #67e8f9;
+				background: rgba(34, 211, 238, 0.14);
+				border-color: rgba(103, 232, 249, 0.42);
+				box-shadow: 0 0 14px rgba(34, 211, 238, 0.16);
+			}
+			.jump-nav-pill:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 2px;
 			}
 
 			/* Section Titles & Pills */
@@ -1481,26 +1977,16 @@ const toolkitDomains = [
 				margin-bottom: 2rem;
 				display: flex;
 				flex-direction: column;
-				gap: 0.75rem;
+				gap: 1.15rem;
 			}
 			.stack-flow-grid {
 				display: grid;
-				grid-template-columns: 1fr auto 1.05fr auto 1.25fr;
-				align-items: center;
+				grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr) 48px minmax(0, 1.15fr);
+				align-items: stretch;
 				gap: 0.75rem;
 			}
-			.stack-flow-csis {
-				grid-template-columns: 1fr auto 1.25fr;
-				max-width: 72%;
-				margin-left: auto;
-			}
-			.stack-path-bridge {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				padding: 0.15rem 0;
-			}
 			.stack-card {
+				box-sizing: border-box;
 				background: rgba(20, 27, 49, 0.75);
 				border: 1px solid rgba(123, 158, 255, 0.18);
 				border-radius: 12px;
@@ -1512,9 +1998,114 @@ const toolkitDomains = [
 				box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
 				transition: all 0.25s ease;
 			}
+			.carry-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 0.5rem;
+			}
+			.carry-pill {
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.64rem;
+				font-weight: 700;
+				letter-spacing: 0.06em;
+				color: #34d399;
+				background: rgba(16, 185, 129, 0.1);
+				border: 1px solid rgba(52, 211, 153, 0.28);
+				padding: 0.18rem 0.5rem;
+				border-radius: 9999px;
+			}
+			.carry-from {
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.62rem;
+				color: rgb(var(--gray));
+				opacity: 0.8;
+			}
+			.carry-body {
+				display: flex;
+				align-items: center;
+				gap: 0.75rem;
+			}
+			.carry-icon {
+				width: 40px;
+				height: 40px;
+				flex-shrink: 0;
+				border-radius: 10px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				background: rgba(52, 211, 153, 0.1);
+				border: 1px solid rgba(52, 211, 153, 0.3);
+				color: #34d399;
+			}
+			.carry-text {
+				display: flex;
+				flex-direction: column;
+				gap: 0.15rem;
+				min-width: 0;
+			}
+			.carry-title {
+				font-size: 0.98rem;
+				font-weight: 700;
+				color: #d1fae5;
+				line-height: 1.25;
+			}
+			.carry-subtitle {
+				font-size: 0.76rem;
+				color: rgb(var(--gray));
+			}
+			.carry-chips {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+			}
+			.carry-chip {
+				font-size: 0.7rem;
+				font-weight: 600;
+				color: #a7f3d0;
+				background: rgba(16, 185, 129, 0.08);
+				border: 1px solid rgba(52, 211, 153, 0.24);
+				border-radius: 6px;
+				padding: 0.16rem 0.5rem;
+			}
 			.stack-card:hover {
 				transform: translateY(-2px);
 				border-color: rgba(123, 158, 255, 0.4);
+			}
+			.stack-trigger-card:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 3px;
+			}
+			.stack-card.is-path-active {
+				border-color: rgba(103, 232, 249, 0.85);
+				box-shadow: 0 0 28px rgba(34, 211, 238, 0.28), inset 0 0 20px rgba(34, 211, 238, 0.08);
+				transform: translateY(-2px);
+			}
+			.stack-card.cert-cios-unlocked.is-path-active {
+				border-color: rgba(52, 211, 153, 0.92);
+				box-shadow: 0 0 36px rgba(16, 185, 129, 0.38), inset 0 0 22px rgba(52, 211, 153, 0.1);
+			}
+			.stack-card.is-path-dimmed {
+				opacity: 0.45;
+				filter: saturate(0.75);
+			}
+			.stack-carry-card {
+				background: linear-gradient(165deg, rgba(16, 185, 129, 0.06) 0%, rgba(14, 165, 233, 0.04) 55%, rgba(15, 23, 42, 0.55) 100%);
+				border: 1.5px dashed rgba(52, 211, 153, 0.36);
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+				justify-content: center;
+				gap: 1rem;
+			}
+			.stack-carry-card:hover {
+				transform: none;
+				border-color: rgba(103, 232, 249, 0.5);
+			}
+			.stack-carry-card.is-path-active {
+				border-style: solid;
+				border-color: rgba(52, 211, 153, 0.8);
+				background: linear-gradient(165deg, rgba(16, 185, 129, 0.12) 0%, rgba(14, 165, 233, 0.07) 55%, rgba(15, 23, 42, 0.7) 100%);
+				box-shadow: 0 0 24px rgba(52, 211, 153, 0.24), inset 0 0 18px rgba(34, 211, 238, 0.08);
+				transform: none;
 			}
 			.cert-highlight-net {
 				border: 1.5px solid rgba(56, 189, 248, 0.6);
@@ -1766,13 +2357,23 @@ const toolkitDomains = [
 			.flow-connector-cell {
 				display: flex;
 				align-items: center;
+				align-self: center;
 				justify-content: center;
 				position: relative;
-				width: 40px;
+				width: 48px;
+				transition: opacity 0.25s ease, filter 0.25s ease;
+			}
+			.connector-line-left,
+			.connector-line-right {
+				flex: 1;
+				height: 2px;
+				background: rgba(123, 158, 255, 0.32);
+				transition: background-color 0.25s ease, box-shadow 0.25s ease;
 			}
 			.operator-badge {
 				width: 34px;
 				height: 34px;
+				flex-shrink: 0;
 				border-radius: 50%;
 				display: flex;
 				align-items: center;
@@ -1781,6 +2382,7 @@ const toolkitDomains = [
 				font-size: 0.95rem;
 				z-index: 2;
 				box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+				transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
 			}
 			.plus-badge {
 				background: rgba(14, 165, 233, 0.2);
@@ -1792,15 +2394,44 @@ const toolkitDomains = [
 				border: 1.5px solid rgba(52, 211, 153, 0.6);
 				color: #34d399;
 			}
+			.flow-connector-cell.is-path-active .connector-line-left,
+			.flow-connector-cell.is-path-active .connector-line-right {
+				background: #67e8f9;
+				box-shadow: 0 0 10px rgba(103, 232, 249, 0.75);
+			}
+			.flow-connector-cell.is-path-active .plus-badge {
+				background: rgba(34, 211, 238, 0.3);
+				border-color: #67e8f9;
+				color: #ffffff;
+				box-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
+				transform: scale(1.08);
+			}
+			.flow-connector-cell.is-path-active .stack-arrow-badge {
+				background: rgba(16, 185, 129, 0.32);
+				border-color: #6ee7b7;
+				color: #ffffff;
+				box-shadow: 0 0 18px rgba(52, 211, 153, 0.6);
+				transform: scale(1.08);
+			}
+			.flow-connector-cell.is-path-dimmed {
+				opacity: 0.32;
+			}
 
 			/* Secondary Certs Grid */
 			.secondary-certs-header {
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
-				margin-bottom: 0.85rem;
+				flex-wrap: wrap;
+				gap: 0.85rem;
+				margin-bottom: 1rem;
 				border-top: 1px solid rgba(123, 158, 255, 0.12);
 				padding-top: 1.5rem;
+			}
+			.secondary-certs-meta {
+				display: flex;
+				flex-direction: column;
+				gap: 0.15rem;
 			}
 			.secondary-certs-title {
 				font-size: 0.92rem;
@@ -1811,10 +2442,52 @@ const toolkitDomains = [
 				font-size: 0.74rem;
 				color: rgb(var(--gray));
 			}
+			.cert-filter-group {
+				display: inline-flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+			}
+			.cert-filter-chip {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.38rem;
+				padding: 0.3rem 0.72rem;
+				border-radius: 9999px;
+				font-family: inherit;
+				font-size: 0.74rem;
+				font-weight: 600;
+				color: rgb(var(--gray));
+				background: rgba(30, 35, 50, 0.55);
+				border: 1px solid rgba(123, 158, 255, 0.18);
+				cursor: pointer;
+				transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+			}
+			.cert-filter-chip:hover {
+				color: #ffffff;
+				border-color: rgba(123, 158, 255, 0.45);
+				background: rgba(123, 158, 255, 0.12);
+			}
+			.cert-filter-chip.is-active {
+				color: #67e8f9;
+				background: rgba(34, 211, 238, 0.14);
+				border-color: rgba(103, 232, 249, 0.5);
+			}
+			.cert-filter-chip:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 2px;
+			}
+			.cert-filter-count {
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.66rem;
+				opacity: 0.8;
+			}
 			.secondary-certs-grid {
 				display: grid;
 				grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
 				gap: 1rem;
+			}
+			.secondary-cert-card[hidden] {
+				display: none !important;
 			}
 			.fortinet-category {
 				color: #f87171 !important;
@@ -2055,15 +2728,39 @@ const toolkitDomains = [
 				margin-bottom: 1rem;
 				scrollbar-width: thin;
 			}
+			.traceroute-track-inner {
+				position: relative;
+				min-width: 860px;
+				padding-top: 0.95rem;
+			}
+			.traceroute-progress-rail {
+				position: absolute;
+				top: 0.2rem;
+				left: 0;
+				right: 0;
+				height: 3px;
+				border-radius: 9999px;
+				background: rgba(123, 158, 255, 0.16);
+				overflow: hidden;
+				pointer-events: none;
+			}
+			.traceroute-progress-fill {
+				height: 100%;
+				width: 0%;
+				border-radius: inherit;
+				background: linear-gradient(90deg, #7b9eff 0%, #22d3ee 60%, #34d399 100%);
+				box-shadow: 0 0 12px rgba(34, 211, 238, 0.65);
+				transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+			}
 			.traceroute-track {
 				display: flex;
 				align-items: stretch;
 				gap: 0.6rem;
-				min-width: 860px;
 				position: relative;
 			}
 			.hop-node-btn {
 				flex: 1;
+				font-family: inherit;
 				background: rgba(15, 23, 42, 0.75);
 				border: 1px solid rgba(123, 158, 255, 0.16);
 				border-radius: 10px;
@@ -2074,6 +2771,18 @@ const toolkitDomains = [
 				display: flex;
 				flex-direction: column;
 				gap: 0.5rem;
+			}
+			.hop-node-btn.is-passed {
+				border-color: rgba(56, 189, 248, 0.42);
+				background: rgba(14, 165, 233, 0.08);
+			}
+			.hop-node-btn.is-passed .hop-dot {
+				background: #38bdf8;
+				box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+			}
+			.hop-node-btn:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 2px;
 			}
 			.hop-node-btn:hover {
 				background: rgba(123, 158, 255, 0.12);
@@ -2227,8 +2936,60 @@ const toolkitDomains = [
 				border: 1px solid rgba(123, 158, 255, 0.2);
 				color: rgb(var(--gray-dark));
 			}
+			.inspector-related-row {
+				margin-top: 1rem;
+				padding-top: 0.85rem;
+				border-top: 1px solid rgba(123, 158, 255, 0.1);
+				display: flex;
+				align-items: center;
+				flex-wrap: wrap;
+				gap: 0.6rem;
+			}
+			.inspector-related-label {
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.7rem;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: rgb(var(--gray));
+			}
+			.inspector-related-links {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.45rem;
+			}
+			.inspector-related-link {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.32rem;
+				font-size: 0.76rem;
+				font-weight: 600;
+				padding: 0.25rem 0.68rem;
+				border-radius: 9999px;
+				text-decoration: none;
+				color: #67e8f9;
+				background: rgba(34, 211, 238, 0.1);
+				border: 1px solid rgba(103, 232, 249, 0.32);
+				transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+			}
+			.inspector-related-link:hover {
+				color: #ffffff;
+				background: rgba(34, 211, 238, 0.2);
+				border-color: rgba(103, 232, 249, 0.65);
+				transform: translateY(-1px);
+			}
+			.inspector-related-link:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 2px;
+			}
 
 			/* Row 5: Core Toolkit Matrix */
+			.toolkit-header-actions {
+				display: flex;
+				align-items: center;
+				flex-wrap: wrap;
+				gap: 0.65rem;
+			}
 			.toolkit-count-pill {
 				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 				font-size: 0.72rem;
@@ -2237,6 +2998,30 @@ const toolkitDomains = [
 				background: rgba(123, 158, 255, 0.1);
 				border: 1px solid rgba(123, 158, 255, 0.25);
 				color: var(--accent);
+			}
+			.toolkit-explore-link {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.32rem;
+				font-size: 0.78rem;
+				font-weight: 600;
+				color: #67e8f9;
+				text-decoration: none;
+				padding: 0.25rem 0.72rem;
+				border-radius: 9999px;
+				background: rgba(34, 211, 238, 0.08);
+				border: 1px solid rgba(103, 232, 249, 0.28);
+				transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+			}
+			.toolkit-explore-link:hover {
+				color: #ffffff;
+				background: rgba(34, 211, 238, 0.18);
+				border-color: rgba(103, 232, 249, 0.6);
+				transform: translateY(-1px);
+			}
+			.toolkit-explore-link:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 2px;
 			}
 			.toolkit-matrix-grid {
 				display: grid;
@@ -2284,18 +3069,43 @@ const toolkitDomains = [
 				gap: 0.45rem;
 			}
 			.skill-badge {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.35rem;
+				font-family: inherit;
 				font-size: 0.78rem;
-				padding: 0.25rem 0.6rem;
+				line-height: 1.3;
+				text-align: left;
+				padding: 0.28rem 0.65rem;
 				border-radius: 6px;
 				background: rgba(30, 35, 50, 0.65);
 				border: 1px solid rgba(123, 158, 255, 0.15);
 				color: rgb(var(--gray-dark));
-				transition: all 0.2s ease;
+				cursor: pointer;
+				transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.18s ease;
+			}
+			.skill-badge-icon {
+				flex-shrink: 0;
+				color: #67e8f9;
+				opacity: 0.35;
+				transition: opacity 0.2s ease, transform 0.2s ease;
 			}
 			.skill-badge:hover {
-				border-color: var(--accent);
+				border-color: rgba(103, 232, 249, 0.58);
 				color: #FFFFFF;
-				background: rgba(123, 158, 255, 0.1);
+				background: rgba(34, 211, 238, 0.12);
+				transform: translateY(-1px);
+			}
+			.skill-badge:hover .skill-badge-icon,
+			.skill-badge:focus-visible .skill-badge-icon {
+				opacity: 1;
+				transform: scale(1.08);
+			}
+			.skill-badge:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 2px;
+				color: #ffffff;
+				border-color: #67e8f9;
 			}
 
 			/* Responsive Breakpoints */
@@ -2303,22 +3113,48 @@ const toolkitDomains = [
 				.bento-hero-row {
 					grid-template-columns: 1fr;
 				}
-				.stack-flow-grid,
-				.stack-flow-csis {
+				.stack-flow-grid {
 					grid-template-columns: 1fr;
 					gap: 1rem;
-					max-width: none;
-					margin-left: 0;
+				}
+				.stack-carry-card {
+					min-height: auto;
+					padding: 0.65rem 1rem;
+					flex-direction: row;
+					align-items: center;
+					justify-content: space-between;
+					flex-wrap: wrap;
+					gap: 0.65rem;
+				}
+				.carry-header {
+					gap: 0.4rem;
+				}
+				.carry-from {
+					display: none;
+				}
+				.carry-icon {
+					width: 30px;
+					height: 30px;
+				}
+				.carry-title {
+					font-size: 0.88rem;
+				}
+				.carry-subtitle {
+					font-size: 0.7rem;
 				}
 				.flow-connector-cell {
 					width: 100%;
 					height: 36px;
 				}
+				.connector-line-left,
+				.connector-line-right {
+					display: none;
+				}
 				.operator-badge {
 					transform: rotate(90deg);
 				}
-				.stack-path-bridge .operator-badge {
-					transform: none;
+				.flow-connector-cell.is-path-active .operator-badge {
+					transform: rotate(90deg) scale(1.08);
 				}
 				.secondary-certs-grid {
 					grid-template-columns: repeat(2, 1fr);
@@ -2331,6 +3167,21 @@ const toolkitDomains = [
 			@media (max-width: 768px) {
 				.about-page {
 					padding: 1rem 0.75rem 3rem 0.75rem;
+				}
+				.jump-section {
+					scroll-margin-top: 4.5rem;
+				}
+				.section-jump-nav {
+					top: 0.5rem;
+					justify-content: flex-start;
+				}
+				.jump-nav-track {
+					width: 100%;
+					box-sizing: border-box;
+				}
+				.jump-nav-pill {
+					padding: 0.34rem 0.75rem;
+					font-size: 0.74rem;
 				}
 				.noc-telemetry-bar {
 					flex-direction: column;
@@ -2372,13 +3223,43 @@ const toolkitDomains = [
 			}
 
 			@media (prefers-reduced-motion: reduce) {
+				[data-reveal] {
+					opacity: 1 !important;
+					transform: none !important;
+					transition: none !important;
+				}
+				.bento-card::before,
+				.bento-card::after {
+					opacity: 0 !important;
+					transition: none !important;
+				}
 				.status-ping-ring, .pulse-dot, .pulse-dot-cyan {
 					animation: none !important;
 				}
 				.story-panel, .hop-detail-panel {
 					animation: none !important;
 				}
-				.bento-card:hover, .stack-card:hover, .toolkit-domain-card:hover {
+				.traceroute-progress-fill,
+				.stack-card,
+				.flow-connector-cell,
+				.connector-line-left,
+				.connector-line-right,
+				.operator-badge,
+				.skill-badge,
+				.skill-badge-icon,
+				.jump-nav-pill,
+				.cert-filter-chip,
+				.inspector-related-link,
+				.toolkit-explore-link {
+					transition: none !important;
+				}
+				.bento-card:hover,
+				.stack-card:hover,
+				.stack-card.is-path-active,
+				.toolkit-domain-card:hover,
+				.skill-badge:hover,
+				.inspector-related-link:hover,
+				.toolkit-explore-link:hover {
 					transform: none !important;
 				}
 			}
