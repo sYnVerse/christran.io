@@ -1,136 +1,140 @@
-# Graph Report - christran.io  (2026-11-08)
+# Graph Report - .  (2026-12-19)
 
 ## Corpus Check
-- 100 files · ~2,587,033 words
-- Verdict: corpus is large enough that graph structure adds value.
+- Large corpus: 157 files · ~2,602,853 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder.
 
 ## Summary
-- 1253 nodes · 1330 edges · 119 communities (89 shown, 30 thin omitted)
+- 1325 nodes · 1443 edges · 128 communities (96 shown, 32 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 40 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
-## Graph Freshness
-- Built from commit: `5c74b150`
-- Run `git rev-parse HEAD` and compare to check if the graph is stale.
-- Run `graphify update .` after code changes (no API cost).
-
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Enterprise Homelab Infrastructure|Enterprise Homelab Infrastructure]]
-- [[_COMMUNITY_AI Art Studio and Workspace UI|AI Art Studio and Workspace UI]]
-- [[_COMMUNITY_F1 Active Aerodynamics Challenge|F1 Active Aerodynamics Challenge]]
-- [[_COMMUNITY_ZFS Storage and Homelab Provisioning|ZFS Storage and Homelab Provisioning]]
-- [[_COMMUNITY_Blog Generator and SpaceX Trading|Blog Generator and SpaceX Trading]]
-- [[_COMMUNITY_SSO and Trading Gateway Integrations|SSO and Trading Gateway Integrations]]
-- [[_COMMUNITY_Home Server and Self-Hosted Media|Home Server and Self-Hosted Media]]
-- [[_COMMUNITY_SpaceX IPO Regulatory Compliance|SpaceX IPO Regulatory Compliance]]
-- [[_COMMUNITY_SpaceX Trillion Dollar Valuation|SpaceX Trillion Dollar Valuation]]
-- [[_COMMUNITY_AI-First Code Architectures|AI-First Code Architectures]]
-- [[_COMMUNITY_F1 Monaco Grand Prix Concept|F1 Monaco Grand Prix Concept]]
-- [[_COMMUNITY_AI Chat and Edge Storage Stack|AI Chat and Edge Storage Stack]]
-- [[_COMMUNITY_F1 Wiki Automation Scripts|F1 Wiki Automation Scripts]]
-- [[_COMMUNITY_Tesla FSD and Shareholder Updates|Tesla FSD and Shareholder Updates]]
-- [[_COMMUNITY_F1 Fandom Wiki UI Dashboard|F1 Fandom Wiki UI Dashboard]]
-- [[_COMMUNITY_Homelab Hardware and Servers|Homelab Hardware and Servers]]
-- [[_COMMUNITY_Agentic IDE and Workflows|Agentic IDE and Workflows]]
-- [[_COMMUNITY_Tesla FSD Subscriptions|Tesla FSD Subscriptions]]
-- [[_COMMUNITY_WGU Acceleration Experience|WGU Acceleration Experience]]
-- [[_COMMUNITY_Site Background Image Assets|Site Background Image Assets]]
-- [[_COMMUNITY_Site Deployment and Configuration|Site Deployment and Configuration]]
-- [[_COMMUNITY_Musk Leadership & DOGE|Musk Leadership & DOGE]]
-- [[_COMMUNITY_Personal Site Brand Assets|Personal Site Brand Assets]]
-- [[_COMMUNITY_NixOS Operating System|NixOS Operating System]]
-- [[_COMMUNITY_SpaceX IPO Blog Visuals|SpaceX IPO Blog Visuals]]
-- [[_COMMUNITY_sYnID Identity Branding|sYnID Identity Branding]]
-- [[_COMMUNITY_Chat App Screenshots|Chat App Screenshots]]
-- [[_COMMUNITY_Agent Authentication Security|Agent Authentication Security]]
-- [[_COMMUNITY_Cloudflare Workers Durable Objects|Cloudflare Workers Durable Objects]]
+- [[_COMMUNITY_Astro Config and Redirects|Astro Config and Redirects]]
+- [[_COMMUNITY_Root Package Configuration|Root Package Configuration]]
+- [[_COMMUNITY_Agent Skills Index|Agent Skills Index]]
+- [[_COMMUNITY_Renovate Configuration|Renovate Configuration]]
+- [[_COMMUNITY_Base Layout and Global Styles|Base Layout and Global Styles]]
+- [[_COMMUNITY_Blog Cards and View Transitions|Blog Cards and View Transitions]]
+- [[_COMMUNITY_Content Routes and Graph API|Content Routes and Graph API]]
+- [[_COMMUNITY_Interactive Terminal Component|Interactive Terminal Component]]
+- [[_COMMUNITY_Site Header Navigation|Site Header Navigation]]
+- [[_COMMUNITY_Site Search Modal and Tests|Site Search Modal and Tests]]
+- [[_COMMUNITY_Homepage Network Canvas|Homepage Network Canvas]]
+- [[_COMMUNITY_Homepage Bento Grid|Homepage Bento Grid]]
+- [[_COMMUNITY_LLM Hardware Calculator|LLM Hardware Calculator]]
+- [[_COMMUNITY_ZFS Storage Estimator|ZFS Storage Estimator]]
+- [[_COMMUNITY_Explore Page and Site Consts|Explore Page and Site Consts]]
+- [[_COMMUNITY_Content Schemas and Tests|Content Schemas and Tests]]
+- [[_COMMUNITY_Astro Environment Types|Astro Environment Types]]
+- [[_COMMUNITY_Explore Graph Helpers|Explore Graph Helpers]]
+- [[_COMMUNITY_Homepage Helper Utilities|Homepage Helper Utilities]]
+- [[_COMMUNITY_About Page Bento and Certs|About Page Bento and Certs]]
+- [[_COMMUNITY_Blog Generator Package Config|Blog Generator Package Config]]
+- [[_COMMUNITY_Blog Generator Frontend App|Blog Generator Frontend App]]
+- [[_COMMUNITY_Blog Generator Image Picker|Blog Generator Image Picker]]
+- [[_COMMUNITY_Blog Generator Draft Editor|Blog Generator Draft Editor]]
+- [[_COMMUNITY_Blog Generator Image Manager|Blog Generator Image Manager]]
+- [[_COMMUNITY_List Models Scratch Script|List Models Scratch Script]]
+- [[_COMMUNITY_Image Gen Scratch Script|Image Gen Scratch Script]]
+- [[_COMMUNITY_Blog Generator Idea Script|Blog Generator Idea Script]]
+- [[_COMMUNITY_Blog Generator API Tests|Blog Generator API Tests]]
+- [[_COMMUNITY_Blog Generator Express Server|Blog Generator Express Server]]
+- [[_COMMUNITY_TypeScript Configuration|TypeScript Configuration]]
+- [[_COMMUNITY_Cloudflare Worker Type Definitions|Cloudflare Worker Type Definitions]]
+- [[_COMMUNITY_Worker Env Type|Worker Env Type]]
+- [[_COMMUNITY_Worker Global and Socket Types|Worker Global and Socket Types]]
+- [[_COMMUNITY_Workers Event Interfaces|Workers Event Interfaces]]
+- [[_COMMUNITY_Cloudflare Durable Objects|Cloudflare Durable Objects]]
+- [[_COMMUNITY_Blob and File Types|Blob and File Types]]
+- [[_COMMUNITY_JSON Web Key Types|JSON Web Key Types]]
+- [[_COMMUNITY_Digest and Writable Streams|Digest and Writable Streams]]
+- [[_COMMUNITY_Fetch Body and Response Types|Fetch Body and Response Types]]
+- [[_COMMUNITY_Cloudflare R2 Object Types|Cloudflare R2 Object Types]]
+- [[_COMMUNITY_Stream Queuing Strategies|Stream Queuing Strategies]]
+- [[_COMMUNITY_Web Streams API Types|Web Streams API Types]]
+- [[_COMMUNITY_Cloudflare Image Transforms|Cloudflare Image Transforms]]
+- [[_COMMUNITY_Bot Management CF Properties|Bot Management CF Properties]]
+- [[_COMMUNITY_Worker Stub Base Types|Worker Stub Base Types]]
+- [[_COMMUNITY_Cloudflare Email Message Types|Cloudflare Email Message Types]]
 - [[_COMMUNITY_Cloudflare Workers RPC Targets|Cloudflare Workers RPC Targets]]
-- [[_COMMUNITY_Cloudflare Workers Entrypoints|Cloudflare Workers Entrypoints]]
-- [[_COMMUNITY_Cloudflare Workers Workflow Entrypoints|Cloudflare Workers Workflow Entrypoints]]
-- [[_COMMUNITY_Chris Tran Personal Portraits|Chris Tran Personal Portraits]]
-- [[_COMMUNITY_Chris Tran Profile Visuals|Chris Tran Profile Visuals]]
-- [[_COMMUNITY_RSS XML Endpoint|RSS XML Endpoint]]
-- [[_COMMUNITY_Search Index Endpoint|Search Index Endpoint]]
-- [[_COMMUNITY_F1 Fandom Project UI Visuals|F1 Fandom Project UI Visuals]]
-- [[_COMMUNITY_Cloudflare Entrypoint Branding Type|Cloudflare Entrypoint Branding Type]]
-- [[_COMMUNITY_Cloudflare Workers Non-Retryable Errors|Cloudflare Workers Non-Retryable Errors]]
-- [[_COMMUNITY_Cloudflare Workers Pipelines|Cloudflare Workers Pipelines]]
-- [[_COMMUNITY_Cloudflare Workers Pipeline Batch Metadata|Cloudflare Workers Pipeline Batch Metadata]]
-- [[_COMMUNITY_Cloudflare Workers Pipeline Records|Cloudflare Workers Pipeline Records]]
-- [[_COMMUNITY_Cloudflare Workers Pipeline Transformations|Cloudflare Workers Pipeline Transformations]]
-- [[_COMMUNITY_Cloudflare Workers Providers|Cloudflare Workers Providers]]
-- [[_COMMUNITY_Cloudflare Workers RPC Stubs|Cloudflare Workers RPC Stubs]]
-- [[_COMMUNITY_Cloudflare Workers Stubs|Cloudflare Workers Stubs]]
-- [[_COMMUNITY_Cloudflare Workers Stubable Interfaces|Cloudflare Workers Stubable Interfaces]]
-- [[_COMMUNITY_Cloudflare Workers Workflow Backoffs|Cloudflare Workers Workflow Backoffs]]
-- [[_COMMUNITY_Cloudflare Workers Workflow Delay Durations|Cloudflare Workers Workflow Delay Durations]]
-- [[_COMMUNITY_Cloudflare Workers Workflow Duration Labels|Cloudflare Workers Workflow Duration Labels]]
-- [[_COMMUNITY_Cloudflare Workers Workflow Events|Cloudflare Workers Workflow Events]]
-- [[_COMMUNITY_Cloudflare Workers Workflow Sleep Durations|Cloudflare Workers Workflow Sleep Durations]]
-- [[_COMMUNITY_Cloudflare Workers Workflow Steps|Cloudflare Workers Workflow Steps]]
-- [[_COMMUNITY_Cloudflare Workers Workflow Step Configs|Cloudflare Workers Workflow Step Configs]]
-- [[_COMMUNITY_Cloudflare Workers Workflow Step Events|Cloudflare Workers Workflow Step Events]]
-- [[_COMMUNITY_Cloudflare Workers Workflow Timeout Durations|Cloudflare Workers Workflow Timeout Durations]]
-- [[_COMMUNITY_Community 56|Community 56]]
-- [[_COMMUNITY_Community 57|Community 57]]
-- [[_COMMUNITY_Community 58|Community 58]]
-- [[_COMMUNITY_Community 59|Community 59]]
-- [[_COMMUNITY_Community 60|Community 60]]
-- [[_COMMUNITY_Community 61|Community 61]]
-- [[_COMMUNITY_Community 62|Community 62]]
-- [[_COMMUNITY_Community 63|Community 63]]
-- [[_COMMUNITY_Community 64|Community 64]]
-- [[_COMMUNITY_Community 65|Community 65]]
-- [[_COMMUNITY_Community 66|Community 66]]
-- [[_COMMUNITY_Community 67|Community 67]]
-- [[_COMMUNITY_Community 68|Community 68]]
-- [[_COMMUNITY_Community 69|Community 69]]
-- [[_COMMUNITY_Community 70|Community 70]]
-- [[_COMMUNITY_Community 71|Community 71]]
-- [[_COMMUNITY_Community 72|Community 72]]
-- [[_COMMUNITY_Community 73|Community 73]]
-- [[_COMMUNITY_Community 74|Community 74]]
-- [[_COMMUNITY_Community 75|Community 75]]
-- [[_COMMUNITY_Community 76|Community 76]]
-- [[_COMMUNITY_Community 77|Community 77]]
-- [[_COMMUNITY_Community 78|Community 78]]
-- [[_COMMUNITY_Community 79|Community 79]]
-- [[_COMMUNITY_Community 80|Community 80]]
-- [[_COMMUNITY_Community 81|Community 81]]
-- [[_COMMUNITY_Community 82|Community 82]]
-- [[_COMMUNITY_Community 83|Community 83]]
-- [[_COMMUNITY_Community 84|Community 84]]
-- [[_COMMUNITY_Community 85|Community 85]]
-- [[_COMMUNITY_Community 86|Community 86]]
-- [[_COMMUNITY_Community 87|Community 87]]
-- [[_COMMUNITY_Community 88|Community 88]]
-- [[_COMMUNITY_Community 91|Community 91]]
-- [[_COMMUNITY_Community 92|Community 92]]
-- [[_COMMUNITY_Community 93|Community 93]]
-- [[_COMMUNITY_Community 101|Community 101]]
-- [[_COMMUNITY_Community 111|Community 111]]
-- [[_COMMUNITY_Community 118|Community 118]]
+- [[_COMMUNITY_Cloudflare Worker Entrypoints|Cloudflare Worker Entrypoints]]
+- [[_COMMUNITY_Cloudflare Workflow Entrypoints|Cloudflare Workflow Entrypoints]]
+- [[_COMMUNITY_Graphify Agent Rule|Graphify Agent Rule]]
+- [[_COMMUNITY_Graphify Agent Workflow|Graphify Agent Workflow]]
+- [[_COMMUNITY_Claude Code Instructions|Claude Code Instructions]]
+- [[_COMMUNITY_Repository README Docs|Repository README Docs]]
+- [[_COMMUNITY_Agent Auth Policy|Agent Auth Policy]]
+- [[_COMMUNITY_WGU Accelerated Degree Post|WGU Accelerated Degree Post]]
+- [[_COMMUNITY_F1 Active Aero Post|F1 Active Aero Post]]
+- [[_COMMUNITY_ZFS Home Lab Server Post|ZFS Home Lab Server Post]]
+- [[_COMMUNITY_Clean Code with AI Post|Clean Code with AI Post]]
+- [[_COMMUNITY_F1 2026 Regulations Post|F1 2026 Regulations Post]]
+- [[_COMMUNITY_Google Antigravity IDE Post|Google Antigravity IDE Post]]
+- [[_COMMUNITY_Graphify Context Mapping Post|Graphify Context Mapping Post]]
+- [[_COMMUNITY_Private Homelab LLMs Post|Private Homelab LLMs Post]]
+- [[_COMMUNITY_Homelab IaC Terraform Post|Homelab IaC Terraform Post]]
+- [[_COMMUNITY_Monaco GP Redesign Post|Monaco GP Redesign Post]]
+- [[_COMMUNITY_Musk Leaves DOGE Post|Musk Leaves DOGE Post]]
+- [[_COMMUNITY_NASDAQ SpaceX Rules Post|NASDAQ SpaceX Rules Post]]
+- [[_COMMUNITY_NixOS Homelab Migration Post|NixOS Homelab Migration Post]]
+- [[_COMMUNITY_Plex Self-Hosted Media Post|Plex Self-Hosted Media Post]]
+- [[_COMMUNITY_SpaceX IPO Equation Post|SpaceX IPO Equation Post]]
+- [[_COMMUNITY_Tesla FSD Ownership Post|Tesla FSD Ownership Post]]
+- [[_COMMUNITY_SpaceX SOX Compliance Post|SpaceX SOX Compliance Post]]
+- [[_COMMUNITY_F1 Telemetry Pipeline Post|F1 Telemetry Pipeline Post]]
+- [[_COMMUNITY_Trading SpaceX IPO Post|Trading SpaceX IPO Post]]
+- [[_COMMUNITY_Cloudflare Tunnels Security Post|Cloudflare Tunnels Security Post]]
+- [[_COMMUNITY_Site Overview and Deployments|Site Overview and Deployments]]
+- [[_COMMUNITY_Agent Registration Flow|Agent Registration Flow]]
+- [[_COMMUNITY_WGU IT Program Review|WGU IT Program Review]]
+- [[_COMMUNITY_F1 2026 Active Aerodynamics|F1 2026 Active Aerodynamics]]
+- [[_COMMUNITY_ZFS Homelab and Local LLMs|ZFS Homelab and Local LLMs]]
+- [[_COMMUNITY_AI-Assisted Code Architecture|AI-Assisted Code Architecture]]
+- [[_COMMUNITY_Musk Leaves DOGE Analysis|Musk Leaves DOGE Analysis]]
+- [[_COMMUNITY_NASDAQ Low-Float Rules|NASDAQ Low-Float Rules]]
 - [[_COMMUNITY_Migrating Docker LXCs to NixOS|Migrating Docker LXCs to NixOS]]
+- [[_COMMUNITY_SpaceX Enterprise Compliance|SpaceX Enterprise Compliance]]
+- [[_COMMUNITY_SpaceX IPO and Portfolio Context|SpaceX IPO and Portfolio Context]]
+- [[_COMMUNITY_AI Chat and illusYn Docs|AI Chat and illusYn Docs]]
+- [[_COMMUNITY_F1 Wiki Lua Scripting|F1 Wiki Lua Scripting]]
+- [[_COMMUNITY_Enterprise Homelab and sYntinel|Enterprise Homelab and sYntinel]]
+- [[_COMMUNITY_Personal Site Brand Assets|Personal Site Brand Assets]]
+- [[_COMMUNITY_Chris Tran Portrait|Chris Tran Portrait]]
+- [[_COMMUNITY_sYnID Brand Assets|sYnID Brand Assets]]
+- [[_COMMUNITY_Elon Musk DOGE Visuals|Elon Musk DOGE Visuals]]
+- [[_COMMUNITY_Monaco GP and F1 Visuals|Monaco GP and F1 Visuals]]
+- [[_COMMUNITY_Google Antigravity IDE Visuals|Google Antigravity IDE Visuals]]
+- [[_COMMUNITY_Homelab LLM and Media Visuals|Homelab LLM and Media Visuals]]
+- [[_COMMUNITY_NixOS Brand Visual|NixOS Brand Visual]]
+- [[_COMMUNITY_SpaceX IPO Valuation Visuals|SpaceX IPO Valuation Visuals]]
+- [[_COMMUNITY_Tesla FSD Subscription Visuals|Tesla FSD Subscription Visuals]]
+- [[_COMMUNITY_Chris Tran Profile Image|Chris Tran Profile Image]]
+- [[_COMMUNITY_Chat App Screenshots|Chat App Screenshots]]
+- [[_COMMUNITY_F1 Fandom Screenshot|F1 Fandom Screenshot]]
+- [[_COMMUNITY_F1 Fandom Wiki UI Visuals|F1 Fandom Wiki UI Visuals]]
+- [[_COMMUNITY_Homelab Server Rack Visuals|Homelab Server Rack Visuals]]
+- [[_COMMUNITY_Portfolio App UI Screenshots|Portfolio App UI Screenshots]]
+- [[_COMMUNITY_SpaceX, Starlink, and Tesla|SpaceX, Starlink, and Tesla]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `scripts` - 13 edges
-2. `../components/Header.astro` - 11 edges
-3. `../components/BaseHead.astro` - 10 edges
-4. `../layouts/BlogPost.astro` - 10 edges
-5. `../components/Footer.astro` - 9 edges
-6. `christran.io` - 9 edges
-7. `cloudflare` - 7 edges
-8. `Event` - 7 edges
-9. `ExtendableEvent` - 7 edges
-10. `Trading the SpaceX IPO Blog Post` - 7 edges
+1. `../components/home/BentoGrid.astro` - 23 edges
+2. `[]` - 20 edges
+3. `scripts` - 13 edges
+4. `../layouts/BlogPost.astro` - 13 edges
+5. `../components/BaseHead.astro` - 10 edges
+6. `../components/Header.astro` - 10 edges
+7. `../../layouts/PortfolioPost.astro` - 10 edges
+8. `../components/BlogCard.astro` - 9 edges
+9. `../components/Footer.astro` - 9 edges
+10. `christran.io` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `F1 2026: Active Aero and Z-Mode` --references--> `F1 Active Aerodynamics Hero Image`  [EXTRACTED]
   src/content/blog/active-aero-and-z-mode-inside-the-2026-f1-aerodynamics-engineering-challenge.mdx → src/assets/img/blog/active-aero-f1.png
 - `Building a ZFS Home Lab Server` --references--> `ZFS Home Lab Server Hero Image`  [EXTRACTED]
   src/content/blog/beyond-nas-building-a-future-proof-zfs-home-lab-server.mdx → src/assets/img/blog/beyond-nas-building-a-future-proof-zfs-home-lab-server.webp
-- `Blog Creator Admin Dashboard` --conceptually_related_to--> `Trading the SpaceX IPO Blog Post`  [INFERRED]
-  tools/blog-generator/public/index.html → src/content/blog/trading-spacex-ipo.mdx
+- `Trading the SpaceX IPO Blog Post` --conceptually_related_to--> `Blog Creator Admin Dashboard`  [INFERRED]
+  src/content/blog/trading-spacex-ipo.mdx → tools/blog-generator/public/index.html
 - `Self-Hosted Large Language Models` --semantically_similar_to--> `Plex Media Server`  [INFERRED] [semantically similar]
   src/assets/img/blog/hosting-private-llms-on-your-home-lab.png → src/assets/img/blog/plex-jellyfin.webp
 - `WGU Accelerated IT Program Review` --references--> `WGU Blog Hero Image`  [EXTRACTED]
@@ -143,291 +147,323 @@
 - **Elon Musk Business Ecosystem** — src_content_blog_spacex_ipo_equation_spacex, src_content_blog_tesla_fsd_tesla, src_content_blog_spacex_ipo_equation_xai [INFERRED 0.90]
 - **Orbital Infrastructure Components** — src_content_blog_spacex_ipo_equation_starship, src_content_blog_spacex_ipo_equation_starlink, src_content_blog_spacex_ipo_equation_orbital_data_center [EXTRACTED 0.95]
 
-## Communities (119 total, 30 thin omitted)
+## Communities (128 total, 32 thin omitted)
 
-### Community 0 - "Enterprise Homelab Infrastructure"
-Cohesion: 0.05
-Nodes (33): posts, ../assets/img/network-bg-desktop.webp, ../assets/img/network-bg-mobile.webp, ../assets/img/network-bg-ultrawide.webp, ../assets/img/network-bg.webp, ../assets/img/profile.png, ../consts, ../styles/global.css (+25 more)
-
-### Community 1 - "AI Art Studio and Workspace UI"
+### Community 1 - "Root Package Configuration"
 Cohesion: 0.04
-Nodes (45): cloudflare, categories, dash, icon_urls, label, preview_image_url, products, dependencies (+37 more)
+Nodes (45): name, description, cloudflare, label, products, categories, icon_urls, preview_image_url (+37 more)
 
-### Community 2 - "F1 Active Aerodynamics Challenge"
-Cohesion: 0.22
-Nodes (9): Auto-Chlor System, 10G/20G Bonded Network Backbone, rclone Cloud Storage Mount, Enterprise Home Lab Documentation, Enterprise Home Lab, sYntinel 3D Globe Visualizer, sYntinel Project Documentation, lucent (+1 more)
+### Community 122 - "Base Layout and Global Styles"
+Cohesion: 0.25
+Nodes (7): ../components/BaseHead.astro, canonicalURL, ../styles/global.css, ../components/Footer.astro, sortedProjects, categories, string
 
-### Community 3 - "ZFS Storage and Homelab Provisioning"
-Cohesion: 0.14
-Nodes (16): illusYn Project, sYnapse Project, sYnID Project, sYntinel Project, sYnX Project, Genesis AI Creation Workspace Layout, Text-to-Image Generation Prompt, illusYn AI Art Studio Interface Screenshot (+8 more)
+### Community 0 - "Blog Cards and View Transitions"
+Cohesion: 0.21
+Nodes (13): ../components/BlogCard.astro, imageTransitionStyle, titleTransitionStyle, ../../components/FormattedDate.astro, ../lib/view-transitions, ../components/CodeBlock.astro, ../../components/ProjectCard.astro, ../components/home/FeaturedShowcase.astro (+5 more)
 
-### Community 4 - "Blog Generator and SpaceX Trading"
-Cohesion: 0.20
-Nodes (12): F1 Active Aerodynamics Hero Image, Active Aero Fail-Safes, F1 2026: Active Aero and Z-Mode, Transient Flow Modeling, X-Mode (Low Drag), Z-Mode (High Downforce), Active Aerodynamics & Manual Override, The 2026 F1 Regulation Revolution (+4 more)
+### Community 11 - "Interactive Terminal Component"
+Cohesion: 0.17
+Nodes (16): init(), playClick(), playError(), playStartup(), updateInputText(), acceptAutocomplete(), animateOutputLines(), abortActiveCommand() (+8 more)
 
-### Community 5 - "SSO and Trading Gateway Integrations"
-Cohesion: 0.22
-Nodes (9): ZFS Home Lab Server Hero Image, ZFS Hardware Stability Decisions, Building a ZFS Home Lab Server, ZFS End-to-End Data Integrity, GPU VRAM Requirements for Local LLMs, Hosting Private LLMs on Your Home Lab, Ollama and Open WebUI Stack, Reimagining Home Media: Plex vs Jellyfin (+1 more)
+### Community 125 - "Site Header Navigation"
+Cohesion: 0.40
+Nodes (4): ../components/Header.astro, pathname, subpath, astro/types
 
-### Community 6 - "Home Server and Self-Hosted Media"
-Cohesion: 0.04
-Nodes (45): activePostTitle, apiWarning, browseFileBtn, btnClearConsole, btnEmailIdeas, btnGenerateCustomIdeas, btnGenerateIdeas, btnGitPublish (+37 more)
+### Community 46 - "Site Search Modal and Tests"
+Cohesion: 0.24
+Nodes (12): loadSearch(), SearchItem, escapeRegExp(), highlightText(), calculateScore(), resultItems, loadSearchIndex(), openModal() (+4 more)
 
-### Community 7 - "SpaceX IPO Regulatory Compliance"
-Cohesion: 0.08
-Nodes (24): Trading the SpaceX IPO Blog Post, Float Dynamics, NASDAQ Inclusion Anomaly, SpaceX, Starlink, Sympathy Trade, WebSocket Chat App, Chat Project Documentation (+16 more)
+### Community 124 - "Homepage Network Canvas"
+Cohesion: 0.29
+Nodes (5): ../components/NetworkCanvas.astro, SHOWCASE_SLUGS, showcaseProjects, latestPosts, quickCommands
 
-### Community 8 - "SpaceX Trillion Dollar Valuation"
+### Community 113 - "Homepage Bento Grid"
 Cohesion: 0.09
-Nodes (28): app, ASSETS_IMG_PATH, BLOG_CONTENT_PATH, DATA_DIR, __dirname, execPromise, __filename, generateAIImageBuffer() (+20 more)
+Nodes (21): ../components/home/BentoGrid.astro, initialDate, initialTime, initialIso, flagshipApps, stackPills, clockEl, filterButtons (+13 more)
 
-### Community 9 - "AI-First Code Architectures"
-Cohesion: 0.20
-Nodes (10): Home Lab AI Hardware, Private Home Lab LLM Setup Diagram, LLaMA 3, Offline Privacy and Security, Self-Hosted Large Language Models, Home Lab Plex and Jellyfin Server Rack Image, Jellyfin Media Server, Overseerr Discovery Portal (+2 more)
-
-### Community 10 - "F1 Monaco Grand Prix Concept"
-Cohesion: 0.22
-Nodes (9): SpaceX IPO Valuation Equation Diagram, Off-World AI Compute, SpaceX Trillion Dollar Valuation, Starlink Optical Network, xAI Compute Hub, Fast-Track Market Capitalization, SpaceX Nasdaq IPO Low Float Rules Chart, Nasdaq-100 Low-Float Rules (+1 more)
-
-### Community 11 - "AI Chat and Edge Storage Stack"
-Cohesion: 0.17
-Nodes (16): abortActiveCommand(), acceptAutocomplete(), animateOutputLines(), appendLine(), escapeHtml(), escapeHtmlWithBreaks(), handleCommandResult(), handleTabComplete() (+8 more)
-
-### Community 12 - "F1 Wiki Automation Scripts"
-Cohesion: 0.25
-Nodes (9): Orbital Data Center, SpaceX, Starlink, Starship, xAI, AI DRIVR, Elon Musk, Full Self-Driving (FSD) (+1 more)
-
-### Community 13 - "Tesla FSD and Shareholder Updates"
-Cohesion: 0.33
-Nodes (6): AI Assistants Architecting Clean Code Hero Image, AI-Friendly Clean Architectures, Beyond the Prompt: Clean Code in the Age of AI, TDD as an AI Anchor, Agentic Workflows and Mission Control, The Agent-First Revolution: Antigravity vs. Cursor vs. Claude Code
-
-### Community 14 - "F1 Fandom Wiki UI Dashboard"
-Cohesion: 0.33
-Nodes (6): F1 2026 Active Aerodynamics, Monaco F1 2026 Concept Car Image, Monaco Street Circuit, Fairmont Hairpin, F1 Cars Navigating Monaco Hairpin Photo, Monaco Grand Prix
-
-### Community 15 - "Homelab Hardware and Servers"
-Cohesion: 0.33
-Nodes (6): AI Chat App, AI Chat Project Documentation, SSE LLM Streaming, illusYn AI Art Studio, illusYn Project Documentation, Cloudflare R2 and D1 Edge Storage
-
-### Community 16 - "Agentic IDE and Workflows"
-Cohesion: 0.40
-Nodes (5): F1 Fandom Wiki Project, Drivers' Championship Standings Panel, GP Hub UI Dashboard Layout, Team Standings Panel, F1 Fandom Wiki Interface Screenshot
-
-### Community 17 - "Tesla FSD Subscriptions"
-Cohesion: 0.40
-Nodes (5): Enterprise Home Lab Project, Dell PowerEdge Server Hosts, Enterprise Server Rack Layout, Ubiquiti UniFi Network Switch, Enterprise Home Lab Server Rack Photo
-
-### Community 18 - "WGU Acceleration Experience"
-Cohesion: 0.50
-Nodes (4): Agentic Memory System, Google Antigravity IDE Agentic Workflow Architecture Image, Multi-Agent Development System, Agentic Task Manager
-
-### Community 19 - "Site Background Image Assets"
-Cohesion: 0.50
-Nodes (4): Tesla FSD Beta Delays, FSD Subscription Pricing Model, Tesla FSD Subscription Pricing Comic, Tesla Full Self-Driving (FSD)
-
-### Community 20 - "Site Deployment and Configuration"
-Cohesion: 0.50
-Nodes (4): SpaceX Enterprise Software and Public Debut, ITAR Security vs. SEC Transparency, Compliance-as-Code for SOX 404, WarpDrive ERP GAAP Compliance
-
-### Community 21 - "Musk Leadership & DOGE"
-Cohesion: 0.50
-Nodes (4): WGU Blog Hero Image, WGU Competency-Based Model, WGU Accelerated IT Program Review, Self-Paced Time Management Challenge
-
-### Community 23 - "NixOS Operating System"
-Cohesion: 0.67
-Nodes (3): Department of Government Efficiency (DOGE), Elon Musk DOGE Office Image, Elon Musk's DOGE Leadership
-
-### Community 24 - "SpaceX IPO Blog Visuals"
-Cohesion: 0.67
-Nodes (3): NASDAQ Low-Float Loophole, NASDAQ Low-Float Rules and SpaceX IPO, Index Systemic Risk
-
-### Community 26 - "Chat App Screenshots"
-Cohesion: 1.00
-Nodes (3): CT Monogram Favicon, Chris Tran Logo Version 1, Chris Tran Logo Version 2
-
-### Community 30 - "Cloudflare Workers Entrypoints"
-Cohesion: 0.10
-Nodes (19): barParity, barUsable, calculate(), driveCountDisplay, driveDecBtn, driveIncBtn, driveSizeSelect, faultEl (+11 more)
-
-### Community 40 - "Cloudflare Workers Pipeline Batch Metadata"
-Cohesion: 0.11
-Nodes (18): dependencies, cors, dotenv, express, @google/generative-ai, helmet, node-cron, resend (+10 more)
-
-### Community 41 - "Cloudflare Workers Pipeline Records"
-Cohesion: 0.14
-Nodes (13): 1. Google Antigravity IDE: The Agent-First Mission Control, 2. Cursor: The King of Developer Flow, 3. Claude Code: High-Velocity CLI, A. Autonomy and Delegation, B. Reasoning & Context Windows, C. Developer Safety, Feature Comparison: Where the Differences Lie, Terminal Agility (+5 more)
-
-### Community 43 - "Cloudflare Workers Providers"
-Cohesion: 0.00
-Nodes (461): AbortController, Ai, Ai_Cf_Baai_Bge_M3_Input, Ai_Cf_Baai_Bge_M3_Output, Ai_Cf_Baai_Bge_Reranker_Base_Input, Ai_Cf_Baai_Bge_Reranker_Base_Output, Ai_Cf_Black_Forest_Labs_Flux_1_Schnell_Input, Ai_Cf_Black_Forest_Labs_Flux_1_Schnell_Output (+453 more)
-
-### Community 44 - "Cloudflare Workers RPC Stubs"
-Cohesion: 0.15
-Nodes (12): 1. Why ZFS? The Antidote to Silent Data Corruption, 2. Hardware Choices: Building for Stability, 3. Practical Setup: Configuring ZFS for the Home Lab, Conclusion: The Peace of Mind Factor, Creating the Pool: Mirrors vs. RAIDZ, ECC RAM: Is It Truly Mandatory?, End-to-End Data Integrity and Self-Healing, HBAs (Host Bus Adapters) vs. SATA Port Multipliers (+4 more)
-
-### Community 45 - "Cloudflare Workers Stubs"
-Cohesion: 0.15
-Nodes (12): 1. Analyzing the Hardware Landscape: VRAM is King, 2. Deploying the Stack: Ollama, Docker, and Open WebUI, 3. Local Automation: Putting Your LLM to Work, Conclusion: True Digital Sovereignty, Custom Shell Scripting: Command-Line Assistant, Integrating with Home Assistant, Launching the Stack, Option A: Consumer NVIDIA GPUs (The Gold Standard) (+4 more)
-
-### Community 46 - "Cloudflare Workers Stubable Interfaces"
-Cohesion: 0.24
-Nodes (11): loadSearch(), closeModal(), executeFromAgent(), loadSearchIndex(), openModal(), performSearch(), resultItems, calculateScore() (+3 more)
-
-### Community 47 - "Cloudflare Workers Workflow Backoffs"
-Cohesion: 0.15
-Nodes (12): Build & preview, christran.io, Deploy, Environment variables & secrets, License, Local blog generator (optional), Notable public routes, Project structure (+4 more)
-
-### Community 48 - "Cloudflare Workers Workflow Delay Durations"
-Cohesion: 0.17
-Nodes (12): CloseEvent, CustomEvent, EmailEvent, ErrorEvent, Event, ExtendableEvent, FetchEvent, MessageEvent (+4 more)
-
-### Community 49 - "Cloudflare Workers Workflow Duration Labels"
-Cohesion: 0.18
-Nodes (10): 1. Nix Flakes: Lockfiles for Your Infrastructure, 2. Generations and Instant Rollbacks, Conclusion: Peaceful Systems Administration, From Docker-Compose to Nix: Declaring Services Natively, NixOS Core Concepts: Declarative Nirvana, Running OCI (Docker) Containers Natively in Nix, The Migration Strategy: How I Did It, The Mutable State Problem: The Decay of the Snowflake Server (+2 more)
-
-### Community 50 - "Cloudflare Workers Workflow Events"
-Cohesion: 0.24
-Nodes (10): BLOG_CONTENT_PATH, DATA_DIR, __dirname, __filename, generateGeminiText(), getExistingPostsContext(), isRateLimitError(), retryCall() (+2 more)
-
-### Community 51 - "Cloudflare Workers Workflow Sleep Durations"
-Cohesion: 0.20
-Nodes (9): 1. The Foundation: Declarative Proxmox & ZFS with Terraform, 2. The Configuration: Ansible for Docker, Jellyfin, and Media Automation, 3. The Automation Loop: Local GitOps with Gitea, Conclusion: Peace of Mind in the Home Lab, Defining a VM with ZFS Storage, Orchestrating our Media Stack, Setting Up the GitOps Workflow, The Magic of the Loop (+1 more)
-
-### Community 52 - "Cloudflare Workers Workflow Steps"
-Cohesion: 0.20
-Nodes (9): Conclusion, Layering Identity: Zero Trust at the Edge with Cloudflare Access, Practical Guide: Deploying `cloudflared` in Docker, Step 1: Create the Tunnel in Cloudflare Zero Trust, Step 2: Write the Docker Compose Configuration, Step 3: Start the Daemon, Step 4: Route a Service and Apply Access Policies, The Anatomy of a Threat: Why Port Forwarding Must Die (+1 more)
-
-### Community 53 - "Cloudflare Workers Workflow Step Configs"
-Cohesion: 0.22
-Nodes (8): 1. The AI Technical Debt: The Silent Danger of Architectural Drift, 2. Designing AI-Friendly Clean Architectures, 3. Refactoring the Developer's Role: System Architect and Test Validator, Conclusion: Remaining the Architect of Your Codebase, Constrain the AI with Strict Types and DTOs, Establish Hard Boundaries with Ports and Adapters, Shift Left: Test-Driven Development (TDD) as an AI Anchor, The Art of the AI-Era Code Review
-
-### Community 54 - "Cloudflare Workers Workflow Step Events"
-Cohesion: 0.28
-Nodes (9): escapeHtml(), generateDraftForIdea(), loadActiveDraftFromServer(), loadDraftContent(), navigateToTab(), parseFrontmatter(), updateEditorHeroImageIfActive(), updatePreview() (+1 more)
-
-### Community 55 - "Cloudflare Workers Workflow Timeout Durations"
-Cohesion: 0.25
-Nodes (7): 2026 Driver Lineups, 2026 Regulation Changes, A New Era Begins, Aerodynamics & Chassis ("Nimble Car" Concept), Manufacturer Entrants, Power Unit Overhaul, The Expanded Grid: New Teams & Manufacturers
-
-### Community 56 - "Community 56"
-Cohesion: 0.25
-Nodes (7): A Race to Remember … or Not?, An Ultimatum for the Future of Monaco, Move the Nouvelle Chicane Further Downtrack, Proposals for a Revitalized Track, Reprofile the Rascasse Corner, The Boredom Factor, Widening Key Sections
-
-### Community 57 - "Community 57"
-Cohesion: 0.25
-Nodes (7): 1. Harvesting the Raw Materials: FastF1 and Open-Source APIs, 2. Architecting the Pipeline: Lightweight & Low-Latency, 3. Deconstructing a Critical Lap: Thinking Like a Trackside Engineer, Conclusion: Empowering the Armchair Strategist, The Brake Trace: Mastering "Trail Braking", The Gear Shift Pattern: Staying in the Power Band, The Throttle Trace: Finding the Limit
-
-### Community 58 - "Community 58"
-Cohesion: 0.32
-Nodes (8): generateImagen4(), loadIdeas(), renderCurrentImagePreview(), renderIdeas(), renderSuggestions(), searchImageSuggestions(), selectImage(), updateIcons()
-
-### Community 59 - "Community 59"
-Cohesion: 0.29
-Nodes (6): 1. The "Lost in the Middle" Phenomenon, 2. High Latency and Token Exhaustion, 3. Cross-Repository Blindspots, Enter Graphify: High-Density, Low-Bloat Context Mapping, How Graphify Represents Code, The Token Bottleneck: Why Naive Folder-Shoving Fails
-
-### Community 60 - "Community 60"
-Cohesion: 0.29
-Nodes (6): A Game-Changing Shift, Beyond Tesla: Broader Implications, In Conclusion, The Road Ahead for Tesla, The Tesla Focus: What It Means for Shareholders, Unpacking the DOGE Chapter
-
-### Community 61 - "Community 61"
-Cohesion: 0.29
-Nodes (6): A Server to Keep … or Not?, An Ultimatum for the Future of My Lab, Proposals for a Revitalized Stack, The Automation Upgrades, The Lifetime Factor, The Open Source Temptation
-
-### Community 62 - "Community 62"
-Cohesion: 0.29
-Nodes (6): Don't Buy It (Right Now), The "Boring" Future of Driving, The Elephant in the Room: Musk's Comp Package, The Hardware 3 Heartbreak, The "Ownership" Myth, The Shareholder vs. Owner Dilemma
-
-### Community 63 - "Community 63"
-Cohesion: 0.29
-Nodes (7): CompressionStream, DecompressionStream, FixedLengthStream, IdentityTransformStream, TextDecoderStream, TextEncoderStream, TransformStream
-
-### Community 64 - "Community 64"
-Cohesion: 0.29
-Nodes (6): Auditing the Un-auditable: SOX 404 vs. Rapid Prototyping, Automating Segregation of Duties (SoD), Conclusion: The Ultimate Enterprise System Hardening, Security at Scale: ITAR vs. SEC Transparency, The Challenge of Reusable Rockets as Capital Assets, WarpDrive: The Custom Monolith Confronts Public Accountability
-
-### Community 65 - "Community 65"
-Cohesion: 0.33
-Nodes (5): compilerOptions, strictNullChecks, exclude, extends, include
-
-### Community 66 - "Community 66"
-Cohesion: 0.33
-Nodes (6): AbortSignal, EventSource, EventTarget, ServiceWorkerGlobalScope, WebSocket, WorkerGlobalScope
-
-### Community 67 - "Community 67"
-Cohesion: 0.29
-Nodes (6): 💰 Cost & Time Efficiency, 🎯 Final Thoughts, 🛠 My Experience & Tips, ⏳ The Challenge: Time Management, 📚 What You'll Learn, 🚀 Why Choose This Program?
-
-### Community 68 - "Community 68"
-Cohesion: 0.43
-Nodes (6): __dirname, __filename, runTests(), testGemini(), testImagen(), testResend()
-
-### Community 69 - "Community 69"
-Cohesion: 0.33
-Nodes (5): Demystifying Active Aero: Z-Mode vs. X-Mode, Designing Fail-Safes into the System, Software-Defined Downforce: The Safety Nightmare, The Simulation Bottleneck: Modeling Transient Flow, The Verdict: A New Era of Systems Engineering
-
-### Community 70 - "Community 70"
-Cohesion: 0.47
-Nodes (5): __dirname, __filename, run(), testRESTImageGen(), testSDKImageGen()
-
-### Community 71 - "Community 71"
-Cohesion: 0.40
-Nodes (4): Decoding the May NASDAQ Rule Amendments, Systemic Risk vs. Generational Tech, The Capital Intensity of Starship and Starlink, The Final Calculation
-
-### Community 73 - "Community 73"
-Cohesion: 0.67
-Nodes (3): BasicImageTransformations, RequestInitCfPropertiesImage, RequestInitCfPropertiesImageDraw
-
-### Community 74 - "Community 74"
-Cohesion: 0.67
-Nodes (3): Body, Request, Response
-
-### Community 75 - "Community 75"
-Cohesion: 0.67
-Nodes (3): ByteLengthQueuingStrategy, CountQueuingStrategy, QueuingStrategy
-
-### Community 76 - "Community 76"
-Cohesion: 0.40
-Nodes (4): The Final Equation, Variable 1: The Launch Monopoly (Starship & Falcon), Variable 2: Starlink's Recurring Revenue Engine, Variable 3 (The Multiplier): Space Data Centers and xAI
-
-### Community 77 - "Community 77"
-Cohesion: 0.40
-Nodes (4): My Play: The \$SPCX IOI, The Fundamental Disconnect: Pricing the Future, The Retail Trap vs. The Sympathy Trade, The Technical Anomaly: Float Dynamics & Lockup Cliffs
-
-### Community 85 - "Community 85"
+### Community 85 - "LLM Hardware Calculator"
 Cohesion: 0.70
-Nodes (4): animateValue(), calculate(), formatGB(), getHardwareRec()
+Nodes (4): getHardwareRec(), calculate(), formatGB(), animateValue()
 
-### Community 86 - "Community 86"
+### Community 30 - "ZFS Storage Estimator"
+Cohesion: 0.10
+Nodes (19): driveCountDisplay, driveDecBtn, driveIncBtn, driveSizeSelect, pills, validationEl, validationMsg, barUsable (+11 more)
+
+### Community 117 - "Explore Page and Site Consts"
+Cohesion: 0.20
+Nodes (3): posts, ../consts, ../lib/explore-helpers
+
+### Community 118 - "Content Schemas and Tests"
+Cohesion: 0.33
+Nodes (5): blog, portfolio, collections, blogSchema, portfolioSchema
+
+### Community 114 - "Explore Graph Helpers"
+Cohesion: 0.21
+Nodes (13): GraphNodeKind, ExploreNode, LinkEndpoint, ExploreLink, ExploreGraphPayload, ExploreFilters, PathHop, getLinkEndpointId() (+5 more)
+
+### Community 116 - "Homepage Helper Utilities"
+Cohesion: 0.22
+Nodes (11): SyntinelOutageEntry, SyntinelSummary, parseSyntinelOutages(), formatBayAreaTime(), estimateReadingTime(), GraphNodeRaw, GraphLinkRaw, GraphPayloadRaw (+3 more)
+
+### Community 115 - "About Page Bento and Certs"
+Cohesion: 0.15
+Nodes (8): [], sectionNavItems, impactMetrics, stackCerts, secondaryCertFilters, storyChapters, toolkitDomains, ../assets/img/profile.png
+
+### Community 40 - "Blog Generator Package Config"
+Cohesion: 0.11
+Nodes (18): name, version, description, main, type, scripts, start, test-apis (+10 more)
+
+### Community 6 - "Blog Generator Frontend App"
+Cohesion: 0.04
+Nodes (45): md, currentIdeas, loadedPosts, suggestedImages, tabBtns, tabContents, configStatus, apiWarning (+37 more)
+
+### Community 58 - "Blog Generator Image Picker"
+Cohesion: 0.32
+Nodes (8): updateIcons(), loadIdeas(), renderIdeas(), renderCurrentImagePreview(), searchImageSuggestions(), renderSuggestions(), generateImagen4(), selectImage()
+
+### Community 54 - "Blog Generator Draft Editor"
+Cohesion: 0.28
+Nodes (9): navigateToTab(), generateDraftForIdea(), loadDraftContent(), updatePreview(), updateSlugDisplay(), parseFrontmatter(), escapeHtml(), loadActiveDraftFromServer() (+1 more)
+
+### Community 70 - "Image Gen Scratch Script"
+Cohesion: 0.47
+Nodes (5): __filename, __dirname, testSDKImageGen(), testRESTImageGen(), run()
+
+### Community 50 - "Blog Generator Idea Script"
+Cohesion: 0.24
+Nodes (10): __filename, __dirname, BLOG_CONTENT_PATH, DATA_DIR, getExistingPostsContext(), TEXT_MODEL_CHAIN, isRateLimitError(), generateGeminiText() (+2 more)
+
+### Community 68 - "Blog Generator API Tests"
+Cohesion: 0.43
+Nodes (6): __filename, __dirname, testGemini(), testImagen(), testResend(), runTests()
+
+### Community 8 - "Blog Generator Express Server"
+Cohesion: 0.09
+Nodes (28): execPromise, __filename, __dirname, app, BLOG_CONTENT_PATH, ASSETS_IMG_PATH, DATA_DIR, REPO_ROOT (+20 more)
+
+### Community 65 - "TypeScript Configuration"
+Cohesion: 0.33
+Nodes (5): extends, include, exclude, compilerOptions, strictNullChecks
+
+### Community 43 - "Cloudflare Worker Type Definitions"
+Cohesion: 0.00
+Nodes (461): DOMException, WorkerGlobalScopeEventMap, Console, BufferSource, TypedArray, CompileError, RuntimeError, ValueType (+453 more)
+
+### Community 66 - "Worker Global and Socket Types"
+Cohesion: 0.33
+Nodes (6): WorkerGlobalScope, ServiceWorkerGlobalScope, EventTarget, AbortSignal, WebSocket, EventSource
+
+### Community 48 - "Workers Event Interfaces"
+Cohesion: 0.17
+Nodes (12): PromiseRejectionEvent, Event, ExtendableEvent, CustomEvent, ErrorEvent, FetchEvent, QueueEvent, ScheduledEvent (+4 more)
+
+### Community 74 - "Fetch Body and Response Types"
+Cohesion: 0.67
+Nodes (3): Body, Response, Request
+
+### Community 75 - "Stream Queuing Strategies"
+Cohesion: 0.67
+Nodes (3): QueuingStrategy, ByteLengthQueuingStrategy, CountQueuingStrategy
+
+### Community 63 - "Web Streams API Types"
+Cohesion: 0.29
+Nodes (7): TransformStream, FixedLengthStream, IdentityTransformStream, CompressionStream, DecompressionStream, TextEncoderStream, TextDecoderStream
+
+### Community 73 - "Cloudflare Image Transforms"
+Cohesion: 0.67
+Nodes (3): BasicImageTransformations, RequestInitCfPropertiesImageDraw, RequestInitCfPropertiesImage
+
+### Community 47 - "Repository README Docs"
+Cohesion: 0.15
+Nodes (12): christran.io, Stack, Requirements, Quick start, Build & preview, Deploy, Environment variables & secrets, Project structure (+4 more)
+
+### Community 86 - "Agent Auth Policy"
 Cohesion: 0.40
 Nodes (3): Agent Authentication Policy, Discovery Metadata, Registration Methods
 
-### Community 111 - "Community 111"
-Cohesion: 0.67
-Nodes (3): F1 Fandom Wiki Integration, F1 Fandom Wiki Project Documentation, Scribunto Lua Scripting
+### Community 67 - "WGU Accelerated Degree Post"
+Cohesion: 0.29
+Nodes (6): 🚀 Why Choose This Program?, 📚 What You'll Learn, 💰 Cost & Time Efficiency, 🛠 My Experience & Tips, ⏳ The Challenge: Time Management, 🎯 Final Thoughts
 
-### Community 118 - "Community 118"
+### Community 69 - "F1 Active Aero Post"
 Cohesion: 0.33
-Nodes (5): blogSchema, portfolioSchema, blog, collections, portfolio
+Nodes (5): Demystifying Active Aero: Z-Mode vs. X-Mode, The Simulation Bottleneck: Modeling Transient Flow, Software-Defined Downforce: The Safety Nightmare, Designing Fail-Safes into the System, The Verdict: A New Era of Systems Engineering
+
+### Community 44 - "ZFS Home Lab Server Post"
+Cohesion: 0.15
+Nodes (12): 1. Why ZFS? The Antidote to Silent Data Corruption, End-to-End Data Integrity and Self-Healing, Instant Snapshots and Clones, 2. Hardware Choices: Building for Stability, The CPU: Crypto and Compression, ECC RAM: Is It Truly Mandatory?, HBAs (Host Bus Adapters) vs. SATA Port Multipliers, 3. Practical Setup: Configuring ZFS for the Home Lab (+4 more)
+
+### Community 53 - "Clean Code with AI Post"
+Cohesion: 0.22
+Nodes (8): 1. The AI Technical Debt: The Silent Danger of Architectural Drift, 2. Designing AI-Friendly Clean Architectures, Establish Hard Boundaries with Ports and Adapters, Constrain the AI with Strict Types and DTOs, 3. Refactoring the Developer's Role: System Architect and Test Validator, Shift Left: Test-Driven Development (TDD) as an AI Anchor, The Art of the AI-Era Code Review, Conclusion: Remaining the Architect of Your Codebase
+
+### Community 55 - "F1 2026 Regulations Post"
+Cohesion: 0.25
+Nodes (7): A New Era Begins, 2026 Regulation Changes, Power Unit Overhaul, Aerodynamics & Chassis ("Nimble Car" Concept), The Expanded Grid: New Teams & Manufacturers, Manufacturer Entrants, 2026 Driver Lineups
+
+### Community 41 - "Google Antigravity IDE Post"
+Cohesion: 0.14
+Nodes (13): The Competitors at a Glance, 1. Google Antigravity IDE: The Agent-First Mission Control, The Dual-Surface Paradigm, Verifiable Artifacts, 2. Cursor: The King of Developer Flow, The Autocomplete & Composer Advantage, 3. Claude Code: High-Velocity CLI, Terminal Agility (+5 more)
+
+### Community 59 - "Graphify Context Mapping Post"
+Cohesion: 0.29
+Nodes (6): The Token Bottleneck: Why Naive Folder-Shoving Fails, 1. The "Lost in the Middle" Phenomenon, 2. High Latency and Token Exhaustion, 3. Cross-Repository Blindspots, Enter Graphify: High-Density, Low-Bloat Context Mapping, How Graphify Represents Code
+
+### Community 45 - "Private Homelab LLMs Post"
+Cohesion: 0.15
+Nodes (12): 1. Analyzing the Hardware Landscape: VRAM is King, Option A: Consumer NVIDIA GPUs (The Gold Standard), Option B: Unified-Memory Apple Silicon (The VRAM Hack), Option C: Dedicated AI Accelerators & NPUs, 2. Deploying the Stack: Ollama, Docker, and Open WebUI, Prerequisites, The Docker Compose Configuration, Launching the Stack (+4 more)
+
+### Community 51 - "Homelab IaC Terraform Post"
+Cohesion: 0.20
+Nodes (9): 1. The Foundation: Declarative Proxmox & ZFS with Terraform, Why Terraform?, Defining a VM with ZFS Storage, 2. The Configuration: Ansible for Docker, Jellyfin, and Media Automation, Orchestrating our Media Stack, 3. The Automation Loop: Local GitOps with Gitea, Setting Up the GitOps Workflow, The Magic of the Loop (+1 more)
+
+### Community 56 - "Monaco GP Redesign Post"
+Cohesion: 0.25
+Nodes (7): A Race to Remember … or Not?, The Boredom Factor, Proposals for a Revitalized Track, Move the Nouvelle Chicane Further Downtrack, Reprofile the Rascasse Corner, Widening Key Sections, An Ultimatum for the Future of Monaco
+
+### Community 60 - "Musk Leaves DOGE Post"
+Cohesion: 0.29
+Nodes (6): A Game-Changing Shift, Unpacking the DOGE Chapter, The Tesla Focus: What It Means for Shareholders, The Road Ahead for Tesla, Beyond Tesla: Broader Implications, In Conclusion
+
+### Community 71 - "NASDAQ SpaceX Rules Post"
+Cohesion: 0.40
+Nodes (4): Decoding the May NASDAQ Rule Amendments, The Capital Intensity of Starship and Starlink, Systemic Risk vs. Generational Tech, The Final Calculation
+
+### Community 49 - "NixOS Homelab Migration Post"
+Cohesion: 0.18
+Nodes (10): The Mutable State Problem: The Decay of the Snowflake Server, NixOS Core Concepts: Declarative Nirvana, 1. Nix Flakes: Lockfiles for Your Infrastructure, 2. Generations and Instant Rollbacks, From Docker-Compose to Nix: Declaring Services Natively, The Old Way: `docker-compose.yml`, The NixOS Way: Declaring Services as Code, Running OCI (Docker) Containers Natively in Nix (+2 more)
+
+### Community 61 - "Plex Self-Hosted Media Post"
+Cohesion: 0.29
+Nodes (6): A Server to Keep … or Not?, The Open Source Temptation, Proposals for a Revitalized Stack, The Lifetime Factor, The Automation Upgrades, An Ultimatum for the Future of My Lab
+
+### Community 76 - "SpaceX IPO Equation Post"
+Cohesion: 0.40
+Nodes (4): Variable 1: The Launch Monopoly (Starship & Falcon), Variable 2: Starlink's Recurring Revenue Engine, Variable 3 (The Multiplier): Space Data Centers and xAI, The Final Equation
+
+### Community 62 - "Tesla FSD Ownership Post"
+Cohesion: 0.29
+Nodes (6): The "Ownership" Myth, The Elephant in the Room: Musk's Comp Package, The Shareholder vs. Owner Dilemma, The Hardware 3 Heartbreak, Don't Buy It (Right Now), The "Boring" Future of Driving
+
+### Community 64 - "SpaceX SOX Compliance Post"
+Cohesion: 0.29
+Nodes (6): Auditing the Un-auditable: SOX 404 vs. Rapid Prototyping, Automating Segregation of Duties (SoD), WarpDrive: The Custom Monolith Confronts Public Accountability, The Challenge of Reusable Rockets as Capital Assets, Security at Scale: ITAR vs. SEC Transparency, Conclusion: The Ultimate Enterprise System Hardening
+
+### Community 57 - "F1 Telemetry Pipeline Post"
+Cohesion: 0.25
+Nodes (7): 1. Harvesting the Raw Materials: FastF1 and Open-Source APIs, 2. Architecting the Pipeline: Lightweight & Low-Latency, 3. Deconstructing a Critical Lap: Thinking Like a Trackside Engineer, The Throttle Trace: Finding the Limit, The Brake Trace: Mastering "Trail Braking", The Gear Shift Pattern: Staying in the Power Band, Conclusion: Empowering the Armchair Strategist
+
+### Community 77 - "Trading SpaceX IPO Post"
+Cohesion: 0.40
+Nodes (4): The Fundamental Disconnect: Pricing the Future, The Technical Anomaly: Float Dynamics & Lockup Cliffs, The Retail Trap vs. The Sympathy Trade, My Play: The \$SPCX IOI
+
+### Community 52 - "Cloudflare Tunnels Security Post"
+Cohesion: 0.20
+Nodes (9): The Anatomy of a Threat: Why Port Forwarding Must Die, The Cloudflare Tunnel Paradigm Shift, Layering Identity: Zero Trust at the Edge with Cloudflare Access, Practical Guide: Deploying `cloudflared` in Docker, Step 1: Create the Tunnel in Cloudflare Zero Trust, Step 2: Write the Docker Compose Configuration, Step 3: Start the Daemon, Step 4: Route a Service and Apply Access Policies (+1 more)
+
+### Community 21 - "WGU IT Program Review"
+Cohesion: 0.50
+Nodes (4): WGU Accelerated IT Program Review, WGU Competency-Based Model, Self-Paced Time Management Challenge, WGU Blog Hero Image
+
+### Community 4 - "F1 2026 Active Aerodynamics"
+Cohesion: 0.20
+Nodes (12): F1 2026: Active Aero and Z-Mode, Z-Mode (High Downforce), X-Mode (Low Drag), Transient Flow Modeling, Active Aero Fail-Safes, The 2026 F1 Regulation Revolution, 2026 Power Unit Overhaul, Active Aerodynamics & Manual Override (+4 more)
+
+### Community 5 - "ZFS Homelab and Local LLMs"
+Cohesion: 0.22
+Nodes (9): Building a ZFS Home Lab Server, ZFS End-to-End Data Integrity, ZFS Hardware Stability Decisions, Hosting Private LLMs on Your Home Lab, GPU VRAM Requirements for Local LLMs, Ollama and Open WebUI Stack, Reimagining Home Media: Plex vs Jellyfin, Plex v2 Automation Architecture (+1 more)
+
+### Community 13 - "AI-Assisted Code Architecture"
+Cohesion: 0.33
+Nodes (6): Beyond the Prompt: Clean Code in the Age of AI, AI-Friendly Clean Architectures, TDD as an AI Anchor, The Agent-First Revolution: Antigravity vs. Cursor vs. Claude Code, Agentic Workflows and Mission Control, AI Assistants Architecting Clean Code Hero Image
+
+### Community 24 - "NASDAQ Low-Float Rules"
+Cohesion: 0.67
+Nodes (3): NASDAQ Low-Float Rules and SpaceX IPO, NASDAQ Low-Float Loophole, Index Systemic Risk
+
+### Community 20 - "SpaceX Enterprise Compliance"
+Cohesion: 0.50
+Nodes (4): SpaceX Enterprise Software and Public Debut, Compliance-as-Code for SOX 404, WarpDrive ERP GAAP Compliance, ITAR Security vs. SEC Transparency
+
+### Community 7 - "SpaceX IPO and Portfolio Context"
+Cohesion: 0.08
+Nodes (24): Trading the SpaceX IPO Blog Post, SpaceX, Starlink, Sympathy Trade, Float Dynamics, NASDAQ Inclusion Anomaly, Chat Project Documentation, WebSocket Chat App (+16 more)
+
+### Community 15 - "AI Chat and illusYn Docs"
+Cohesion: 0.33
+Nodes (6): AI Chat Project Documentation, AI Chat App, SSE LLM Streaming, illusYn Project Documentation, illusYn AI Art Studio, Cloudflare R2 and D1 Edge Storage
+
+### Community 111 - "F1 Wiki Lua Scripting"
+Cohesion: 0.67
+Nodes (3): F1 Fandom Wiki Project Documentation, F1 Fandom Wiki Integration, Scribunto Lua Scripting
+
+### Community 2 - "Enterprise Homelab and sYntinel"
+Cohesion: 0.22
+Nodes (9): Enterprise Home Lab Documentation, Enterprise Home Lab, rclone Cloud Storage Mount, 10G/20G Bonded Network Backbone, Auto-Chlor System, sYntinel Project Documentation, sYntinel 3D Globe Visualizer, Simulation Failover Engine (+1 more)
+
+### Community 26 - "Personal Site Brand Assets"
+Cohesion: 1.00
+Nodes (3): CT Monogram Favicon, Chris Tran Logo Version 1, Chris Tran Logo Version 2
+
+### Community 23 - "Elon Musk DOGE Visuals"
+Cohesion: 0.67
+Nodes (3): Elon Musk DOGE Office Image, Elon Musk's DOGE Leadership, Department of Government Efficiency (DOGE)
+
+### Community 14 - "Monaco GP and F1 Visuals"
+Cohesion: 0.33
+Nodes (6): Monaco F1 2026 Concept Car Image, F1 2026 Active Aerodynamics, Monaco Street Circuit, F1 Cars Navigating Monaco Hairpin Photo, Monaco Grand Prix, Fairmont Hairpin
+
+### Community 18 - "Google Antigravity IDE Visuals"
+Cohesion: 0.50
+Nodes (4): Google Antigravity IDE Agentic Workflow Architecture Image, Multi-Agent Development System, Agentic Task Manager, Agentic Memory System
+
+### Community 9 - "Homelab LLM and Media Visuals"
+Cohesion: 0.20
+Nodes (10): Private Home Lab LLM Setup Diagram, Self-Hosted Large Language Models, LLaMA 3, Home Lab AI Hardware, Offline Privacy and Security, Home Lab Plex and Jellyfin Server Rack Image, Plex Media Server, Jellyfin Media Server (+2 more)
+
+### Community 10 - "SpaceX IPO Valuation Visuals"
+Cohesion: 0.22
+Nodes (9): SpaceX IPO Valuation Equation Diagram, SpaceX Trillion Dollar Valuation, Off-World AI Compute, Starlink Optical Network, xAI Compute Hub, SpaceX Nasdaq IPO Low Float Rules Chart, Nasdaq-100 Low-Float Rules, Risk Hype Cycle (+1 more)
+
+### Community 19 - "Tesla FSD Subscription Visuals"
+Cohesion: 0.50
+Nodes (4): Tesla FSD Subscription Pricing Comic, Tesla Full Self-Driving (FSD), FSD Subscription Pricing Model, Tesla FSD Beta Delays
+
+### Community 16 - "F1 Fandom Wiki UI Visuals"
+Cohesion: 0.40
+Nodes (5): F1 Fandom Wiki Interface Screenshot, GP Hub UI Dashboard Layout, Drivers' Championship Standings Panel, Team Standings Panel, F1 Fandom Wiki Project
+
+### Community 17 - "Homelab Server Rack Visuals"
+Cohesion: 0.40
+Nodes (5): Enterprise Home Lab Server Rack Photo, Enterprise Server Rack Layout, Ubiquiti UniFi Network Switch, Dell PowerEdge Server Hosts, Enterprise Home Lab Project
+
+### Community 3 - "Portfolio App UI Screenshots"
+Cohesion: 0.14
+Nodes (16): illusYn AI Art Studio Interface Screenshot, Genesis AI Creation Workspace Layout, Text-to-Image Generation Prompt, sYnapse Agentic Trading Execution Dashboard Screenshot, Agentic Trading Health Check Panel, sYnID Single Sign-On Portal Interface Screenshot, Single Sign-On App Launcher Portal, sYntinel 3D Globe Outage Dashboard Screenshot (+8 more)
+
+### Community 12 - "SpaceX, Starlink, and Tesla"
+Cohesion: 0.25
+Nodes (9): SpaceX, Starlink, Starship, xAI, Orbital Data Center, Tesla, Full Self-Driving (FSD), Elon Musk (+1 more)
 
 ## Knowledge Gaps
-- **848 isolated node(s):** `redirectUrls`, `name`, `description`, `label`, `products` (+843 more)
+- **881 isolated node(s):** `redirectUrls`, `name`, `description`, `label`, `products` (+876 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **32 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `../components/Header.astro` connect `Enterprise Homelab Infrastructure` to `Cloudflare Workers Stubable Interfaces`?**
+- **Why does `../components/Footer.astro` connect `Base Layout and Global Styles` to `Blog Cards and View Transitions`, `Interactive Terminal Component`, `About Page Bento and Certs`, `Explore Page and Site Consts`, `Homepage Network Canvas`?**
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **Why does `../components/Header.astro` connect `Site Header Navigation` to `Blog Cards and View Transitions`, `Site Search Modal and Tests`, `About Page Bento and Certs`, `Explore Page and Site Consts`, `Base Layout and Global Styles`, `Homepage Network Canvas`?**
   _High betweenness centrality (0.004) - this node is a cross-community bridge._
-- **Why does `../components/Footer.astro` connect `Enterprise Homelab Infrastructure` to `AI Chat and Edge Storage Stack`?**
+- **Why does `[]` connect `About Page Bento and Certs` to `Blog Cards and View Transitions`, `Base Layout and Global Styles`, `Homepage Network Canvas`, `Site Header Navigation`?**
   _High betweenness centrality (0.004) - this node is a cross-community bridge._
 - **What connects `redirectUrls`, `name`, `description` to the rest of the system?**
-  _876 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Enterprise Homelab Infrastructure` be split into smaller, more focused modules?**
-  _Cohesion score 0.05310734463276836 - nodes in this community are weakly interconnected._
-- **Should `AI Art Studio and Workspace UI` be split into smaller, more focused modules?**
+  _909 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Root Package Configuration` be split into smaller, more focused modules?**
   _Cohesion score 0.043478260869565216 - nodes in this community are weakly interconnected._
-- **Should `ZFS Storage and Homelab Provisioning` be split into smaller, more focused modules?**
-  _Cohesion score 0.14166666666666666 - nodes in this community are weakly interconnected._
-- **Should `Home Server and Self-Hosted Media` be split into smaller, more focused modules?**
-  _Cohesion score 0.0392156862745098 - nodes in this community are weakly interconnected._
+- **Should `Homepage Bento Grid` be split into smaller, more focused modules?**
+  _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
+- **Should `ZFS Storage Estimator` be split into smaller, more focused modules?**
+  _Cohesion score 0.10476190476190476 - nodes in this community are weakly interconnected._
