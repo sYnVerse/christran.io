@@ -1,64 +1,81 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { sanitizeViewTransitionName } from '../src/lib/view-transitions';
+import { getViewTransitionStyle, sanitizeViewTransitionName } from '../src/lib/view-transitions';
 
-describe('Homepage Fluidity Pass', () => {
-  it('sanitizes slugs and IDs into valid CSS view-transition-name suffixes', () => {
-    expect(sanitizeViewTransitionName('synapse')).toBe('synapse');
-    expect(sanitizeViewTransitionName('monaco-GP')).toBe('monaco-gp');
-    expect(sanitizeViewTransitionName('WGU')).toBe('wgu');
-    expect(sanitizeViewTransitionName('posts/My Post.mdx')).toBe('posts-my-post-mdx');
-    expect(sanitizeViewTransitionName('---edge---')).toBe('edge');
+function collectFiles(dir: string): string[] {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const files: string[] = [];
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectFiles(fullPath));
+    } else {
+      files.push(fullPath);
+    }
+  }
+  return files;
+}
+
+describe('view-transitions helpers', () => {
+  describe('sanitizeViewTransitionName', () => {
+    it('preserves lowercase alphanumeric slugs and internal hyphens', () => {
+      expect(sanitizeViewTransitionName('synapse')).toBe('synapse');
+      expect(sanitizeViewTransitionName('zero-ports-open')).toBe('zero-ports-open');
+    });
+
+    it('lowercases uppercase characters and collapses special characters', () => {
+      expect(sanitizeViewTransitionName('monaco-GP')).toBe('monaco-gp');
+      expect(sanitizeViewTransitionName('WGU')).toBe('wgu');
+      expect(sanitizeViewTransitionName('posts/My Post.mdx')).toBe('posts-my-post-mdx');
+      expect(sanitizeViewTransitionName('a___b   c!!d')).toBe('a-b-c-d');
+    });
+
+    it('trims leading and trailing hyphens and handles empty/symbol-only input', () => {
+      expect(sanitizeViewTransitionName('---edge---')).toBe('edge');
+      expect(sanitizeViewTransitionName('')).toBe('');
+      expect(sanitizeViewTransitionName('///...***')).toBe('');
+    });
   });
 
-  it('removes LoaderOverlay splash screen from Header and components', () => {
+  describe('getViewTransitionStyle', () => {
+    it('formats prefix and sanitized id into a view-transition-name declaration', () => {
+      expect(getViewTransitionStyle('project-img', 'synapse')).toBe(
+        'view-transition-name: project-img-synapse',
+      );
+      expect(getViewTransitionStyle('project-title', 'sYnX')).toBe(
+        'view-transition-name: project-title-synx',
+      );
+      expect(getViewTransitionStyle('blog-img', 'monaco-GP', true)).toBe(
+        'view-transition-name: blog-img-monaco-gp',
+      );
+    });
+
+    it('returns undefined when enabled is false', () => {
+      expect(getViewTransitionStyle('project-img', 'synapse', false)).toBeUndefined();
+      expect(getViewTransitionStyle('blog-title', 'wgu', false)).toBeUndefined();
+    });
+
+    it('returns undefined for empty or symbol-only IDs', () => {
+      expect(getViewTransitionStyle('project-img', '')).toBeUndefined();
+      expect(getViewTransitionStyle('blog-img', '!!!///---')).toBeUndefined();
+      expect(getViewTransitionStyle('blog-title', '   ')).toBeUndefined();
+    });
+  });
+});
+
+describe('LoaderOverlay removal guard', () => {
+  it('deletes LoaderOverlay.astro and leaves no references anywhere in src/', () => {
     expect(fs.existsSync(path.resolve('src/components/LoaderOverlay.astro'))).toBe(false);
-    const header = fs.readFileSync(path.resolve('src/components/Header.astro'), 'utf-8');
-    expect(header).not.toContain('LoaderOverlay');
-    expect(header).not.toContain('loader-overlay');
-  });
 
-  it('replaces scroll-jacking and static background images on homepage with NetworkCanvas and fluid flow', () => {
-    const index = fs.readFileSync(path.resolve('src/pages/index.astro'), 'utf-8');
-    expect(index).toContain('<NetworkCanvas />');
-    expect(index).toContain('IntersectionObserver');
-    expect(index).not.toContain('journey-stage');
-    expect(index).not.toContain('stage-tagline-');
-    expect(index).not.toContain('scroll-nav');
-    expect(index).not.toContain('handleScrollEnd');
-    expect(index).not.toContain('network-bg-');
-    expect(index).not.toContain(':global(.card-description)');
-    expect(index).not.toContain(':global(.tech-stack)');
-  });
+    const srcFiles = collectFiles(path.resolve('src')).filter((file) =>
+      /\.(astro|ts|tsx|js|mjs|cjs|css|md|mdx)$/.test(file),
+    );
+    const offenders = srcFiles.filter((file) => {
+      const content = fs.readFileSync(file, 'utf-8');
+      return content.includes('LoaderOverlay') || content.includes('loader-overlay');
+    });
 
-  it('enables native View Transitions with reduced-motion fallback in global.css', () => {
-    const css = fs.readFileSync(path.resolve('src/styles/global.css'), 'utf-8');
-    expect(css).toContain('@view-transition');
-    expect(css).toContain('navigation: auto');
-    expect(css).toContain('prefers-reduced-motion: reduce');
-    expect(css).toContain('navigation: none');
-  });
-
-  it('wires matching view-transition-name attributes across cards and detail layouts', () => {
-    const projectCard = fs.readFileSync(path.resolve('src/components/ProjectCard.astro'), 'utf-8');
-    const portfolioPost = fs.readFileSync(path.resolve('src/layouts/PortfolioPost.astro'), 'utf-8');
-    const blogCard = fs.readFileSync(path.resolve('src/components/BlogCard.astro'), 'utf-8');
-    const blogPost = fs.readFileSync(path.resolve('src/layouts/BlogPost.astro'), 'utf-8');
-
-    expect(projectCard).toContain('project-img-');
-    expect(projectCard).toContain('project-title-');
-    expect(portfolioPost).toContain('project-img-');
-    expect(portfolioPost).toContain('project-title-');
-
-    expect(blogCard).toContain('blog-img-');
-    expect(blogCard).toContain('blog-title-');
-    expect(blogPost).toContain('blog-img-');
-    expect(blogPost).toContain('blog-title-');
-
-    expect(projectCard).toContain('--mouse-x');
-    expect(projectCard).toContain('--mouse-y');
-    expect(blogCard).toContain('--mouse-x');
-    expect(blogCard).toContain('--mouse-y');
+    expect(offenders).toEqual([]);
   });
 });

@@ -373,6 +373,7 @@
 		};
 
 		const onPointerMove = (e: PointerEvent) => {
+			if (e.pointerType === 'touch') return;
 			pointer.x = e.clientX;
 			pointer.y = e.clientY;
 			pointer.active = true;
@@ -419,7 +420,8 @@
 
 		window.addEventListener('resize', resize, { passive: true });
 		window.addEventListener('pointermove', onPointerMove, { passive: true });
-		window.addEventListener('pointerleave', onPointerLeave, { passive: true });
+		document.documentElement.addEventListener('pointerleave', onPointerLeave, { passive: true });
+		window.addEventListener('blur', onPointerLeave, { passive: true });
 		window.addEventListener('pointerdown', onPointerDown, { passive: true });
 		document.addEventListener('visibilitychange', onVisibilityChange);
 		reducedMotionQuery.addEventListener('change', onReducedMotionChange);

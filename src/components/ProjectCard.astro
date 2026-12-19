@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { sanitizeViewTransitionName } from '../lib/view-transitions';
+import { getViewTransitionStyle } from '../lib/view-transitions';
 
 export interface Project {
 	slug: string;
@@ -20,9 +20,10 @@ export interface Project {
 interface Props {
 	project: Project;
 	compact?: boolean;
+	enableViewTransition?: boolean;
 }
 
-const { project, compact = false } = Astro.props;
+const { project, compact = false, enableViewTransition = true } = Astro.props;
 
 const categoryLabels: Record<string, string> = {
 	app: 'App',
@@ -36,7 +37,8 @@ const primaryUrl = project.liveUrl || project.detailUrl || '#';
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/projects/*.{jpeg,jpg,png,gif,webp}');
 const imagePath = project.image ? project.image.replace(/^\/img\/projects\//, '/src/assets/img/projects/') : '';
 const hasImage = imagePath && images[imagePath];
-const transitionSlug = sanitizeViewTransitionName(project.slug);
+const imageTransitionStyle = getViewTransitionStyle('project-img', project.slug, enableViewTransition);
+const titleTransitionStyle = getViewTransitionStyle('project-title', project.slug, enableViewTransition);
 ---
 
 <div class:list={['project-card', { compact }]} data-category={project.category}>
@@ -52,10 +54,10 @@ const transitionSlug = sanitizeViewTransitionName(project.slug);
 					sizes="(max-width: 360px) 280px, (max-width: 640px) 440px, 350px"
 					quality={80} 
 					format="webp"
-					style={transitionSlug ? `view-transition-name: project-img-${transitionSlug}` : undefined}
+					style={imageTransitionStyle}
 				/>
 			) : (
-				<div class="card-image-placeholder" style={transitionSlug ? `view-transition-name: project-img-${transitionSlug}` : undefined}>
+				<div class="card-image-placeholder" style={imageTransitionStyle}>
 					<span>{project.title[0]}</span>
 				</div>
 			)}
@@ -65,7 +67,7 @@ const transitionSlug = sanitizeViewTransitionName(project.slug);
 	</a>
 
 	<div class="card-body">
-		<h3 class="card-title" style={transitionSlug ? `view-transition-name: project-title-${transitionSlug}` : undefined}>{project.title}</h3>
+		<h3 class="card-title" style={titleTransitionStyle}>{project.title}</h3>
 		<p class="card-description">{project.description}</p>
 
 		<div class="tech-stack">
@@ -102,6 +104,7 @@ const transitionSlug = sanitizeViewTransitionName(project.slug);
 		card.addEventListener(
 			'pointermove',
 			(e) => {
+				if (e.pointerType !== 'mouse') return;
 				const rect = card.getBoundingClientRect();
 				card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
 				card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
@@ -168,9 +171,11 @@ const transitionSlug = sanitizeViewTransitionName(project.slug);
 		border-top-color: var(--accent);
 	}
 
-	.project-card:hover::before,
-	.project-card:hover::after {
-		opacity: 1;
+	@media (hover: hover) and (pointer: fine) {
+		.project-card:hover::before,
+		.project-card:hover::after {
+			opacity: 1;
+		}
 	}
 
 	.card-image-link {
