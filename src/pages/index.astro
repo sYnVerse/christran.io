@@ -3,24 +3,32 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import NetworkCanvas from '../components/NetworkCanvas.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import BentoGrid from '../components/home/BentoGrid.astro';
+import FeaturedShowcase from '../components/home/FeaturedShowcase.astro';
 import BlogCard from '../components/BlogCard.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { estimateReadingTime, selectShowcaseProjects } from '../lib/home-helpers';
 import { getCollection } from 'astro:content';
 
+const SHOWCASE_SLUGS = ['syntinel', 'synx', 'synapse', 'syntools', 'homelab'] as const;
+
 const portfolio = await getCollection('portfolio');
-const featured = portfolio
-	.filter((p) => p.data.featured)
-	.map((p) => ({
-		slug: p.id,
-		...p.data,
-		detailUrl: `/portfolio/${p.id}`,
-	}))
-	.sort((a, b) => a.order - b.order);
+const showcaseProjects = selectShowcaseProjects(portfolio, SHOWCASE_SLUGS);
 
 const latestPosts = (await getCollection('blog'))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.slice(0, 3);
+	.slice(0, 3)
+	.map((post) => ({
+		post,
+		readingTimeMinutes: estimateReadingTime(post.body),
+	}));
+
+const quickCommands = [
+	{ label: 'whoami', cmd: 'whoami' },
+	{ label: 'projects', cmd: 'projects' },
+	{ label: 'skills', cmd: 'skills' },
+	{ label: 'ping syntinel', cmd: 'ping syntinel' },
+];
 ---
 
 <!doctype html>
@@ -200,7 +208,7 @@ const latestPosts = (await getCollection('blog'))
 			/* Fluid homepage layout */
 			.home-main {
 				width: 100%;
-				max-width: 1040px;
+				max-width: 1120px;
 				margin: 0 auto;
 				padding: 0 1.5rem 4.5rem;
 				box-sizing: border-box;
@@ -214,22 +222,25 @@ const latestPosts = (await getCollection('blog'))
 				justify-content: center;
 				align-items: center;
 				position: relative;
-				padding: 5.5rem 0 4rem;
+				padding: 6rem 0 4.5rem;
 				box-sizing: border-box;
 			}
 			.hero-content {
 				width: 100%;
-				max-width: 820px;
+				max-width: 100%;
+				display: flex;
+				flex-direction: column;
+				gap: 1.5rem;
 			}
 			.tagline-parallax {
-				font-size: clamp(2.4rem, 9vw, 5rem);
-				line-height: 1.08;
+				font-size: clamp(2.45rem, 8.6vw, 5.15rem);
+				line-height: 1.06;
 				margin: 0;
 				font-weight: 800;
 				letter-spacing: -0.03em;
 				display: flex;
 				flex-direction: column;
-				gap: 0.25rem;
+				gap: 0.22rem;
 				overflow: visible;
 			}
 			.tagline-line {
@@ -260,6 +271,114 @@ const latestPosts = (await getCollection('blog'))
 				scale: 1.015;
 			}
 
+			.hero-subtitle {
+				margin: 0;
+				max-width: 640px;
+				font-size: clamp(1rem, 1.8vw, 1.16rem);
+				line-height: 1.6;
+				color: rgba(210, 218, 240, 0.9);
+			}
+
+			/* Interactive Command Bar Pill */
+			.hero-command-bar {
+				display: inline-flex;
+				align-items: center;
+				flex-wrap: wrap;
+				gap: 0.55rem 0.65rem;
+				width: fit-content;
+				max-width: 100%;
+				padding: 0.6rem 0.85rem 0.6rem 1rem;
+				border-radius: 14px;
+				background: rgba(11, 16, 33, 0.78);
+				backdrop-filter: blur(16px);
+				-webkit-backdrop-filter: blur(16px);
+				border: 1px solid rgba(123, 158, 255, 0.24);
+				box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+			}
+			.cmd-prompt {
+				font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+				font-size: 0.8rem;
+				font-weight: 600;
+				color: #67e8f9;
+				white-space: nowrap;
+			}
+			.cmd-chips {
+				display: inline-flex;
+				align-items: center;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+			}
+			.cmd-chip {
+				font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+				font-size: 0.76rem;
+				font-weight: 600;
+				padding: 0.3rem 0.68rem;
+				border-radius: 9999px;
+				border: 1px solid rgba(123, 158, 255, 0.26);
+				background: rgba(123, 158, 255, 0.1);
+				color: #dce6ff;
+				cursor: pointer;
+				transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+			}
+			.cmd-chip:hover {
+				transform: translateY(-1px);
+				background: rgba(34, 211, 238, 0.16);
+				border-color: rgba(103, 232, 249, 0.58);
+				color: #ffffff;
+			}
+			.cmd-chip:active {
+				transform: translateY(0);
+			}
+			.cmd-chip:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 2px;
+			}
+
+			/* Hero Primary Action Pills */
+			.hero-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.75rem;
+				align-items: center;
+			}
+			.hero-pill {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.45rem;
+				padding: 0.68rem 1.3rem;
+				border-radius: 9999px;
+				font-size: 0.9rem;
+				font-weight: 600;
+				text-decoration: none;
+				transition: transform 0.22s cubic-bezier(0.34, 1.45, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease;
+			}
+			.hero-pill-primary {
+				background: linear-gradient(135deg, #7b9eff 0%, #38bdf8 100%);
+				color: #070b18;
+				border: 1px solid transparent;
+				box-shadow: 0 8px 26px rgba(123, 158, 255, 0.34);
+			}
+			.hero-pill-primary:hover {
+				color: #070b18;
+				transform: translateY(-2px);
+				box-shadow: 0 12px 34px rgba(56, 189, 248, 0.42);
+			}
+			.hero-pill-glass {
+				background: rgba(13, 19, 38, 0.7);
+				backdrop-filter: blur(14px);
+				-webkit-backdrop-filter: blur(14px);
+				border: 1px solid rgba(123, 158, 255, 0.26);
+				color: #e6ecff;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.35);
+			}
+			.hero-pill-glass:hover {
+				color: #ffffff;
+				background: rgba(123, 158, 255, 0.16);
+				border-color: rgba(103, 232, 249, 0.55);
+				transform: translateY(-2px);
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 30px rgba(0, 0, 0, 0.45);
+			}
+
 			/* Crisp staggered kinetic hero entrance on load */
 			@keyframes kinetic-reveal {
 				from {
@@ -281,6 +400,15 @@ const latestPosts = (await getCollection('blog'))
 				.line-1 { animation-delay: 0.04s; }
 				.line-2 { animation-delay: 0.16s; }
 				.line-3 { animation-delay: 0.28s; }
+				.hero-subtitle,
+				.hero-command-bar,
+				.hero-actions {
+					opacity: 0;
+					animation: kinetic-reveal 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+				}
+				.hero-subtitle { animation-delay: 0.34s; }
+				.hero-command-bar { animation-delay: 0.42s; }
+				.hero-actions { animation-delay: 0.5s; }
 			}
 
 			/* Subtle scroll cue link */
@@ -334,29 +462,22 @@ const latestPosts = (await getCollection('blog'))
 
 			/* Content sections */
 			.content-section {
-				padding: 2.75rem 0;
+				padding: 3rem 0;
 				scroll-margin-top: 4.5rem;
-			}
-			.about-card {
-				position: relative;
-				background: rgba(11, 16, 33, 0.72);
-				backdrop-filter: blur(14px);
-				-webkit-backdrop-filter: blur(14px);
-				padding: 2.25rem 2.5rem;
-				border-radius: 14px;
-				box-shadow: var(--box-shadow);
-				border: 1px solid rgba(123, 158, 255, 0.14);
-				line-height: 1.75;
-			}
-			.about-card p {
-				margin: 0;
-				color: rgb(var(--gray-dark));
 			}
 
 			/* Section headings & grids */
+			.section-heading-row {
+				display: flex;
+				align-items: flex-end;
+				justify-content: space-between;
+				gap: 1rem;
+				flex-wrap: wrap;
+				margin-bottom: 1.5rem;
+			}
 			.section-heading {
-				font-size: 1.65rem;
-				margin: 0 0 1.5rem;
+				font-size: 1.7rem;
+				margin: 0;
 				color: rgb(var(--black));
 				position: relative;
 				padding-bottom: 0.55rem;
@@ -371,10 +492,10 @@ const latestPosts = (await getCollection('blog'))
 				background: linear-gradient(90deg, var(--accent), #22d3ee);
 				border-radius: 1px;
 			}
-			.featured-grid {
-				display: grid;
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-				gap: 1.5rem;
+			.section-kicker {
+				font-size: 0.84rem;
+				color: rgb(var(--gray));
+				margin: 0;
 			}
 			.blog-grid {
 				display: grid;
@@ -496,7 +617,10 @@ const latestPosts = (await getCollection('blog'))
 			}
 
 			@media (prefers-reduced-motion: reduce) {
-				.tagline-line {
+				.tagline-line,
+				.hero-subtitle,
+				.hero-command-bar,
+				.hero-actions {
 					opacity: 1 !important;
 					animation: none !important;
 					transition: none !important;
@@ -506,7 +630,9 @@ const latestPosts = (await getCollection('blog'))
 				.view-all-wrapper::after {
 					animation: none !important;
 				}
-				.scroll-cue {
+				.scroll-cue,
+				.cmd-chip,
+				.hero-pill {
 					transition: none !important;
 				}
 			}
@@ -521,19 +647,31 @@ const latestPosts = (await getCollection('blog'))
 					padding: 0 1rem 3.5rem;
 				}
 				.hero-section {
-					min-height: min(76vh, 620px);
-					padding: 5rem 0 2.5rem;
+					min-height: auto;
+					padding: 5.5rem 0 2.75rem;
+				}
+				.hero-content {
+					gap: 1.2rem;
+				}
+				.hero-command-bar {
+					width: 100%;
+					box-sizing: border-box;
+				}
+				.hero-actions {
+					width: 100%;
+				}
+				.hero-pill {
+					flex: 1 1 auto;
+					justify-content: center;
+					padding: 0.62rem 1rem;
+					font-size: 0.86rem;
 				}
 				.scroll-cue {
 					display: none;
 				}
 				.content-section {
-					padding: 2rem 0;
+					padding: 2.25rem 0;
 				}
-				.about-card {
-					padding: 1.5rem 1.35rem;
-				}
-				.featured-grid,
 				.blog-grid {
 					grid-template-columns: 1fr;
 					gap: 1.15rem;
@@ -557,9 +695,41 @@ const latestPosts = (await getCollection('blog'))
 						<span class="tagline-line line-2" aria-hidden="true">Security.</span>
 						<span class="tagline-line line-3" aria-hidden="true">Automation.</span>
 					</h1>
+
+					<p class="hero-subtitle">
+						San Francisco Bay Area Network Engineer building resilient enterprise infrastructure, zero-trust edge networks, and full-stack automation.
+					</p>
+
+					<div class="hero-command-bar" role="group" aria-label="Quick terminal commands">
+						<span class="cmd-prompt" aria-hidden="true">visitor@christran.io:~$</span>
+						<div class="cmd-chips">
+							{quickCommands.map((item) => (
+								<button
+									type="button"
+									class="cmd-chip"
+									data-terminal-command={item.cmd}
+									aria-label={`Run ${item.cmd} in terminal`}
+								>
+									{item.label}
+								</button>
+							))}
+						</div>
+					</div>
+
+					<div class="hero-actions">
+						<a href="#featured-work" class="hero-pill hero-pill-primary">
+							Explore Projects
+							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+						</a>
+						<a href="#latest-posts" class="hero-pill hero-pill-glass">Read Deep-Dives</a>
+						<a href="/resume" class="hero-pill hero-pill-glass">
+							View Resume
+							<span aria-hidden="true">↗</span>
+						</a>
+					</div>
 				</div>
 
-				<a href="#about" class="scroll-cue" aria-label="Scroll to about section">
+				<a href="#about" class="scroll-cue" aria-label="Scroll to command center overview">
 					<span class="scroll-text">Scroll to explore</span>
 					<span class="mouse-icon" aria-hidden="true">
 						<span class="mouse-wheel"></span>
@@ -567,39 +737,32 @@ const latestPosts = (await getCollection('blog'))
 				</a>
 			</section>
 
-			<!-- About -->
-			<section id="about" class="content-section" aria-label="About Chris Tran">
-				<div class="about-card" data-reveal>
-					<p>
-						I’m <strong>Chris Tran</strong>, a <strong>San Francisco Bay Area Network Engineer</strong> specializing in IT infrastructure, network security, virtualization, and automation. Currently working at <strong>Auto-Chlor System</strong> and pursuing my M.S. in IT Management at <strong>WGU</strong>, I hold a B.S. in Mathematics-Computer Science from the <strong>University of California, San Diego</strong> (<strong>UCSD</strong>). I am passionate about building reliable infrastructure that just works. Explore my latest projects, read my technical deep-dives, or click the terminal icon in the bottom right to query my skills directly.
-					</p>
-				</div>
+			<!-- About + Live Telemetry Bento Grid -->
+			<section id="about" class="content-section" aria-label="About Chris Tran and live telemetry">
+				<BentoGrid />
 			</section>
 
-			<!-- Featured Work -->
+			<!-- Interactive Flagship Showcase -->
 			<section id="featured-work" class="content-section" aria-label="Featured work">
-				<h2 class="section-heading" data-reveal>Featured Work</h2>
-				<div class="featured-grid">
-					{featured.map((project, index) => (
-						<div class="card-slot" data-reveal style={`--reveal-delay: ${index * 90}ms`}>
-							<ProjectCard project={project} />
-						</div>
-					))}
+				<div class="section-heading-row" data-reveal>
+					<h2 class="section-heading">Featured Work</h2>
+					<p class="section-kicker">Interactive flagship platforms &amp; infrastructure</p>
 				</div>
-				<div class="cta-container" data-reveal style="--reveal-delay: 120ms">
-					<div class="view-all-wrapper">
-						<a href="/portfolio" class="view-all-link">View all projects →</a>
-					</div>
+				<div data-reveal style="--reveal-delay: 80ms">
+					<FeaturedShowcase projects={showcaseProjects} totalCount={portfolio.length} />
 				</div>
 			</section>
 
 			<!-- Latest Deep-Dives -->
 			<section id="latest-posts" class="content-section" aria-label="Latest blog posts">
-				<h2 class="section-heading" data-reveal>Latest Deep-Dives</h2>
+				<div class="section-heading-row" data-reveal>
+					<h2 class="section-heading">Latest Deep-Dives</h2>
+					<p class="section-kicker">Technical writing on infrastructure, security, and software</p>
+				</div>
 				<div class="blog-grid">
-					{latestPosts.map((post, index) => (
+					{latestPosts.map(({ post, readingTimeMinutes }, index) => (
 						<div class="card-slot" data-reveal style={`--reveal-delay: ${index * 90}ms`}>
-							<BlogCard post={post} />
+							<BlogCard post={post} readingTimeMinutes={readingTimeMinutes} />
 						</div>
 					))}
 				</div>
@@ -613,6 +776,20 @@ const latestPosts = (await getCollection('blog'))
 		<Footer />
 
 		<script>
+			// Wire hero quick-command chips to Terminal.astro
+			document.querySelectorAll<HTMLButtonElement>('[data-terminal-command]').forEach((chip) => {
+				chip.addEventListener('click', (e) => {
+					e.stopPropagation();
+					const command = chip.dataset.terminalCommand?.trim();
+					if (!command) return;
+					document.dispatchEvent(
+						new CustomEvent('christran:terminal-run', {
+							detail: { command },
+						}),
+					);
+				});
+			});
+
 			const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
 			const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

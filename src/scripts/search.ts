@@ -177,8 +177,24 @@ function updateActiveItem(direction: 'up' | 'down') {
 	newActiveItem.scrollIntoView({ block: 'nearest' });
 }
 
+async function openWithQuery(query: string, triggerElement: HTMLElement | null = null) {
+	openModal(triggerElement);
+	if (input) {
+		input.value = query;
+	}
+	await loadSearchIndex();
+	if (!modal?.classList.contains('open')) return;
+	performSearch(query);
+	setTimeout(() => {
+		if (modal?.classList.contains('open') && input) {
+			input.focus();
+			input.setSelectionRange(input.value.length, input.value.length);
+		}
+	}, 60);
+}
+
 export function initSearch() {
-	if (initialized) return { open: openModal, close: closeModal, performSearch, executeFromAgent };
+	if (initialized) return { open: openModal, openWithQuery, close: closeModal, performSearch, executeFromAgent };
 	initialized = true;
 
 	modal = document.getElementById('search-modal');
@@ -283,7 +299,7 @@ export function initSearch() {
 		}
 	});
 
-	return { open: openModal, close: closeModal, performSearch, executeFromAgent };
+	return { open: openModal, openWithQuery, close: closeModal, performSearch, executeFromAgent };
 }
 
 async function executeFromAgent(query: string) {

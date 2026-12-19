@@ -7,9 +7,10 @@ import { getViewTransitionStyle } from '../lib/view-transitions';
 interface Props {
 	post: CollectionEntry<'blog'>;
 	enableViewTransition?: boolean;
+	readingTimeMinutes?: number;
 }
 
-const { post, enableViewTransition = true } = Astro.props;
+const { post, enableViewTransition = true, readingTimeMinutes } = Astro.props;
 
 // Dynamically resolve optimized blog hero images from src/assets/img/blog/
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/blog/*.{jpeg,jpg,png,gif,webp}');
@@ -48,6 +49,11 @@ const titleTransitionStyle = getViewTransitionStyle('blog-title', post.id, enabl
 			<span class="card-date">
 				<FormattedDate date={post.data.pubDate} />
 			</span>
+			{readingTimeMinutes !== undefined && (
+				<span class="card-reading-time" aria-label={`Estimated reading time ${readingTimeMinutes} ${readingTimeMinutes === 1 ? 'minute' : 'minutes'}`}>
+					<span aria-hidden="true">&middot;</span> {readingTimeMinutes} min read
+				</span>
+			)}
 		</div>
 		<h3 class="card-title" style={titleTransitionStyle}>
 			<a href={`/blog/${post.id}/`}>{post.data.title}</a>
@@ -61,18 +67,23 @@ const titleTransitionStyle = getViewTransitionStyle('blog-title', post.id, enabl
 </div>
 
 <script>
-	document.querySelectorAll<HTMLElement>('.blog-card').forEach((card) => {
-		card.addEventListener(
-			'pointermove',
-			(e) => {
-				if (e.pointerType !== 'mouse') return;
-				const rect = card.getBoundingClientRect();
-				card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-				card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-			},
-			{ passive: true },
-		);
-	});
+	if (
+		!window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+		window.matchMedia('(hover: hover) and (pointer: fine)').matches
+	) {
+		document.querySelectorAll<HTMLElement>('.blog-card').forEach((card) => {
+			card.addEventListener(
+				'pointermove',
+				(e) => {
+					if (e.pointerType !== 'mouse') return;
+					const rect = card.getBoundingClientRect();
+					card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+					card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+				},
+				{ passive: true },
+			);
+		});
+	}
 </script>
 
 <style>
@@ -190,8 +201,15 @@ const titleTransitionStyle = getViewTransitionStyle('blog-title', post.id, enabl
 	}
 
 	.card-meta {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		flex-wrap: wrap;
 		font-size: 0.78rem;
 		color: rgb(var(--gray));
+	}
+	.card-reading-time {
+		color: rgba(var(--gray), 0.9);
 	}
 
 	.card-title {
@@ -241,6 +259,29 @@ const titleTransitionStyle = getViewTransitionStyle('blog-title', post.id, enabl
 
 	.read-more:hover svg {
 		transform: translateX(3px);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.blog-card,
+		.blog-card::before,
+		.blog-card::after,
+		.card-image img,
+		.card-title a,
+		.read-more,
+		.read-more svg {
+			transition: none !important;
+		}
+		.blog-card:hover {
+			transform: none !important;
+		}
+		.blog-card:hover::before,
+		.blog-card:hover::after {
+			opacity: 0 !important;
+		}
+		.blog-card:hover .card-image img,
+		.read-more:hover svg {
+			transform: none !important;
+		}
 	}
 
 	@media (max-width: 720px) {
