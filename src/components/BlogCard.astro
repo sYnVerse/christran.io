@@ -7,9 +7,10 @@ import { getViewTransitionStyle } from '../lib/view-transitions';
 interface Props {
 	post: CollectionEntry<'blog'>;
 	enableViewTransition?: boolean;
+	readingTimeMinutes?: number;
 }
 
-const { post, enableViewTransition = true } = Astro.props;
+const { post, enableViewTransition = true, readingTimeMinutes } = Astro.props;
 
 // Dynamically resolve optimized blog hero images from src/assets/img/blog/
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/blog/*.{jpeg,jpg,png,gif,webp}');
@@ -48,6 +49,11 @@ const titleTransitionStyle = getViewTransitionStyle('blog-title', post.id, enabl
 			<span class="card-date">
 				<FormattedDate date={post.data.pubDate} />
 			</span>
+			{readingTimeMinutes !== undefined && (
+				<span class="card-reading-time" aria-label={`Estimated reading time ${readingTimeMinutes} minutes`}>
+					<span aria-hidden="true">&middot;</span> {readingTimeMinutes} min read
+				</span>
+			)}
 		</div>
 		<h3 class="card-title" style={titleTransitionStyle}>
 			<a href={`/blog/${post.id}/`}>{post.data.title}</a>
@@ -190,8 +196,15 @@ const titleTransitionStyle = getViewTransitionStyle('blog-title', post.id, enabl
 	}
 
 	.card-meta {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		flex-wrap: wrap;
 		font-size: 0.78rem;
 		color: rgb(var(--gray));
+	}
+	.card-reading-time {
+		color: rgba(var(--gray), 0.9);
 	}
 
 	.card-title {

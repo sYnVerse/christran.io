@@ -680,6 +680,7 @@
 
 				const autocompleteCandidates = [
 					'whoami',
+					'ping syntinel',
 					'ping skills',
 					'traceroute career',
 					'explore',
@@ -978,6 +979,59 @@
 					whoami: function () {
 						return 'chris\n\nNetwork Engineer in the SF Bay Area. IT infrastructure, security, and turning caffeine into configs.';
 					},
+					'ping syntinel': function () {
+						return new Promise(function (resolve) {
+							const started = performance.now();
+							const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+							const timer = controller
+								? setTimeout(function () {
+										controller.abort();
+								  }, 4000)
+								: null;
+
+							fetch('https://syntinel.christran.io/api/outages', {
+								method: 'GET',
+								mode: 'cors',
+								signal: controller ? controller.signal : undefined,
+							})
+								.then(function (res) {
+									if (timer) clearTimeout(timer);
+									if (!res.ok) throw new Error('HTTP ' + res.status);
+									return res.json();
+								})
+								.then(function (data) {
+									const rtt = Math.max(1, Math.round(performance.now() - started));
+									if (!Array.isArray(data)) throw new Error('Unexpected payload');
+									let up = 0;
+									let degraded = 0;
+									let down = 0;
+									data.forEach(function (entry) {
+										const s = entry && typeof entry.status === 'string' ? entry.status.toLowerCase() : '';
+										if (s === 'up' || s === 'operational' || s === 'ok') up++;
+										else if (s === 'down' || s === 'outage' || s === 'major' || s === 'critical') down++;
+										else if (s) degraded++;
+									});
+									const total = up + degraded + down;
+									const incidents = degraded + down;
+									resolve(
+										'__HTML__' +
+											'PING syntinel.christran.io (API telemetry) — HTTP 200 OK in <b>' + rtt + ' ms</b><br>' +
+											'  Monitored services: <b>' + total + '</b> (' + up + ' operational, ' + degraded + ' degraded, ' + down + ' down)<br>' +
+											'  Active incidents: <b>' + incidents + '</b><br>' +
+											'  Dashboard: <a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer">syntinel.christran.io ↗</a>'
+									);
+								})
+								.catch(function () {
+									if (timer) clearTimeout(timer);
+									resolve(
+										'__HTML__' +
+											'PING syntinel.christran.io — live API unreachable from this origin (offline or CORS-restricted).<br>' +
+											'  Last known flagship status: Online on Cloudflare Workers.<br>' +
+											'  Open live monitor: <a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer">syntinel.christran.io ↗</a>'
+									);
+								});
+						});
+					},
 					'ping skills': function () {
 						const lines = [
 							'PING skills.chris.local (10.0.0.42) 56(84) bytes of data.',
@@ -1150,6 +1204,7 @@
 					help: function () {
 						return 'Available commands:\n' +
 							'  whoami              — who is Chris?\n' +
+							'  ping syntinel       — live sYntinel outage feed probe\n' +
 							'  ping skills        — probe my skills (animated)\n' +
 							'  traceroute career  — path of my career (animated)\n' +
 							'  explore             — open interactive visual knowledge graph\n' +
@@ -1807,11 +1862,40 @@
 				// Click outside to close (desktop only)
 				document.addEventListener('click', function (event) {
 					if (!widget || !trigger) return;
+					const target = event.target;
+					if (target && typeof target.closest === 'function' && target.closest('[data-terminal-command]')) {
+						return;
+					}
 					if (widget.classList.contains('open') && 
-						!widget.contains(event.target) && 
-						!trigger.contains(event.target)) {
+						!widget.contains(target) && 
+						!trigger.contains(target)) {
 						toggleTerminal();
 					}
+				});
+
+				// External command trigger (used by homepage hero quick-command chips)
+				document.addEventListener('christran:terminal-run', function (event) {
+					const detail = event && event.detail ? event.detail : null;
+					const command = detail && typeof detail.command === 'string' ? detail.command.trim() : '';
+					if (!command) return;
+
+					if (widget && !widget.classList.contains('open')) {
+						toggleTerminal();
+					}
+					if (widget && widget.classList.contains('minimized')) {
+						widget.classList.remove('minimized');
+					}
+					if (matrixInterval) {
+						abortActiveCommand();
+					}
+					if (history.length === 0 || history[history.length - 1] !== command) {
+						history.push(command);
+						try {
+							sessionStorage.setItem('term_history', JSON.stringify(history));
+						} catch (e) {}
+					}
+					historyIndex = -1;
+					runCommand(command);
 				});
 
 				// Normalize position on window resize if window bounds shrink

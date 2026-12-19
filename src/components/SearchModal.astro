@@ -127,6 +127,20 @@
 		}
 	});
 
+	// 3.5. Listen for programmatic search open events (e.g. clicking stack/cert pills)
+	document.addEventListener('christran:search-open', async (e) => {
+		const detail = (e as CustomEvent<{ query?: string; trigger?: HTMLElement }>).detail;
+		const query = detail && typeof detail.query === 'string' ? detail.query : '';
+		const search = await loadSearch();
+		if (search) {
+			if (query) {
+				await search.openWithQuery(query, detail?.trigger || null);
+			} else {
+				search.open(detail?.trigger || null);
+			}
+		}
+	});
+
 	// 4. WebMCP Tool Registration (Eagerly registered so agents can see the tool)
 	const modelContext = (document as any).modelContext || (typeof navigator !== 'undefined' && (navigator as any).modelContext);
 	if (modelContext && typeof modelContext.registerTool === 'function') {

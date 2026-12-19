@@ -1,0 +1,1161 @@
+---
+import { formatBayAreaTime } from '../../lib/home-helpers';
+
+const initialTime = formatBayAreaTime(new Date());
+
+const flagshipApps = [
+	{ name: 'sYntinel', url: 'https://syntinel.christran.io', role: '3D Outage Monitor', key: 'syntinel' },
+	{ name: 'sYnX', url: 'https://synx.christran.io', role: 'Collaborative Tasks', key: 'synx' },
+	{ name: 'sYnapse', url: 'https://synapse.christran.io', role: 'Trading Gateway', key: 'synapse' },
+	{ name: 'sYnTools', url: 'https://tools.christran.io', role: 'IT & Dev Utilities', key: 'syntools' },
+];
+
+const stackPills = [
+	{ label: 'Cloudflare Workers', query: 'Cloudflare Workers', category: 'infra' },
+	{ label: 'NixOS', query: 'NixOS', category: 'infra' },
+	{ label: 'Fortinet', query: 'Fortinet', category: 'security' },
+	{ label: 'ZFS', query: 'ZFS', category: 'infra' },
+	{ label: 'Angular', query: 'Angular', category: 'dev' },
+	{ label: 'React Native', query: 'React Native', category: 'dev' },
+	{ label: 'Astro', query: 'Astro', category: 'dev' },
+	{ label: 'CompTIA CSIS / Security+', query: 'Security+', category: 'security' },
+];
+---
+
+<div class="bento-grid" data-bento-grid>
+	<!-- 1. Bio & Focus Tile (Wide: 7 cols) -->
+	<article class="bento-tile tile-bio" data-reveal style="--reveal-delay: 0ms">
+		<div class="tile-inner">
+			<div class="tile-eyebrow-row">
+				<span class="tile-eyebrow">
+					<span class="eyebrow-dot" aria-hidden="true"></span>
+					Operator Profile
+				</span>
+				<div class="bay-clock" aria-label="Current local time in San Francisco Bay Area">
+					<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="12" cy="12" r="10"></circle>
+						<polyline points="12 6 12 12 16 14"></polyline>
+					</svg>
+					<span class="clock-location">SF Bay Area</span>
+					<span class="clock-sep" aria-hidden="true">&middot;</span>
+					<time id="bay-area-clock" class="clock-value">{initialTime.time} {initialTime.zone}</time>
+				</div>
+			</div>
+
+			<h2 class="bio-title">Chris Tran</h2>
+			<p class="bio-copy">
+				Network Engineer specializing in resilient IT infrastructure, network security, virtualization, and edge automation. I build reliable systems that just work—from multi-site FortiGate fabrics and Proxmox/ZFS clusters to serverless Cloudflare Workers applications.
+			</p>
+
+			<div class="focus-pills" aria-label="Current focus and background">
+				<a href="/about" class="focus-pill">
+					<span class="pill-indicator indicator-accent" aria-hidden="true"></span>
+					Network Engineer @ Auto-Chlor
+				</a>
+				<a href="/about" class="focus-pill">
+					<span class="pill-indicator indicator-cyan" aria-hidden="true"></span>
+					M.S. IT Management @ WGU
+				</a>
+				<a href="/about" class="focus-pill">
+					<span class="pill-indicator indicator-emerald" aria-hidden="true"></span>
+					UCSD Math-CS
+				</a>
+			</div>
+		</div>
+	</article>
+
+	<!-- 2. Live sYnVerse Pulse Tile (5 cols) -->
+	<article class="bento-tile tile-pulse" id="synverse-pulse-tile" data-reveal style="--reveal-delay: 80ms">
+		<div class="tile-inner">
+			<div class="tile-eyebrow-row">
+				<span class="tile-eyebrow">
+					<span class="pulse-beacon" id="pulse-beacon" aria-hidden="true"></span>
+					Live sYnVerse Pulse
+				</span>
+				<span class="telemetry-mode" id="pulse-mode-badge">Standby</span>
+			</div>
+
+			<div class="pulse-summary" id="pulse-summary" aria-live="polite">
+				<div class="pulse-metric">
+					<span class="metric-value" id="pulse-total">—</span>
+					<span class="metric-label">Services</span>
+				</div>
+				<div class="pulse-metric">
+					<span class="metric-value metric-ok" id="pulse-operational">—</span>
+					<span class="metric-label">Operational</span>
+				</div>
+				<div class="pulse-metric">
+					<span class="metric-value metric-warn" id="pulse-incidents">—</span>
+					<span class="metric-label">Incidents</span>
+				</div>
+			</div>
+			<p class="pulse-status-note" id="pulse-status-note">
+				Telemetry initializes on view from <code>syntinel.christran.io</code>.
+			</p>
+
+			<ul class="service-list" aria-label="Flagship sYnVerse services">
+				{flagshipApps.map((app) => (
+					<li class="service-row">
+						<a href={app.url} target="_blank" rel="noopener noreferrer" class="service-link">
+							<span class="service-left">
+								<span class="service-dot" data-service-dot={app.key} aria-hidden="true"></span>
+								<span class="service-name">{app.name}</span>
+							</span>
+							<span class="service-role">{app.role}</span>
+						</a>
+					</li>
+				))}
+			</ul>
+
+			<div class="tile-footer-row">
+				<a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer" class="tile-link">
+					Open sYntinel Live Globe <span aria-hidden="true">↗</span>
+				</a>
+			</div>
+		</div>
+	</article>
+
+	<!-- 3. Interactive Stack & Certs Tile (7 cols) -->
+	<article class="bento-tile tile-stack" data-reveal style="--reveal-delay: 140ms">
+		<div class="tile-inner">
+			<div class="tile-eyebrow-row tile-eyebrow-wrap">
+				<span class="tile-eyebrow">
+					<span class="eyebrow-dot dot-cyan" aria-hidden="true"></span>
+					Stack &amp; Certifications
+				</span>
+				<div class="stack-filters" role="group" aria-label="Filter skills by category">
+					<button type="button" class="filter-chip is-active" data-stack-filter="all" aria-pressed="true">All</button>
+					<button type="button" class="filter-chip" data-stack-filter="infra" aria-pressed="false">Infra</button>
+					<button type="button" class="filter-chip" data-stack-filter="dev" aria-pressed="false">Dev</button>
+					<button type="button" class="filter-chip" data-stack-filter="security" aria-pressed="false">Security</button>
+				</div>
+			</div>
+
+			<p class="stack-hint">Select any topic to search related deep-dives and projects.</p>
+
+			<div class="stack-pills" id="bento-stack-pills">
+				{stackPills.map((pill) => (
+					<button
+						type="button"
+						class="stack-pill"
+						data-search-query={pill.query}
+						data-category={pill.category}
+						aria-label={`Search site for ${pill.label}`}
+					>
+						<span class="stack-pill-label">{pill.label}</span>
+						<svg class="stack-pill-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="11" cy="11" r="8"></circle>
+							<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+						</svg>
+					</button>
+				))}
+			</div>
+
+			<div class="tile-footer-row">
+				<span class="tile-meta-text">11 active certifications across CompTIA, Fortinet NSE &amp; ITIL</span>
+				<a href="/about#certifications" class="tile-link">
+					Credentials <span aria-hidden="true">→</span>
+				</a>
+			</div>
+		</div>
+	</article>
+
+	<!-- 4. Mini Knowledge Graph Teaser Tile (5 cols) -->
+	<article class="bento-tile tile-graph" id="mini-graph-tile" data-reveal style="--reveal-delay: 200ms">
+		<div class="tile-inner">
+			<div class="tile-eyebrow-row">
+				<span class="tile-eyebrow">
+					<span class="eyebrow-dot dot-violet" aria-hidden="true"></span>
+					Knowledge Graph
+				</span>
+				<span class="graph-stats" id="mini-graph-stats">Interactive map</span>
+			</div>
+
+			<div class="mini-graph-stage" id="mini-graph-stage">
+				<canvas
+					id="mini-graph-canvas"
+					class="mini-graph-canvas"
+					aria-label="Preview cluster of connected posts, projects, and concepts"
+					role="img"
+				></canvas>
+				<div class="mini-graph-tooltip" id="mini-graph-tooltip" aria-hidden="true"></div>
+				<div class="mini-graph-legend" aria-hidden="true">
+					<span class="legend-item"><i class="leg-dot leg-project"></i>Projects</span>
+					<span class="legend-item"><i class="leg-dot leg-blog"></i>Posts</span>
+					<span class="legend-item"><i class="leg-dot leg-concept"></i>Topics</span>
+				</div>
+			</div>
+
+			<div class="tile-footer-row">
+				<a href="/explore" class="tile-link">
+					Launch full graph <span aria-hidden="true">→</span>
+				</a>
+			</div>
+		</div>
+	</article>
+</div>
+
+<script>
+	import {
+		buildMiniGraphCluster,
+		formatBayAreaTime,
+		parseSyntinelOutages,
+		type GraphPayloadRaw,
+	} from '../../lib/home-helpers';
+
+	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	// 1. Pointer-tracking radial spotlight borders on all Bento tiles
+	if (!prefersReducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+		document.querySelectorAll<HTMLElement>('.bento-tile').forEach((tile) => {
+			tile.addEventListener(
+				'pointermove',
+				(e) => {
+					if (e.pointerType !== 'mouse') return;
+					const rect = tile.getBoundingClientRect();
+					tile.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+					tile.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+				},
+				{ passive: true },
+			);
+		});
+	}
+
+	// 2. Live San Francisco Bay Area clock (America/Los_Angeles)
+	const clockEl = document.getElementById('bay-area-clock');
+	if (clockEl) {
+		const updateClock = () => {
+			const formatted = formatBayAreaTime(new Date());
+			clockEl.textContent = `${formatted.time} ${formatted.zone}`;
+		};
+		updateClock();
+		const clockInterval = window.setInterval(updateClock, 1000);
+		window.addEventListener('pagehide', () => window.clearInterval(clockInterval), { once: true });
+	}
+
+	// 3. Stack & Certs category filter + SearchModal integration
+	const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-stack-filter]'));
+	const skillButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#bento-stack-pills .stack-pill'));
+
+	filterButtons.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const selected = btn.dataset.stackFilter || 'all';
+			filterButtons.forEach((b) => {
+				const active = b === btn;
+				b.classList.toggle('is-active', active);
+				b.setAttribute('aria-pressed', String(active));
+			});
+			skillButtons.forEach((pill) => {
+				const cat = pill.dataset.category || '';
+				const show = selected === 'all' || cat === selected;
+				pill.classList.toggle('is-filtered-out', !show);
+			});
+		});
+	});
+
+	skillButtons.forEach((pill) => {
+		pill.addEventListener('click', () => {
+			const query = pill.dataset.searchQuery || pill.textContent?.trim() || '';
+			if (!query) return;
+			document.dispatchEvent(
+				new CustomEvent('christran:search-open', {
+					detail: { query, trigger: pill },
+				}),
+			);
+		});
+	});
+
+	// 4. Lazy-loaded Live sYnVerse Pulse (via IntersectionObserver)
+	const pulseTile = document.getElementById('synverse-pulse-tile');
+	const modeBadge = document.getElementById('pulse-mode-badge');
+	const beacon = document.getElementById('pulse-beacon');
+	const totalEl = document.getElementById('pulse-total');
+	const okEl = document.getElementById('pulse-operational');
+	const incEl = document.getElementById('pulse-incidents');
+	const noteEl = document.getElementById('pulse-status-note');
+
+	let pulseLoaded = false;
+	const loadSyntinelPulse = async () => {
+		if (pulseLoaded) return;
+		pulseLoaded = true;
+
+		if (modeBadge) modeBadge.textContent = 'Probing…';
+
+		const controller = new AbortController();
+		const timeoutId = window.setTimeout(() => controller.abort(), 4500);
+
+		try {
+			const started = performance.now();
+			const res = await fetch('https://syntinel.christran.io/api/outages', {
+				method: 'GET',
+				mode: 'cors',
+				signal: controller.signal,
+			});
+			window.clearTimeout(timeoutId);
+
+			if (!res.ok) throw new Error(`HTTP ${res.status}`);
+			const payload = await res.json();
+			const summary = parseSyntinelOutages(payload);
+			if (!summary) throw new Error('Invalid outage payload');
+
+			const rtt = Math.max(1, Math.round(performance.now() - started));
+
+			if (totalEl) totalEl.textContent = String(summary.totalServices);
+			if (okEl) okEl.textContent = String(summary.operationalCount);
+			if (incEl) {
+				incEl.textContent = String(summary.activeIncidents);
+				incEl.classList.toggle('is-clear', summary.activeIncidents === 0);
+			}
+			if (modeBadge) {
+				modeBadge.textContent = 'Live Feed';
+				modeBadge.classList.add('is-live');
+			}
+			if (beacon) {
+				beacon.classList.toggle('is-degraded', summary.activeIncidents > 0);
+				beacon.classList.add('is-live');
+			}
+			if (noteEl) {
+				if (summary.activeIncidents > 0) {
+					const top = summary.incidentTitles.slice(0, 2).join(', ');
+					noteEl.textContent = `${summary.activeIncidents} active global ${summary.activeIncidents === 1 ? 'advisory' : 'advisories'}${top ? ` (${top})` : ''} · ${rtt} ms`;
+				} else {
+					noteEl.textContent = `All ${summary.totalServices} tracked global providers operational · ${rtt} ms`;
+				}
+			}
+
+			document.querySelectorAll<HTMLElement>('[data-service-dot]').forEach((dot) => {
+				dot.classList.add('is-online');
+			});
+		} catch {
+			window.clearTimeout(timeoutId);
+			if (totalEl) totalEl.textContent = '4';
+			if (okEl) okEl.textContent = 'Edge';
+			if (incEl) {
+				incEl.textContent = '—';
+				incEl.classList.remove('is-clear');
+			}
+			if (modeBadge) {
+				modeBadge.textContent = 'Static Snapshot';
+				modeBadge.classList.add('is-fallback');
+			}
+			if (beacon) {
+				beacon.classList.add('is-fallback');
+			}
+			if (noteEl) {
+				noteEl.textContent = 'Live feed unavailable in this origin (offline or CORS). Core apps hosted on Cloudflare Workers.';
+			}
+			document.querySelectorAll<HTMLElement>('[data-service-dot]').forEach((dot) => {
+				dot.classList.add('is-fallback');
+			});
+		}
+	};
+
+	// 5. Lazy-loaded Mini Knowledge Graph Teaser (via IntersectionObserver)
+	const graphTile = document.getElementById('mini-graph-tile');
+	const graphCanvas = document.getElementById('mini-graph-canvas') as HTMLCanvasElement | null;
+	const graphStage = document.getElementById('mini-graph-stage');
+	const graphStats = document.getElementById('mini-graph-stats');
+	const graphTooltip = document.getElementById('mini-graph-tooltip');
+
+	let graphLoaded = false;
+	const loadMiniGraph = async () => {
+		if (graphLoaded || !graphCanvas || !graphStage) return;
+		graphLoaded = true;
+
+		try {
+			const res = await fetch('/graph-data.json');
+			if (!res.ok) throw new Error('Failed to load graph data');
+			const payload = (await res.json()) as GraphPayloadRaw;
+			const cluster = buildMiniGraphCluster(payload, 24);
+
+			if (graphStats && cluster.totalNodes > 0) {
+				graphStats.textContent = `${cluster.totalNodes} nodes · ${cluster.totalLinks} links`;
+			}
+
+			if (cluster.nodes.length === 0) return;
+
+			const ctx = graphCanvas.getContext('2d');
+			if (!ctx) return;
+
+			let width = graphStage.clientWidth || 320;
+			let height = graphStage.clientHeight || 190;
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+			const resize = () => {
+				width = Math.max(220, graphStage.clientWidth || 320);
+				height = Math.max(150, graphStage.clientHeight || 190);
+				graphCanvas.width = Math.round(width * dpr);
+				graphCanvas.height = Math.round(height * dpr);
+				ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			};
+			resize();
+
+			// Arrange nodes in a deterministic organic cluster around the center
+			const placed = cluster.nodes.map((node, index) => {
+				const angle = (index / cluster.nodes.length) * Math.PI * 2 + (node.kind === 'project' ? 0.25 : 0);
+				const ring = node.kind === 'project' ? 0.28 : node.kind === 'blog' ? 0.56 : 0.78;
+				const jitter = ((index * 37) % 100) / 100;
+				const rx = width * 0.42 * (ring + jitter * 0.14);
+				const ry = height * 0.38 * (ring + jitter * 0.12);
+				return {
+					...node,
+					x: width / 2 + Math.cos(angle) * rx,
+					y: height / 2 + Math.sin(angle) * ry,
+					baseX: width / 2 + Math.cos(angle) * rx,
+					baseY: height / 2 + Math.sin(angle) * ry,
+					phase: index * 0.85,
+					radius: node.kind === 'project' ? 5.2 : node.kind === 'blog' ? 4.3 : 3.2,
+				};
+			});
+
+			const nodeById = new Map(placed.map((n) => [n.id, n]));
+			const edges = cluster.links
+				.map((l) => {
+					const s = nodeById.get(l.source);
+					const t = nodeById.get(l.target);
+					return s && t ? { s, t } : null;
+				})
+				.filter((e): e is { s: (typeof placed)[number]; t: (typeof placed)[number] } => Boolean(e));
+
+			// Ensure visual cohesion even when top nodes span separate communities
+			const fallbackEdges: Array<{ s: (typeof placed)[number]; t: (typeof placed)[number] }> = [];
+			if (edges.length < 8) {
+				for (let i = 0; i < placed.length - 1; i++) {
+					fallbackEdges.push({ s: placed[i], t: placed[(i + 1) % placed.length] });
+					if (i % 3 === 0 && placed[i + 4]) {
+						fallbackEdges.push({ s: placed[i], t: placed[i + 4] });
+					}
+				}
+			}
+			const drawEdges = edges.length >= 8 ? edges : [...edges, ...fallbackEdges];
+
+			const colorForKind = (kind: string) => {
+				if (kind === 'project') return '#22d3ee';
+				if (kind === 'blog') return '#c084fc';
+				return '#34d399';
+			};
+
+			let hovered: (typeof placed)[number] | null = null;
+			let rafId = 0;
+			let time = 0;
+			let isVisible = true;
+
+			const draw = () => {
+				ctx.clearRect(0, 0, width, height);
+
+				if (!prefersReducedMotion) {
+					time += 0.014;
+					for (const n of placed) {
+						n.x = n.baseX + Math.sin(time + n.phase) * 3.2;
+						n.y = n.baseY + Math.cos(time * 0.9 + n.phase) * 2.4;
+					}
+				}
+
+				// Draw links
+				for (const { s, t } of drawEdges) {
+					const highlighted = hovered && (hovered.id === s.id || hovered.id === t.id);
+					ctx.beginPath();
+					ctx.moveTo(s.x, s.y);
+					ctx.lineTo(t.x, t.y);
+					ctx.strokeStyle = highlighted ? 'rgba(103, 232, 249, 0.72)' : 'rgba(123, 158, 255, 0.22)';
+					ctx.lineWidth = highlighted ? 1.5 : 0.9;
+					ctx.stroke();
+				}
+
+				// Draw nodes
+				for (const n of placed) {
+					const color = colorForKind(n.kind);
+					const isHover = hovered?.id === n.id;
+					const r = isHover ? n.radius + 2.4 : n.radius;
+
+					ctx.beginPath();
+					ctx.arc(n.x, n.y, r + 3.5, 0, Math.PI * 2);
+					ctx.fillStyle = isHover ? 'rgba(103, 232, 249, 0.28)' : 'rgba(123, 158, 255, 0.1)';
+					ctx.fill();
+
+					ctx.beginPath();
+					ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+					ctx.fillStyle = color;
+					ctx.fill();
+				}
+
+				if (!prefersReducedMotion && isVisible) {
+					rafId = window.requestAnimationFrame(draw);
+				}
+			};
+
+			const findNodeAt = (clientX: number, clientY: number) => {
+				const rect = graphCanvas.getBoundingClientRect();
+				const x = clientX - rect.left;
+				const y = clientY - rect.top;
+				let best: (typeof placed)[number] | null = null;
+				let bestDist = 18;
+				for (const n of placed) {
+					const d = Math.hypot(n.x - x, n.y - y);
+					if (d < bestDist) {
+						bestDist = d;
+						best = n;
+					}
+				}
+				return { best, x, y };
+			};
+
+			graphCanvas.addEventListener('pointermove', (e) => {
+				const { best, x, y } = findNodeAt(e.clientX, e.clientY);
+				hovered = best;
+				graphCanvas.style.cursor = best ? 'pointer' : 'default';
+				if (graphTooltip) {
+					if (best) {
+						graphTooltip.textContent = `${best.label} · ${best.kind}`;
+						graphTooltip.style.left = `${Math.min(width - 12, Math.max(12, x))}px`;
+						graphTooltip.style.top = `${Math.max(12, y - 12)}px`;
+						graphTooltip.classList.add('is-visible');
+						graphTooltip.setAttribute('aria-hidden', 'false');
+					} else {
+						graphTooltip.classList.remove('is-visible');
+						graphTooltip.setAttribute('aria-hidden', 'true');
+					}
+				}
+				if (prefersReducedMotion) draw();
+			});
+
+			graphCanvas.addEventListener('pointerleave', () => {
+				hovered = null;
+				if (graphTooltip) {
+					graphTooltip.classList.remove('is-visible');
+					graphTooltip.setAttribute('aria-hidden', 'true');
+				}
+				if (prefersReducedMotion) draw();
+			});
+
+			graphCanvas.addEventListener('click', (e) => {
+				const { best } = findNodeAt(e.clientX, e.clientY);
+				if (best) {
+					window.location.href = best.url || '/explore';
+				} else {
+					window.location.href = '/explore';
+				}
+			});
+
+			draw();
+
+			const onResize = () => {
+				const prevW = width;
+				const prevH = height;
+				resize();
+				for (const n of placed) {
+					n.baseX = (n.baseX / prevW) * width;
+					n.baseY = (n.baseY / prevH) * height;
+					n.x = n.baseX;
+					n.y = n.baseY;
+				}
+				if (prefersReducedMotion) draw();
+			};
+			window.addEventListener('resize', onResize, { passive: true });
+			window.addEventListener('pagehide', () => {
+				isVisible = false;
+				if (rafId) window.cancelAnimationFrame(rafId);
+			}, { once: true });
+		} catch {
+			if (graphStats) graphStats.textContent = 'Explore topology';
+		}
+	};
+
+	// Trigger lazy fetches when tiles enter viewport
+	if ('IntersectionObserver' in window) {
+		const lazyObserver = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					if (entry.target === pulseTile) {
+						loadSyntinelPulse();
+						lazyObserver.unobserve(entry.target);
+					} else if (entry.target === graphTile) {
+						loadMiniGraph();
+						lazyObserver.unobserve(entry.target);
+					}
+				}
+			},
+			{ rootMargin: '120px 0px', threshold: 0.05 },
+		);
+
+		if (pulseTile) lazyObserver.observe(pulseTile);
+		if (graphTile) lazyObserver.observe(graphTile);
+	} else {
+		loadSyntinelPulse();
+		loadMiniGraph();
+	}
+</script>
+
+<style>
+	.bento-grid {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 1.25rem;
+	}
+
+	.tile-bio {
+		grid-column: span 7;
+	}
+	.tile-pulse {
+		grid-column: span 5;
+	}
+	.tile-stack {
+		grid-column: span 7;
+	}
+	.tile-graph {
+		grid-column: span 5;
+	}
+
+	/* Glassmorphic tile with radial spotlight border */
+	.bento-tile {
+		position: relative;
+		border-radius: 16px;
+		background: rgba(13, 19, 38, 0.72);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
+		border: 1px solid rgba(123, 158, 255, 0.14);
+		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+		overflow: hidden;
+		transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+	}
+
+	.bento-tile::before,
+	.bento-tile::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.28s ease;
+	}
+
+	.bento-tile::before {
+		z-index: 0;
+		background: radial-gradient(
+			380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+			rgba(123, 158, 255, 0.12),
+			transparent 65%
+		);
+	}
+
+	.bento-tile::after {
+		z-index: 2;
+		padding: 1px;
+		background: radial-gradient(
+			280px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+			rgba(103, 232, 249, 0.65),
+			rgba(123, 158, 255, 0.38) 38%,
+			transparent 72%
+		);
+		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		mask-composite: exclude;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.bento-tile:hover::before,
+		.bento-tile:hover::after {
+			opacity: 1;
+		}
+		.bento-tile:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 18px 42px rgba(0, 0, 0, 0.44);
+		}
+	}
+
+	.tile-inner {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		padding: 1.5rem 1.6rem;
+		box-sizing: border-box;
+		gap: 0.95rem;
+	}
+
+	.tile-eyebrow-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+	}
+
+	.tile-eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-size: 0.72rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		color: rgb(var(--gray));
+	}
+
+	.eyebrow-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--accent);
+		box-shadow: 0 0 10px rgba(123, 158, 255, 0.7);
+	}
+	.dot-cyan {
+		background: #22d3ee;
+		box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
+	}
+	.dot-violet {
+		background: #c084fc;
+		box-shadow: 0 0 10px rgba(192, 132, 252, 0.7);
+	}
+
+	/* Bio Tile */
+	.bay-clock {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.25rem 0.65rem;
+		border-radius: 9999px;
+		background: rgba(123, 158, 255, 0.08);
+		border: 1px solid rgba(123, 158, 255, 0.18);
+		font-size: 0.72rem;
+		color: rgb(var(--gray-dark));
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.bay-clock svg {
+		color: #67e8f9;
+		flex-shrink: 0;
+	}
+	.clock-location {
+		color: rgb(var(--gray));
+	}
+	.clock-value {
+		font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+		color: #f0f4ff;
+		font-weight: 600;
+	}
+
+	.bio-title {
+		margin: 0;
+		font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+		color: #ffffff;
+		letter-spacing: -0.02em;
+	}
+	.bio-copy {
+		margin: 0;
+		font-size: 0.96rem;
+		line-height: 1.65;
+		color: rgb(var(--gray-dark));
+	}
+
+	.focus-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem;
+		margin-top: auto;
+		padding-top: 0.25rem;
+	}
+	.focus-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.38rem 0.75rem;
+		border-radius: 9999px;
+		background: rgba(30, 35, 50, 0.65);
+		border: 1px solid rgba(123, 158, 255, 0.16);
+		color: rgb(var(--gray-dark));
+		font-size: 0.78rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+	}
+	.focus-pill:hover {
+		color: #ffffff;
+		background: rgba(123, 158, 255, 0.12);
+		border-color: rgba(103, 232, 249, 0.4);
+	}
+	.pill-indicator {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+	}
+	.indicator-accent { background: var(--accent); }
+	.indicator-cyan { background: #22d3ee; }
+	.indicator-emerald { background: #34d399; }
+
+	/* Pulse Tile */
+	.pulse-beacon {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: #64748b;
+		position: relative;
+	}
+	.pulse-beacon.is-live {
+		background: #34d399;
+		box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+		animation: beacon-pulse 2s ease-in-out infinite;
+	}
+	.pulse-beacon.is-degraded {
+		background: #fbbf24;
+		box-shadow: 0 0 10px rgba(251, 191, 36, 0.8);
+	}
+	.pulse-beacon.is-fallback {
+		background: #7b9eff;
+		box-shadow: 0 0 8px rgba(123, 158, 255, 0.65);
+	}
+	@keyframes beacon-pulse {
+		0%, 100% { transform: scale(1); opacity: 1; }
+		50% { transform: scale(1.25); opacity: 0.72; }
+	}
+
+	.telemetry-mode {
+		font-size: 0.68rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		padding: 0.18rem 0.55rem;
+		border-radius: 9999px;
+		background: rgba(148, 163, 184, 0.12);
+		color: rgb(var(--gray));
+		border: 1px solid rgba(148, 163, 184, 0.22);
+	}
+	.telemetry-mode.is-live {
+		background: rgba(52, 211, 153, 0.12);
+		color: #6ee7b7;
+		border-color: rgba(52, 211, 153, 0.3);
+	}
+	.telemetry-mode.is-fallback {
+		background: rgba(123, 158, 255, 0.12);
+		color: #a5b4fc;
+		border-color: rgba(123, 158, 255, 0.3);
+	}
+
+	.pulse-summary {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.6rem;
+		padding: 0.75rem 0.85rem;
+		border-radius: 12px;
+		background: rgba(8, 12, 26, 0.65);
+		border: 1px solid rgba(123, 158, 255, 0.12);
+	}
+	.pulse-metric {
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+	}
+	.metric-value {
+		font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+		font-size: 1.2rem;
+		font-weight: 700;
+		color: #f8fafc;
+		line-height: 1.2;
+		font-variant-numeric: tabular-nums;
+	}
+	.metric-ok { color: #34d399; }
+	.metric-warn { color: #fbbf24; }
+	.metric-warn.is-clear { color: #34d399; }
+	.metric-label {
+		font-size: 0.66rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: rgb(var(--gray));
+	}
+
+	.pulse-status-note {
+		margin: 0;
+		font-size: 0.76rem;
+		line-height: 1.45;
+		color: rgb(var(--gray));
+	}
+	.pulse-status-note code {
+		font-size: 0.72rem;
+		padding: 0.08rem 0.32rem;
+	}
+
+	.service-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.42rem;
+	}
+	.service-link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		padding: 0.46rem 0.7rem;
+		border-radius: 9px;
+		background: rgba(30, 35, 50, 0.42);
+		border: 1px solid rgba(123, 158, 255, 0.08);
+		text-decoration: none;
+		transition: background-color 0.2s ease, border-color 0.2s ease;
+	}
+	.service-link:hover {
+		background: rgba(123, 158, 255, 0.12);
+		border-color: rgba(103, 232, 249, 0.35);
+	}
+	.service-left {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.service-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #64748b;
+	}
+	.service-dot.is-online {
+		background: #34d399;
+		box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+	}
+	.service-dot.is-fallback {
+		background: #7b9eff;
+		box-shadow: 0 0 8px rgba(123, 158, 255, 0.6);
+	}
+	.service-name {
+		font-size: 0.84rem;
+		font-weight: 600;
+		color: #f1f5f9;
+	}
+	.service-role {
+		font-size: 0.72rem;
+		color: rgb(var(--gray));
+	}
+
+	/* Stack & Certs Tile */
+	.stack-filters {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.28rem;
+		padding: 0.18rem;
+		border-radius: 9999px;
+		background: rgba(8, 12, 26, 0.58);
+		border: 1px solid rgba(123, 158, 255, 0.14);
+	}
+	.filter-chip {
+		border: none;
+		background: transparent;
+		color: rgb(var(--gray));
+		font-family: inherit;
+		font-size: 0.68rem;
+		font-weight: 600;
+		padding: 0.24rem 0.58rem;
+		border-radius: 9999px;
+		cursor: pointer;
+		transition: background-color 0.2s ease, color 0.2s ease;
+	}
+	.filter-chip:hover {
+		color: #ffffff;
+	}
+	.filter-chip.is-active {
+		background: rgba(123, 158, 255, 0.22);
+		color: #ffffff;
+	}
+
+	.stack-hint {
+		margin: 0;
+		font-size: 0.82rem;
+		color: rgb(var(--gray));
+	}
+
+	.stack-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem;
+	}
+	.stack-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.42rem;
+		padding: 0.48rem 0.88rem;
+		border-radius: 10px;
+		background: rgba(30, 35, 50, 0.66);
+		border: 1px solid rgba(123, 158, 255, 0.18);
+		color: #e2e8f0;
+		font-family: inherit;
+		font-size: 0.82rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, color 0.2s ease;
+	}
+	.stack-pill:hover {
+		transform: translateY(-1px);
+		background: rgba(123, 158, 255, 0.16);
+		border-color: rgba(103, 232, 249, 0.48);
+		color: #ffffff;
+	}
+	.stack-pill:focus-visible {
+		outline: 2px solid #67e8f9;
+		outline-offset: 2px;
+	}
+	.stack-pill.is-filtered-out {
+		opacity: 0.28;
+		transform: scale(0.96);
+	}
+	.stack-pill-icon {
+		opacity: 0.65;
+		color: #67e8f9;
+		flex-shrink: 0;
+	}
+
+	/* Mini Knowledge Graph Tile */
+	.graph-stats {
+		font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+		font-size: 0.7rem;
+		color: rgb(var(--gray));
+	}
+	.mini-graph-stage {
+		position: relative;
+		width: 100%;
+		height: 196px;
+		border-radius: 12px;
+		background:
+			radial-gradient(circle at 30% 30%, rgba(34, 211, 238, 0.08), transparent 60%),
+			radial-gradient(circle at 75% 70%, rgba(192, 132, 252, 0.09), transparent 62%),
+			rgba(8, 12, 26, 0.72);
+		border: 1px solid rgba(123, 158, 255, 0.12);
+		overflow: hidden;
+	}
+	.mini-graph-canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.mini-graph-tooltip {
+		position: absolute;
+		transform: translate(-50%, -100%);
+		padding: 0.24rem 0.55rem;
+		border-radius: 6px;
+		background: rgba(11, 16, 33, 0.94);
+		border: 1px solid rgba(103, 232, 249, 0.45);
+		color: #f8fafc;
+		font-size: 0.68rem;
+		font-weight: 600;
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.15s ease;
+	}
+	.mini-graph-tooltip.is-visible {
+		opacity: 1;
+	}
+	.mini-graph-legend {
+		position: absolute;
+		left: 0.65rem;
+		bottom: 0.5rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.7rem;
+		font-size: 0.64rem;
+		color: rgb(var(--gray));
+		pointer-events: none;
+	}
+	.legend-item {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.28rem;
+	}
+	.leg-dot {
+		display: inline-block;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+	}
+	.leg-project { background: #22d3ee; }
+	.leg-blog { background: #c084fc; }
+	.leg-concept { background: #34d399; }
+
+	/* Shared footer row */
+	.tile-footer-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+		margin-top: auto;
+		padding-top: 0.35rem;
+		border-top: 1px solid rgba(123, 158, 255, 0.08);
+	}
+	.tile-meta-text {
+		font-size: 0.74rem;
+		color: rgb(var(--gray));
+	}
+	.tile-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--accent);
+		text-decoration: none;
+		transition: color 0.2s ease, transform 0.2s ease;
+	}
+	.tile-link:hover {
+		color: #67e8f9;
+		transform: translateX(2px);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.bento-tile,
+		.bento-tile::before,
+		.bento-tile::after,
+		.focus-pill,
+		.stack-pill,
+		.filter-chip,
+		.service-link,
+		.tile-link,
+		.mini-graph-tooltip {
+			transition: none !important;
+			animation: none !important;
+		}
+		.pulse-beacon.is-live {
+			animation: none !important;
+		}
+		.bento-tile:hover::before,
+		.bento-tile:hover::after {
+			opacity: 0 !important;
+		}
+		.bento-tile:hover {
+			transform: none !important;
+		}
+	}
+
+	@media (max-width: 960px) {
+		.tile-bio,
+		.tile-pulse,
+		.tile-stack,
+		.tile-graph {
+			grid-column: span 12;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.tile-inner {
+			padding: 1.25rem;
+		}
+		.bay-clock {
+			font-size: 0.68rem;
+		}
+		.clock-location,
+		.clock-sep {
+			display: none;
+		}
+		.pulse-summary {
+			padding: 0.65rem;
+		}
+		.metric-value {
+			font-size: 1.05rem;
+		}
+		.mini-graph-stage {
+			height: 170px;
+		}
+	}
+</style>
