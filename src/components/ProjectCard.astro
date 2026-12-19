@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { sanitizeViewTransitionName } from '../lib/view-transitions';
 
 export interface Project {
 	slug: string;
@@ -35,6 +36,7 @@ const primaryUrl = project.liveUrl || project.detailUrl || '#';
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/projects/*.{jpeg,jpg,png,gif,webp}');
 const imagePath = project.image ? project.image.replace(/^\/img\/projects\//, '/src/assets/img/projects/') : '';
 const hasImage = imagePath && images[imagePath];
+const transitionSlug = sanitizeViewTransitionName(project.slug);
 ---
 
 <div class:list={['project-card', { compact }]} data-category={project.category}>
@@ -49,10 +51,11 @@ const hasImage = imagePath && images[imagePath];
 					widths={[280, 360, 480, 600, 720]}
 					sizes="(max-width: 360px) 280px, (max-width: 640px) 440px, 350px"
 					quality={80} 
-					format="webp" 
+					format="webp"
+					style={transitionSlug ? `view-transition-name: project-img-${transitionSlug}` : undefined}
 				/>
 			) : (
-				<div class="card-image-placeholder">
+				<div class="card-image-placeholder" style={transitionSlug ? `view-transition-name: project-img-${transitionSlug}` : undefined}>
 					<span>{project.title[0]}</span>
 				</div>
 			)}
@@ -62,7 +65,7 @@ const hasImage = imagePath && images[imagePath];
 	</a>
 
 	<div class="card-body">
-		<h3 class="card-title">{project.title}</h3>
+		<h3 class="card-title" style={transitionSlug ? `view-transition-name: project-title-${transitionSlug}` : undefined}>{project.title}</h3>
 		<p class="card-description">{project.description}</p>
 
 		<div class="tech-stack">
@@ -94,8 +97,23 @@ const hasImage = imagePath && images[imagePath];
 	</div>
 </div>
 
+<script>
+	document.querySelectorAll<HTMLElement>('.project-card').forEach((card) => {
+		card.addEventListener(
+			'pointermove',
+			(e) => {
+				const rect = card.getBoundingClientRect();
+				card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+				card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+			},
+			{ passive: true },
+		);
+	});
+</script>
+
 <style>
 	.project-card {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		height: 100%;
@@ -109,10 +127,50 @@ const hasImage = imagePath && images[imagePath];
 		transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 	}
 
+	.project-card::before,
+	.project-card::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.28s ease;
+	}
+
+	.project-card::before {
+		z-index: 1;
+		background: radial-gradient(
+			320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+			rgba(123, 158, 255, 0.1),
+			transparent 65%
+		);
+	}
+
+	.project-card::after {
+		z-index: 2;
+		padding: 1px;
+		background: radial-gradient(
+			260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+			rgba(103, 232, 249, 0.55),
+			rgba(123, 158, 255, 0.35) 35%,
+			transparent 70%
+		);
+		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		mask-composite: exclude;
+	}
+
 	.project-card:hover {
 		transform: translateY(-6px);
 		box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(123, 158, 255, 0.15);
 		border-top-color: var(--accent);
+	}
+
+	.project-card:hover::before,
+	.project-card:hover::after {
+		opacity: 1;
 	}
 
 	.card-image-link {

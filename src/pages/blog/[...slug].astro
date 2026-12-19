@@ -17,6 +17,6 @@ const { Content } = await render(post);
 const hasMath = post.body ? post.body.includes('$$') : false;
 ---
 
-<BlogPost {...post.data} loadKatex={hasMath}>
+<BlogPost {...post.data} id={post.id} loadKatex={hasMath}>
 	<Content />
 </BlogPost>

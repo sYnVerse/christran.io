@@ -1,0 +1,434 @@
+---
+---
+
+<div class="network-canvas-wrapper" aria-hidden="true">
+	<canvas id="network-canvas" class="network-canvas"></canvas>
+</div>
+
+<style>
+	.network-canvas-wrapper {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		overflow: hidden;
+		background:
+			radial-gradient(ellipse 80% 55% at 50% -5%, rgba(123, 158, 255, 0.14), transparent 65%),
+			radial-gradient(ellipse 55% 45% at 85% 25%, rgba(34, 211, 238, 0.07), transparent 65%),
+			radial-gradient(ellipse 60% 50% at 15% 80%, rgba(75, 110, 223, 0.08), transparent 65%);
+	}
+	.network-canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+</style>
+
+<script>
+	interface NetworkNode {
+		x: number;
+		y: number;
+		vx: number;
+		vy: number;
+		radius: number;
+		baseAlpha: number;
+		phase: number;
+		isCyan: boolean;
+	}
+
+	interface Packet {
+		from: number;
+		to: number;
+		progress: number;
+		speed: number;
+		isCyan: boolean;
+	}
+
+	interface Ripple {
+		x: number;
+		y: number;
+		radius: number;
+		maxRadius: number;
+		alpha: number;
+		isCyan: boolean;
+	}
+
+	const canvas = document.getElementById('network-canvas') as HTMLCanvasElement | null;
+	const ctx = canvas?.getContext('2d');
+
+	if (canvas && ctx) {
+		const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+		let prefersReducedMotion = reducedMotionQuery.matches;
+
+		let width = 0;
+		let height = 0;
+		let dpr = 1;
+		let linkDistance = 165;
+		let pointerRadius = 175;
+		let maxPackets = 8;
+
+		let nodes: NetworkNode[] = [];
+		let packets: Packet[] = [];
+		let ripples: Ripple[] = [];
+
+		const pointer = {
+			x: 0,
+			y: 0,
+			active: false,
+		};
+
+		let rafId: number | null = null;
+		let lastTime = 0;
+		let packetTimer = 0;
+
+		const createNode = (w: number, h: number): NetworkNode => {
+			const angle = Math.random() * Math.PI * 2;
+			const speed = 8 + Math.random() * 14; // px/sec
+			return {
+				x: Math.random() * w,
+				y: Math.random() * h,
+				vx: Math.cos(angle) * speed,
+				vy: Math.sin(angle) * speed,
+				radius: 1.5 + Math.random() * 1.6,
+				baseAlpha: 0.35 + Math.random() * 0.35,
+				phase: Math.random() * Math.PI * 2,
+				isCyan: Math.random() < 0.28,
+			};
+		};
+
+		const seedNodes = () => {
+			const isMobile = width <= 720;
+			const targetCount = isMobile ? 22 : 45;
+			linkDistance = isMobile ? 125 : 168;
+			pointerRadius = isMobile ? 120 : 185;
+			maxPackets = isMobile ? 4 : 9;
+
+			nodes = Array.from({ length: targetCount }, () => createNode(width, height));
+			packets = [];
+		};
+
+		const resize = () => {
+			const prevW = width;
+			const prevH = height;
+			width = window.innerWidth;
+			height = window.innerHeight;
+			dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+			canvas.width = Math.max(1, Math.floor(width * dpr));
+			canvas.height = Math.max(1, Math.floor(height * dpr));
+			canvas.style.width = `${width}px`;
+			canvas.style.height = `${height}px`;
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+			if (nodes.length === 0 || (prevW <= 720) !== (width <= 720)) {
+				seedNodes();
+			} else if (prevW > 0 && prevH > 0) {
+				const sx = width / prevW;
+				const sy = height / prevH;
+				for (const node of nodes) {
+					node.x *= sx;
+					node.y *= sy;
+				}
+			}
+
+			if (prefersReducedMotion) {
+				renderFrame(0, false);
+			}
+		};
+
+		const spawnPacket = () => {
+			if (packets.length >= maxPackets || nodes.length < 2) return;
+			const maxDistSq = linkDistance * linkDistance;
+
+			for (let attempt = 0; attempt < 12; attempt++) {
+				const i = Math.floor(Math.random() * nodes.length);
+				const a = nodes[i];
+				for (let j = 0; j < nodes.length; j++) {
+					if (i === j) continue;
+					const b = nodes[j];
+					const dx = b.x - a.x;
+					const dy = b.y - a.y;
+					if (dx * dx + dy * dy <= maxDistSq) {
+						packets.push({
+							from: i,
+							to: j,
+							progress: 0,
+							speed: 0.45 + Math.random() * 0.45,
+							isCyan: Math.random() < 0.55,
+						});
+						return;
+					}
+				}
+			}
+		};
+
+		const renderFrame = (dt: number, animate: boolean) => {
+			ctx.clearRect(0, 0, width, height);
+
+			const maxDistSq = linkDistance * linkDistance;
+			const pointerDistSq = pointerRadius * pointerRadius;
+
+			// Update node positions
+			if (animate && dt > 0) {
+				for (const node of nodes) {
+					node.x += node.vx * dt;
+					node.y += node.vy * dt;
+					node.phase += dt * 1.4;
+
+					// Gentle cursor attraction without jitter
+					if (pointer.active) {
+						const dx = pointer.x - node.x;
+						const dy = pointer.y - node.y;
+						const distSq = dx * dx + dy * dy;
+						if (distSq > 25 && distSq < pointerDistSq) {
+							const dist = Math.sqrt(distSq);
+							const pull = (1 - dist / pointerRadius) * 14 * dt;
+							node.x += (dx / dist) * pull;
+							node.y += (dy / dist) * pull;
+						}
+					}
+
+					// Soft edge wrap with padding
+					const pad = 24;
+					if (node.x < -pad) node.x = width + pad;
+					else if (node.x > width + pad) node.x = -pad;
+					if (node.y < -pad) node.y = height + pad;
+					else if (node.y > height + pad) node.y = -pad;
+				}
+
+				packetTimer += dt;
+				if (packetTimer >= 0.45) {
+					packetTimer = 0;
+					spawnPacket();
+				}
+			}
+
+			// Draw connecting edges
+			ctx.lineWidth = 1;
+			for (let i = 0; i < nodes.length; i++) {
+				const a = nodes[i];
+				for (let j = i + 1; j < nodes.length; j++) {
+					const b = nodes[j];
+					const dx = b.x - a.x;
+					const dy = b.y - a.y;
+					const distSq = dx * dx + dy * dy;
+					if (distSq <= maxDistSq) {
+						const t = 1 - Math.sqrt(distSq) / linkDistance;
+						const alpha = t * 0.22;
+						ctx.strokeStyle =
+							a.isCyan && b.isCyan
+								? `rgba(34, 211, 238, ${alpha.toFixed(3)})`
+								: `rgba(123, 158, 255, ${alpha.toFixed(3)})`;
+						ctx.beginPath();
+						ctx.moveTo(a.x, a.y);
+						ctx.lineTo(b.x, b.y);
+						ctx.stroke();
+					}
+				}
+			}
+
+			// Draw cursor proximity links
+			if (animate && pointer.active) {
+				for (const node of nodes) {
+					const dx = pointer.x - node.x;
+					const dy = pointer.y - node.y;
+					const distSq = dx * dx + dy * dy;
+					if (distSq <= pointerDistSq) {
+						const t = 1 - Math.sqrt(distSq) / pointerRadius;
+						ctx.strokeStyle = node.isCyan
+							? `rgba(34, 211, 238, ${(t * 0.36).toFixed(3)})`
+							: `rgba(123, 158, 255, ${(t * 0.34).toFixed(3)})`;
+						ctx.lineWidth = 1.1;
+						ctx.beginPath();
+						ctx.moveTo(node.x, node.y);
+						ctx.lineTo(pointer.x, pointer.y);
+						ctx.stroke();
+					}
+				}
+			}
+
+			// Update and draw traveling packets
+			if (animate) {
+				for (let i = packets.length - 1; i >= 0; i--) {
+					const p = packets[i];
+					p.progress += p.speed * dt;
+					const a = nodes[p.from];
+					const b = nodes[p.to];
+					if (!a || !b || p.progress >= 1) {
+						packets.splice(i, 1);
+						continue;
+					}
+
+					const dx = b.x - a.x;
+					const dy = b.y - a.y;
+					if (dx * dx + dy * dy > maxDistSq * 1.35) {
+						packets.splice(i, 1);
+						continue;
+					}
+
+					const px = a.x + dx * p.progress;
+					const py = a.y + dy * p.progress;
+					const tailProgress = Math.max(0, p.progress - 0.16);
+					const tx = a.x + dx * tailProgress;
+					const ty = a.y + dy * tailProgress;
+					const fade = Math.sin(p.progress * Math.PI);
+
+					const trail = ctx.createLinearGradient(tx, ty, px, py);
+					if (p.isCyan) {
+						trail.addColorStop(0, 'rgba(34, 211, 238, 0)');
+						trail.addColorStop(1, `rgba(103, 232, 249, ${(fade * 0.85).toFixed(3)})`);
+					} else {
+						trail.addColorStop(0, 'rgba(123, 158, 255, 0)');
+						trail.addColorStop(1, `rgba(165, 192, 255, ${(fade * 0.85).toFixed(3)})`);
+					}
+
+					ctx.strokeStyle = trail;
+					ctx.lineWidth = 1.6;
+					ctx.beginPath();
+					ctx.moveTo(tx, ty);
+					ctx.lineTo(px, py);
+					ctx.stroke();
+
+					const glow = ctx.createRadialGradient(px, py, 0, px, py, 7);
+					glow.addColorStop(
+						0,
+						p.isCyan
+							? `rgba(103, 232, 249, ${(fade * 0.9).toFixed(3)})`
+							: `rgba(165, 192, 255, ${(fade * 0.9).toFixed(3)})`,
+					);
+					glow.addColorStop(1, 'rgba(11, 16, 33, 0)');
+					ctx.fillStyle = glow;
+					ctx.beginPath();
+					ctx.arc(px, py, 7, 0, Math.PI * 2);
+					ctx.fill();
+				}
+			}
+
+			// Update and draw expanding ping ripples
+			if (animate) {
+				for (let i = ripples.length - 1; i >= 0; i--) {
+					const r = ripples[i];
+					r.radius += 165 * dt;
+					r.alpha = Math.max(0, 1 - r.radius / r.maxRadius);
+					if (r.alpha <= 0) {
+						ripples.splice(i, 1);
+						continue;
+					}
+					ctx.strokeStyle = r.isCyan
+						? `rgba(34, 211, 238, ${(r.alpha * 0.42).toFixed(3)})`
+						: `rgba(123, 158, 255, ${(r.alpha * 0.42).toFixed(3)})`;
+					ctx.lineWidth = 1.25;
+					ctx.beginPath();
+					ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+					ctx.stroke();
+				}
+			}
+
+			// Draw nodes
+			for (const node of nodes) {
+				const pulse = animate ? 0.85 + Math.sin(node.phase) * 0.15 : 1;
+				const alpha = node.baseAlpha * pulse;
+
+				ctx.fillStyle = node.isCyan
+					? `rgba(34, 211, 238, ${alpha.toFixed(3)})`
+					: `rgba(123, 158, 255, ${alpha.toFixed(3)})`;
+				ctx.beginPath();
+				ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+				ctx.fill();
+
+				// Soft halo for slightly larger nodes
+				if (node.radius > 2.3) {
+					ctx.fillStyle = node.isCyan
+						? `rgba(34, 211, 238, ${(alpha * 0.18).toFixed(3)})`
+						: `rgba(123, 158, 255, ${(alpha * 0.18).toFixed(3)})`;
+					ctx.beginPath();
+					ctx.arc(node.x, node.y, node.radius * 3.1, 0, Math.PI * 2);
+					ctx.fill();
+				}
+			}
+		};
+
+		const tick = (now: number) => {
+			if (document.hidden || prefersReducedMotion) {
+				rafId = null;
+				return;
+			}
+			const dt = lastTime > 0 ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+			lastTime = now;
+			renderFrame(dt, true);
+			rafId = requestAnimationFrame(tick);
+		};
+
+		const startLoop = () => {
+			if (rafId !== null || document.hidden || prefersReducedMotion) return;
+			lastTime = 0;
+			rafId = requestAnimationFrame(tick);
+		};
+
+		const stopLoop = () => {
+			if (rafId !== null) {
+				cancelAnimationFrame(rafId);
+				rafId = null;
+			}
+		};
+
+		const onPointerMove = (e: PointerEvent) => {
+			pointer.x = e.clientX;
+			pointer.y = e.clientY;
+			pointer.active = true;
+		};
+
+		const onPointerLeave = () => {
+			pointer.active = false;
+		};
+
+		const onPointerDown = (e: PointerEvent) => {
+			if (prefersReducedMotion || document.hidden) return;
+			ripples.push({
+				x: e.clientX,
+				y: e.clientY,
+				radius: 4,
+				maxRadius: width <= 720 ? 110 : 165,
+				alpha: 1,
+				isCyan: Math.random() < 0.5,
+			});
+			if (ripples.length > 6) {
+				ripples.shift();
+			}
+		};
+
+		const onVisibilityChange = () => {
+			if (document.hidden) {
+				stopLoop();
+			} else if (!prefersReducedMotion) {
+				startLoop();
+			}
+		};
+
+		const onReducedMotionChange = (e: MediaQueryListEvent) => {
+			prefersReducedMotion = e.matches;
+			if (prefersReducedMotion) {
+				stopLoop();
+				packets = [];
+				ripples = [];
+				renderFrame(0, false);
+			} else {
+				startLoop();
+			}
+		};
+
+		window.addEventListener('resize', resize, { passive: true });
+		window.addEventListener('pointermove', onPointerMove, { passive: true });
+		window.addEventListener('pointerleave', onPointerLeave, { passive: true });
+		window.addEventListener('pointerdown', onPointerDown, { passive: true });
+		document.addEventListener('visibilitychange', onVisibilityChange);
+		reducedMotionQuery.addEventListener('change', onReducedMotionChange);
+
+		resize();
+		if (prefersReducedMotion) {
+			renderFrame(0, false);
+		} else {
+			startLoop();
+		}
+	}
+</script>
