@@ -206,28 +206,37 @@ export function buildMiniGraphCluster(payload: GraphPayloadRaw, maxNodes = 26): 
 		return deg + kindBonus;
 	};
 
-	const sorted = [...eligible].sort((a, b) => scoreNode(b) - scoreNode(a));
+	const limit = Math.max(0, maxNodes);
+	const scoreMap = new Map<string, number>();
+	for (const node of eligible) {
+		scoreMap.set(node.id, scoreNode(node));
+	}
+
+	const sorted = [...eligible].sort((a, b) => (scoreMap.get(b.id) ?? 0) - (scoreMap.get(a.id) ?? 0));
 
 	// Prioritize a balanced mix of projects, blogs, and high-degree concepts
-	const projects = sorted.filter((n) => classify(n) === 'project').slice(0, Math.ceil(maxNodes * 0.3));
-	const blogs = sorted.filter((n) => classify(n) === 'blog').slice(0, Math.ceil(maxNodes * 0.35));
-	const pickedIds = new Set<string>([...projects, ...blogs].map((n) => n.id));
+	const projects = sorted.filter((n) => classify(n) === 'project').slice(0, Math.ceil(limit * 0.3));
+	const blogs = sorted.filter((n) => classify(n) === 'blog').slice(0, Math.ceil(limit * 0.35));
+	const pickedIds = new Set<string>();
+	const selected: GraphNodeRaw[] = [];
 
-	const selected: GraphNodeRaw[] = [...projects, ...blogs];
-	for (const node of sorted) {
-		if (selected.length >= maxNodes) break;
+	for (const node of [...projects, ...blogs, ...sorted]) {
+		if (selected.length >= limit) break;
 		if (!pickedIds.has(node.id)) {
 			pickedIds.add(node.id);
 			selected.push(node);
 		}
 	}
 
+	const capped = selected.slice(0, limit);
+	const cappedIds = new Set(capped.map((n) => n.id));
+
 	const links = safeLinks
-		.filter((l) => l && pickedIds.has(l.source) && pickedIds.has(l.target) && l.source !== l.target)
+		.filter((l) => l && cappedIds.has(l.source) && cappedIds.has(l.target) && l.source !== l.target)
 		.map((l) => ({ source: l.source, target: l.target }));
 
 	return {
-		nodes: selected.map((node) => ({
+		nodes: capped.map((node) => ({
 			id: node.id,
 			label: node.label || node.id,
 			kind: classify(node),

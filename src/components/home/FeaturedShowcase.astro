@@ -33,7 +33,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/pro
 				class:list={['showcase-tab', { 'is-active': index === 0 }]}
 				data-showcase-tab={index}
 			>
-				<span class="tab-index" aria-hidden="true">0{index + 1}</span>
+				<span class="tab-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
 				<span class="tab-title">{project.data.title}</span>
 			</button>
 		))}
@@ -82,13 +82,13 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/pro
 								</div>
 							)}
 							<span class="media-overlay" aria-hidden="true"></span>
-							<span class="panel-badge">{categoryLabels[project.data.category]}</span>
+							<span class="panel-badge">{categoryLabels[project.data.category] ?? project.data.category}</span>
 						</a>
 					</div>
 
 					<div class="panel-content">
 						<div class="panel-meta">
-							<span class="panel-counter">0{index + 1} / 0{projects.length}</span>
+							<span class="panel-counter">{String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
 							<span class="panel-tags">{project.data.tags.slice(0, 2).join(' · ')}</span>
 						</div>
 

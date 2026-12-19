@@ -833,6 +833,7 @@
 				// Asynchronous commands logic
 				let activeAnimationTimeout = null;
 				let isCommandRunning = false;
+				let currentRunId = 0;
 
 				function animateOutputLines(lines, delay, index = 0, onComplete) {
 					if (index >= lines.length) {
@@ -845,7 +846,7 @@
 					isCommandRunning = true;
 					const line = lines[index];
 					if (line.indexOf('__HTML__') === 0) {
-						appendLine('<span class="term-response">' + line.slice(7) + '</span>');
+						appendLine('<span class="term-response">' + line.slice(8) + '</span>');
 					} else {
 						appendLine('<span class="term-response">' + escapeHtmlWithBreaks(line) + '</span>');
 					}
@@ -856,6 +857,7 @@
 				}
 
 				function abortActiveCommand() {
+					currentRunId++;
 					if (activeAnimationTimeout) {
 						clearTimeout(activeAnimationTimeout);
 						activeAnimationTimeout = null;
@@ -1455,12 +1457,21 @@
 						}
 
 						if (result instanceof Promise) {
+							const runId = ++currentRunId;
 							isCommandRunning = true;
 							result.then((resolvedResult) => {
+								if (runId !== currentRunId) {
+									resolve();
+									return;
+								}
 								handleCommandResult(resolvedCmdKey, resolvedResult);
 								isCommandRunning = false;
 								resolve();
 							}).catch((err) => {
+								if (runId !== currentRunId) {
+									resolve();
+									return;
+								}
 								appendLine('<span class="term-response" style="color: #ff5f56;">Error running command.</span>');
 								isCommandRunning = false;
 								resolve();
@@ -1489,7 +1500,7 @@
 						return;
 					}
 					if (String(result).indexOf('__HTML__') === 0) {
-						appendLine('<span class="term-response">' + result.slice(7) + '</span>');
+						appendLine('<span class="term-response">' + result.slice(8) + '</span>');
 						return;
 					}
 					if (cmdKey === 'traceroute career') {
@@ -1885,7 +1896,7 @@
 					if (widget && widget.classList.contains('minimized')) {
 						widget.classList.remove('minimized');
 					}
-					if (matrixInterval) {
+					if (matrixInterval || isCommandRunning || activeAnimationTimeout) {
 						abortActiveCommand();
 					}
 					if (history.length === 0 || history[history.length - 1] !== command) {

@@ -139,6 +139,25 @@ describe('home-helpers', () => {
 			expect(cluster.links).toEqual([]);
 			expect(cluster.totalNodes).toBe(0);
 		});
+
+		it('caps results strictly to maxNodes even when maxNodes is 1 or 0', () => {
+			const payload = {
+				nodes: [
+					{ id: 'proj1', label: 'sYntinel', source_file: 'src/content/portfolio/syntinel.mdx', url: '/portfolio/syntinel/' },
+					{ id: 'blog1', label: 'ZFS Guide', source_file: 'src/content/blog/zfs.mdx', url: '/blog/zfs/' },
+					{ id: 'c1', label: 'Cloudflare Workers', community: 2 },
+				],
+				links: [{ source: 'proj1', target: 'blog1' }],
+			};
+
+			const one = buildMiniGraphCluster(payload, 1);
+			expect(one.nodes).toHaveLength(1);
+			expect(one.links).toEqual([]);
+
+			const zero = buildMiniGraphCluster(payload, 0);
+			expect(zero.nodes).toHaveLength(0);
+			expect(zero.links).toEqual([]);
+		});
 	});
 
 	describe('selectShowcaseProjects', () => {

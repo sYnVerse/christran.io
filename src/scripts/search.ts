@@ -183,9 +183,10 @@ async function openWithQuery(query: string, triggerElement: HTMLElement | null =
 		input.value = query;
 	}
 	await loadSearchIndex();
+	if (!modal?.classList.contains('open')) return;
 	performSearch(query);
 	setTimeout(() => {
-		if (input) {
+		if (modal?.classList.contains('open') && input) {
 			input.focus();
 			input.setSelectionRange(input.value.length, input.value.length);
 		}

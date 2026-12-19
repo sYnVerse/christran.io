@@ -1,7 +1,9 @@
 ---
 import { formatBayAreaTime } from '../../lib/home-helpers';
 
-const initialTime = formatBayAreaTime(new Date());
+const initialDate = new Date();
+const initialTime = formatBayAreaTime(initialDate);
+const initialIso = initialDate.toISOString();
 
 const flagshipApps = [
 	{ name: 'sYntinel', url: 'https://syntinel.christran.io', role: '3D Outage Monitor', key: 'syntinel' },
@@ -38,7 +40,7 @@ const stackPills = [
 					</svg>
 					<span class="clock-location">SF Bay Area</span>
 					<span class="clock-sep" aria-hidden="true">&middot;</span>
-					<time id="bay-area-clock" class="clock-value">{initialTime.time} {initialTime.zone}</time>
+					<time id="bay-area-clock" class="clock-value" datetime={initialIso}>{initialTime.time} {initialTime.zone}</time>
 				</div>
 			</div>
 
@@ -225,8 +227,10 @@ const stackPills = [
 	const clockEl = document.getElementById('bay-area-clock');
 	if (clockEl) {
 		const updateClock = () => {
-			const formatted = formatBayAreaTime(new Date());
+			const now = new Date();
+			const formatted = formatBayAreaTime(now);
 			clockEl.textContent = `${formatted.time} ${formatted.zone}`;
+			clockEl.setAttribute('datetime', now.toISOString());
 		};
 		updateClock();
 		const clockInterval = window.setInterval(updateClock, 1000);
@@ -323,7 +327,8 @@ const stackPills = [
 				}
 			}
 
-			document.querySelectorAll<HTMLElement>('[data-service-dot]').forEach((dot) => {
+			pulseTile?.querySelectorAll<HTMLElement>('[data-service-dot]').forEach((dot) => {
+				dot.classList.remove('is-fallback');
 				dot.classList.add('is-online');
 			});
 		} catch {
@@ -344,7 +349,8 @@ const stackPills = [
 			if (noteEl) {
 				noteEl.textContent = 'Live feed unavailable in this origin (offline or CORS). Core apps hosted on Cloudflare Workers.';
 			}
-			document.querySelectorAll<HTMLElement>('[data-service-dot]').forEach((dot) => {
+			pulseTile?.querySelectorAll<HTMLElement>('[data-service-dot]').forEach((dot) => {
+				dot.classList.remove('is-online');
 				dot.classList.add('is-fallback');
 			});
 		}
@@ -438,9 +444,14 @@ const stackPills = [
 			let hovered: (typeof placed)[number] | null = null;
 			let rafId = 0;
 			let time = 0;
-			let isVisible = true;
+			let isInView = true;
+			let isTabVisible = !document.hidden;
+			let isDestroyed = false;
+
+			const canAnimate = () => !prefersReducedMotion && isInView && isTabVisible && !isDestroyed;
 
 			const draw = () => {
+				rafId = 0;
 				ctx.clearRect(0, 0, width, height);
 
 				if (!prefersReducedMotion) {
@@ -479,8 +490,19 @@ const stackPills = [
 					ctx.fill();
 				}
 
-				if (!prefersReducedMotion && isVisible) {
+				if (canAnimate()) {
 					rafId = window.requestAnimationFrame(draw);
+				}
+			};
+
+			const syncAnimation = () => {
+				if (canAnimate()) {
+					if (!rafId) {
+						rafId = window.requestAnimationFrame(draw);
+					}
+				} else if (rafId) {
+					window.cancelAnimationFrame(rafId);
+					rafId = 0;
 				}
 			};
 
@@ -507,8 +529,12 @@ const stackPills = [
 				if (graphTooltip) {
 					if (best) {
 						graphTooltip.textContent = `${best.label} · ${best.kind}`;
-						graphTooltip.style.left = `${Math.min(width - 12, Math.max(12, x))}px`;
-						graphTooltip.style.top = `${Math.max(12, y - 12)}px`;
+						const halfW = (graphTooltip.offsetWidth || 100) / 2;
+						const clampedX = Math.min(width - halfW - 8, Math.max(halfW + 8, x));
+						const showBelow = y < 36;
+						graphTooltip.style.left = `${clampedX}px`;
+						graphTooltip.style.top = `${showBelow ? Math.min(height - 28, y + 12) : y - 12}px`;
+						graphTooltip.style.transform = showBelow ? 'translate(-50%, 0)' : 'translate(-50%, -100%)';
 						graphTooltip.classList.add('is-visible');
 						graphTooltip.setAttribute('aria-hidden', 'false');
 					} else {
@@ -516,7 +542,7 @@ const stackPills = [
 						graphTooltip.setAttribute('aria-hidden', 'true');
 					}
 				}
-				if (prefersReducedMotion) draw();
+				if (!canAnimate()) draw();
 			});
 
 			graphCanvas.addEventListener('pointerleave', () => {
@@ -525,15 +551,13 @@ const stackPills = [
 					graphTooltip.classList.remove('is-visible');
 					graphTooltip.setAttribute('aria-hidden', 'true');
 				}
-				if (prefersReducedMotion) draw();
+				if (!canAnimate()) draw();
 			});
 
 			graphCanvas.addEventListener('click', (e) => {
 				const { best } = findNodeAt(e.clientX, e.clientY);
 				if (best) {
 					window.location.href = best.url || '/explore';
-				} else {
-					window.location.href = '/explore';
 				}
 			});
 
@@ -549,12 +573,42 @@ const stackPills = [
 					n.x = n.baseX;
 					n.y = n.baseY;
 				}
-				if (prefersReducedMotion) draw();
+				if (!canAnimate()) draw();
 			};
+
+			const onVisibilityChange = () => {
+				isTabVisible = !document.hidden;
+				syncAnimation();
+			};
+
+			let visibilityObserver: IntersectionObserver | null = null;
+			if ('IntersectionObserver' in window && graphTile) {
+				visibilityObserver = new IntersectionObserver(
+					(entries) => {
+						const entry = entries[0];
+						if (!entry) return;
+						isInView = entry.isIntersecting;
+						syncAnimation();
+					},
+					{ threshold: 0 },
+				);
+				visibilityObserver.observe(graphTile);
+			}
+
 			window.addEventListener('resize', onResize, { passive: true });
+			document.addEventListener('visibilitychange', onVisibilityChange);
 			window.addEventListener('pagehide', () => {
-				isVisible = false;
-				if (rafId) window.cancelAnimationFrame(rafId);
+				isDestroyed = true;
+				if (rafId) {
+					window.cancelAnimationFrame(rafId);
+					rafId = 0;
+				}
+				window.removeEventListener('resize', onResize);
+				document.removeEventListener('visibilitychange', onVisibilityChange);
+				if (visibilityObserver) {
+					visibilityObserver.disconnect();
+					visibilityObserver = null;
+				}
 			}, { once: true });
 		} catch {
 			if (graphStats) graphStats.textContent = 'Explore topology';
