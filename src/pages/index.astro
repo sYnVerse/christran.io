@@ -2,16 +2,11 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import NetworkCanvas from '../components/NetworkCanvas.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import BlogCard from '../components/BlogCard.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { getCollection } from 'astro:content';
-import { getImage } from 'astro:assets';
-
-import networkBgMobile from '../assets/img/network-bg-mobile.webp';
-import networkBgDesktop from '../assets/img/network-bg-desktop.webp';
-import networkBgUltrawide from '../assets/img/network-bg-ultrawide.webp';
-import networkBgDefault from '../assets/img/network-bg.webp';
 
 const portfolio = await getCollection('portfolio');
 const featured = portfolio
@@ -26,36 +21,17 @@ const featured = portfolio
 const latestPosts = (await getCollection('blog'))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
 	.slice(0, 3);
-
-const optimizedMobileBg = await getImage({ src: networkBgMobile, format: 'webp', width: 720, quality: 65 });
-const optimizedDesktopBg = await getImage({ src: networkBgDesktop, format: 'webp', width: 1440, quality: 65 });
-const optimizedUltrawideBg = await getImage({ src: networkBgUltrawide, format: 'webp', width: 2048, quality: 65 });
-const optimizedDefaultBg = await getImage({ src: networkBgDefault, format: 'webp', width: 1024, quality: 65 });
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<link rel="preload" as="image" href={optimizedMobileBg.src} media="(max-width: 768px) and (orientation: portrait)" fetchpriority="high" />
-		<link rel="preload" as="image" href={optimizedDesktopBg.src} media="(min-aspect-ratio: 1.2/1)" fetchpriority="high" />
-		<link rel="preload" as="image" href={optimizedUltrawideBg.src} media="(min-aspect-ratio: 2/1)" fetchpriority="high" />
-		<link rel="preload" as="image" href={optimizedDefaultBg.src} media="(min-width: 769px) and (max-aspect-ratio: 1.2/1)" fetchpriority="high" />
-		<noscript>
-			<style>
-				.hero-wrapper {
-					height: auto !important;
-				}
-				.hero-section {
-					position: relative !important;
-					height: 90vh !important;
-					min-height: 400px !important;
-				}
-				.scroll-indicator {
-					display: none !important;
-				}
-			</style>
-		</noscript>
+		<script is:inline>
+			if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				document.documentElement.classList.add('reveal-ready');
+			}
+		</script>
 		<script type="application/ld+json" is:inline>
 		{
 		  "@context": "https://schema.org",
@@ -201,15 +177,11 @@ const optimizedDefaultBg = await getImage({ src: networkBgDefault, format: 'webp
 		  }
 		}
 		</script>
-		<style define:vars={{
-			mobileBgUrl: `url(${optimizedMobileBg.src})`,
-			desktopBgUrl: `url(${optimizedDesktopBg.src})`,
-			ultrawideBgUrl: `url(${optimizedUltrawideBg.src})`,
-			defaultBgUrl: `url(${optimizedDefaultBg.src})`
-		}}>
+		<style>
 			.home-page {
 				min-height: 100vh;
 				position: relative;
+				isolation: isolate;
 			}
 			/* Custom header styling on homepage for fixed glassmorphic layout */
 			.home-page :global(header) {
@@ -217,244 +189,124 @@ const optimizedDefaultBg = await getImage({ src: networkBgDefault, format: 'webp
 				top: 0;
 				left: 0;
 				right: 0;
-				z-index: 10;
-				background: rgba(11, 16, 33, 0.4) !important;
+				z-index: 20;
+				background: rgba(11, 16, 33, 0.55) !important;
 				backdrop-filter: blur(16px);
+				-webkit-backdrop-filter: blur(16px);
 				border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 				transition: background-color 0.3s ease, border-color 0.3s ease;
 			}
-			.home-page::before {
-				content: '';
-				position: fixed;
-				top: -40px;
-				left: -40px;
-				right: -40px;
-				bottom: -200px; /* Prevents edge gaps at bottom during background translations */
-				background-image: var(--defaultBgUrl);
-				background-size: cover;
-				background-position: center;
-				image-rendering: -webkit-optimize-contrast;
-				image-rendering: crisp-edges;
-				z-index: -1;
-				opacity: var(--bg-opacity, 0.25);
-				will-change: transform, opacity;
-				transform: translateY(var(--bg-translate, 0px)) scale(var(--bg-scale, 1));
-				transition: transform 0.1s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.15s ease-out;
+
+			/* Fluid homepage layout */
+			.home-main {
+				width: 100%;
+				max-width: 1040px;
+				margin: 0 auto;
+				padding: 0 1.5rem 4.5rem;
+				box-sizing: border-box;
 			}
-			/* Widescreen Laptops/Desktops (16:9 / 16:10) */
-			@media (min-aspect-ratio: 1.2/1) {
-				.home-page::before {
-					background-image: var(--desktopBgUrl);
-				}
-			}
-			/* Ultrawide Monitors (21:9 / 32:9) */
-			@media (min-aspect-ratio: 2/1) {
-				.home-page::before {
-					background-image: var(--ultrawideBgUrl);
-				}
-			}
-			/* Mobile Portrait Screens */
-			@media (max-width: 768px) and (orientation: portrait) {
-				.home-page::before {
-					background-image: var(--mobileBgUrl);
-				}
-			}
-			/* Scroll Journey container styles */
-			@media (min-width: 721px) {
-				.scroll-journey {
-					display: block;
-					position: relative;
-				}
-				.journey-stage {
-					position: relative;
-					height: 240vh; /* Pinned area for scrolling range */
-				}
-				.stage-tagline {
-					height: 240vh;
-				}
-				.stage-sticky {
-					position: sticky;
-					top: 0;
-					height: 100vh;
-					display: flex;
-					flex-direction: column;
-					justify-content: center;
-					align-items: center;
-					overflow: visible;
-					width: 100%;
-					box-sizing: border-box;
-					padding: 5rem 2rem 2rem 2rem; /* Safe padding to push contents below fixed header */
-				}
-			}
-			/* Compact layouts for shorter viewports to prevent content overflow */
-			@media (min-width: 721px) and (max-height: 768px) {
-				.journey-card {
-					padding: 1.5rem 1.5rem !important;
-					transform: scale(0.92) translateY(var(--stage-translate, 0px)) !important;
-					transform-origin: center center;
-				}
-				.featured-section {
-					margin: 0.8rem 0 !important;
-				}
-				.featured-grid, .blog-grid {
-					gap: 0.75rem !important;
-				}
-				.cta-container {
-					margin-top: 2.3rem !important;
-				}
-				.stage-sticky {
-					padding-top: 4.5rem !important;
-				}
-			}
-			@media (min-width: 721px) and (max-height: 680px) {
-				.journey-card {
-					padding: 1.25rem 1.25rem !important;
-					transform: scale(0.85) translateY(var(--stage-translate, 0px)) !important;
-					transform-origin: center center;
-				}
-				.cta-container {
-					margin-top: 2.05rem !important;
-				}
-				.stage-sticky {
-					padding-top: 4rem !important;
-				}
-			}
-			@media (max-width: 720px) {
-				.scroll-journey {
-					display: flex;
-					flex-direction: column;
-					gap: 2rem;
-					padding: 4.5rem 1rem 1rem 1rem;
-					box-sizing: border-box;
-				}
-				.journey-stage {
-					height: auto !important;
-					position: static !important;
-				}
-				/* Hide desktop-only scroll-trigger sections and neutralize the -100vh inline margin */
-				.stage-tagline-1,
-				.stage-tagline-2,
-				.stage-tagline-3 {
-					display: none !important;
-					margin-top: 0 !important;
-				}
-				.stage-sticky {
-					height: auto !important;
-					position: static !important;
-					display: block !important;
-					padding: 0 !important;
-				}
+
+			/* Hero section */
+			.hero-section {
+				min-height: min(92vh, 860px);
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+				position: relative;
+				padding: 5.5rem 0 4rem;
+				box-sizing: border-box;
 			}
 			.hero-content {
 				width: 100%;
-				max-width: 800px;
-				margin: auto 0;
+				max-width: 820px;
 			}
 			.tagline-parallax {
-				font-size: clamp(2rem, 9vw, 4.6rem);
-				line-height: 1.1;
-				margin-bottom: 0;
+				font-size: clamp(2.4rem, 9vw, 5rem);
+				line-height: 1.08;
+				margin: 0;
 				font-weight: 800;
 				letter-spacing: -0.03em;
 				display: flex;
 				flex-direction: column;
 				gap: 0.25rem;
-				overflow: visible; /* Avoid clipping text scale and glow */
+				overflow: visible;
 			}
 			.tagline-line {
 				display: block;
-				will-change: translate, opacity, scale;
-				transition: opacity 0.15s ease, scale 0.2s cubic-bezier(0.25, 1, 0.5, 1), filter 0.2s ease;
-				translate: var(--translate, 0px);
-				opacity: var(--opacity, 1); /* Safe fallback for non-JS users */
 				cursor: default;
+				transition: scale 0.25s cubic-bezier(0.25, 1, 0.5, 1), filter 0.25s ease;
 			}
 			.line-1 {
-				--translate: var(--translate-1, 0px);
-				--opacity: var(--opacity-1, 1);
 				background: linear-gradient(135deg, #FFFFFF 30%, var(--accent) 100%);
 				-webkit-background-clip: text;
 				-webkit-text-fill-color: transparent;
 				background-clip: text;
 			}
 			.line-2 {
-				--translate: var(--translate-2, 0px);
-				--opacity: var(--opacity-2, 1);
 				color: #FFFFFF;
 				text-shadow: 0 0 40px rgba(255, 255, 255, 0.1);
-				padding-left: 2rem;
+				padding-left: clamp(0.75rem, 3vw, 2.25rem);
 			}
 			.line-3 {
-				--translate: var(--translate-3, 0px);
-				--opacity: var(--opacity-3, 1);
-				background: linear-gradient(135deg, var(--accent) 0%, #A5C0FF 100%);
+				background: linear-gradient(135deg, var(--accent) 0%, #67e8f9 100%);
 				-webkit-background-clip: text;
 				-webkit-text-fill-color: transparent;
 				background-clip: text;
-				padding-left: 4rem;
+				padding-left: clamp(1.5rem, 6vw, 4.5rem);
 			}
 			.tagline-line:hover {
-				filter: drop-shadow(0 0 12px rgba(123, 158, 255, 0.6));
-				scale: 1.02;
+				filter: drop-shadow(0 0 14px rgba(123, 158, 255, 0.55));
+				scale: 1.015;
 			}
-			@media (prefers-reduced-motion: reduce) {
+
+			/* Crisp staggered kinetic hero entrance on load */
+			@keyframes kinetic-reveal {
+				from {
+					opacity: 0;
+					transform: translateY(26px) skewY(1.2deg);
+					filter: blur(6px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0) skewY(0deg);
+					filter: blur(0);
+				}
+			}
+			@media (prefers-reduced-motion: no-preference) {
 				.tagline-line {
-					translate: none !important;
-					scale: none !important;
-					transition: none !important;
-					will-change: auto;
+					opacity: 0;
+					animation: kinetic-reveal 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 				}
+				.line-1 { animation-delay: 0.04s; }
+				.line-2 { animation-delay: 0.16s; }
+				.line-3 { animation-delay: 0.28s; }
 			}
-			@media (max-width: 720px) {
-				.home-page::before {
-					transform: none !important;
-					opacity: 0.35 !important;
-					will-change: auto;
-				}
-				.tagline-line {
-					translate: none !important;
-					scale: none !important;
-					opacity: 1 !important;
-					transition: none !important;
-					will-change: auto;
-				}
-				.line-2 {
-					padding-left: 1rem !important;
-				}
-				.line-3 {
-					padding-left: 2rem !important;
-				}
-				.scroll-indicator {
-					display: none !important;
-				}
-			}
-			/* Scroll indicator */
-			.scroll-indicator {
+
+			/* Subtle scroll cue link */
+			.scroll-cue {
 				position: absolute;
-				bottom: clamp(7rem, 13vh, 9.5rem);
+				bottom: 1.75rem;
 				left: 50%;
-				transform: translateX(-50%) translateY(calc((1 - var(--scroll-indicator-opacity, 1)) * 10px));
-				display: flex;
+				transform: translateX(-50%);
+				display: inline-flex;
 				flex-direction: column;
 				align-items: center;
-				gap: 0.6rem;
-				opacity: var(--scroll-indicator-opacity, 1);
-				transition: opacity 0.2s ease, transform 0.2s ease;
-				pointer-events: none;
-				z-index: 10;
+				gap: 0.5rem;
+				text-decoration: none;
+				color: var(--accent);
+				opacity: 0.75;
+				transition: opacity 0.25s ease, transform 0.25s ease;
 			}
-			@media (min-width: 721px) and (max-height: 680px) {
-				.tagline-parallax {
-					font-size: clamp(1.8rem, 8vh, 3.5rem) !important;
-				}
+			.scroll-cue:hover {
+				opacity: 1;
+				transform: translateX(-50%) translateY(2px);
 			}
 			.scroll-text {
-				font-size: 0.75rem;
+				font-size: 0.72rem;
 				text-transform: uppercase;
-				letter-spacing: 0.25em;
-				color: var(--accent);
+				letter-spacing: 0.24em;
 				font-weight: 600;
-				opacity: 0.8;
 			}
 			.mouse-icon {
 				width: 22px;
@@ -475,85 +327,85 @@ const optimizedDefaultBg = await getImage({ src: networkBgDefault, format: 'webp
 				animation: mouse-scroll-anim 1.6s infinite ease-in-out;
 			}
 			@keyframes mouse-scroll-anim {
-				0% {
-					top: 6px;
-					opacity: 1;
-				}
-				50% {
-					top: 18px;
-					opacity: 0;
-				}
-				100% {
-					top: 6px;
-					opacity: 1;
-				}
+				0% { top: 6px; opacity: 1; }
+				50% { top: 18px; opacity: 0; }
+				100% { top: 6px; opacity: 1; }
 			}
 
-			.journey-card {
+			/* Content sections */
+			.content-section {
+				padding: 2.75rem 0;
+				scroll-margin-top: 4.5rem;
+			}
+			.about-card {
 				position: relative;
-				background: rgba(11, 16, 33, 0.88);
-				padding: 2.5rem 2rem;
-				border-radius: 12px;
-				margin: 0 auto;
-				width: calc(100% - 2rem);
-				max-width: 720px;
-				box-sizing: border-box;
+				background: rgba(11, 16, 33, 0.72);
+				backdrop-filter: blur(14px);
+				-webkit-backdrop-filter: blur(14px);
+				padding: 2.25rem 2.5rem;
+				border-radius: 14px;
 				box-shadow: var(--box-shadow);
-				border: 1px solid rgba(255, 255, 255, 0.05);
-				z-index: 2;
-				will-change: opacity, transform;
-				opacity: var(--stage-opacity, 1);
-				transform: translateY(var(--stage-translate, 0px));
-				transition: opacity 0.1s ease-out, transform 0.1s ease-out;
+				border: 1px solid rgba(123, 158, 255, 0.14);
+				line-height: 1.75;
 			}
-			.stage-tagline .hero-content {
-				will-change: opacity, transform;
-				opacity: var(--stage-opacity, 1);
-				transform: translateY(var(--stage-translate, 0px));
-				transition: opacity 0.1s ease-out, transform 0.1s ease-out;
+			.about-card p {
+				margin: 0;
+				color: rgb(var(--gray-dark));
 			}
-			/* Featured section */
-			.featured-section {
-				margin-top: 2.5rem;
-				margin-bottom: 0.5rem;
-			}
-			.featured-heading {
-				font-size: 1.4rem;
-				margin-bottom: 1.25rem;
+
+			/* Section headings & grids */
+			.section-heading {
+				font-size: 1.65rem;
+				margin: 0 0 1.5rem;
 				color: rgb(var(--black));
 				position: relative;
-				padding-bottom: 0.5rem;
+				padding-bottom: 0.55rem;
 			}
-			.featured-heading::after {
+			.section-heading::after {
 				content: '';
 				position: absolute;
 				bottom: 0;
 				left: 0;
-				width: 3rem;
+				width: 3.25rem;
 				height: 2px;
-				background: var(--accent);
+				background: linear-gradient(90deg, var(--accent), #22d3ee);
 				border-radius: 1px;
 			}
 			.featured-grid {
 				display: grid;
-				grid-template-columns: repeat(2, 1fr);
-				gap: 1rem;
-				margin-bottom: 0;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 1.5rem;
 			}
 			.blog-grid {
 				display: grid;
-				grid-template-columns: repeat(3, 1fr);
-				gap: 1rem;
-				margin-bottom: 0;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 1.25rem;
 			}
-			/* Compact homepage project and blog cards to prevent viewport clipping */
-			.featured-grid :global(.card-description),
-			.featured-grid :global(.tech-stack),
-			.blog-grid :global(.card-description) {
-				display: none;
+			.card-slot {
+				display: flex;
+				flex-direction: column;
+				height: 100%;
 			}
+
+			/* Progressive enhancement reveal animations */
+			@media (prefers-reduced-motion: no-preference) {
+				:global(html.reveal-ready) [data-reveal] {
+					opacity: 0;
+					transform: translateY(22px);
+					transition:
+						opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+						transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+					transition-delay: var(--reveal-delay, 0ms);
+				}
+				:global(html.reveal-ready) [data-reveal].is-visible {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+
+			/* CTA button */
 			.cta-container {
-				margin-top: 3.0rem;
+				margin-top: 2.5rem;
 				display: flex;
 				justify-content: center;
 			}
@@ -569,7 +421,7 @@ const optimizedDefaultBg = await getImage({ src: networkBgDefault, format: 'webp
 			}
 			.view-all-wrapper::before,
 			.view-all-wrapper::after {
-				content: "";
+				content: '';
 				position: absolute;
 				left: -2px;
 				top: -2px;
@@ -578,7 +430,24 @@ const optimizedDefaultBg = await getImage({ src: networkBgDefault, format: 'webp
 				border-radius: 9999px;
 				z-index: 0;
 				transition: opacity 0.32s ease;
-				background: linear-gradient(45deg, #042f4a, #0a4d6e, #0d6b7d, #0e7490, #0891b2, #06b6d4, #22d3ee, #2dd4bf, #34d399, #5eead4, #67e8f9, #38bdf8, #0ea5e9, #0369a1, #042f4a);
+				background: linear-gradient(
+					45deg,
+					#042f4a,
+					#0a4d6e,
+					#0d6b7d,
+					#0e7490,
+					#0891b2,
+					#06b6d4,
+					#22d3ee,
+					#2dd4bf,
+					#34d399,
+					#5eead4,
+					#67e8f9,
+					#38bdf8,
+					#0ea5e9,
+					#0369a1,
+					#042f4a
+				);
 				background-size: 200% auto;
 				animation: pill-gradient-flow 6s linear infinite;
 				pointer-events: none;
@@ -620,842 +489,153 @@ const optimizedDefaultBg = await getImage({ src: networkBgDefault, format: 'webp
 				border-color: rgba(123, 158, 255, 0.6);
 				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 12px 40px rgba(0, 0, 0, 0.6);
 			}
-			/* Scroll Stage Progress Navigator */
-			.scroll-nav {
-				position: fixed;
-				right: 2rem;
-				top: 50%;
-				transform: translateY(-50%);
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				gap: 1.25rem;
-				z-index: 1000;
-				background: rgba(11, 16, 33, 0.4);
-				padding: 1rem 0.5rem;
-				border-radius: 20px;
-				backdrop-filter: blur(8px);
-				-webkit-backdrop-filter: blur(8px);
-				border: 1px solid rgba(255, 255, 255, 0.05);
+			@keyframes pill-gradient-flow {
+				0% { background-position: 0% 50%; }
+				50% { background-position: 100% 50%; }
+				100% { background-position: 0% 50%; }
 			}
-			.scroll-nav-line {
-				position: absolute;
-				top: 1.5rem;
-				bottom: 1.5rem;
-				width: 3px;
-				background: rgba(255, 255, 255, 0.1);
-				z-index: -1;
-				overflow: hidden;
-				border-radius: 1.5px;
-			}
-			/* Flowing dash animation inside vertical line */
-			.scroll-nav-line::after {
-				content: "";
-				position: absolute;
-				top: 0;
-				left: 0;
-				width: 100%;
-				height: 100%;
-				background: linear-gradient(to bottom, transparent, var(--accent), transparent);
-				background-size: 100% 80px;
-				animation: scroll-flow-animation 2.5s linear infinite;
-			}
-			@keyframes scroll-flow-animation {
-				0% {
-					background-position: 0 -80px;
+
+			@media (prefers-reduced-motion: reduce) {
+				.tagline-line {
+					opacity: 1 !important;
+					animation: none !important;
+					transition: none !important;
 				}
-				100% {
-					background-position: 0 100%;
+				.mouse-wheel,
+				.view-all-wrapper::before,
+				.view-all-wrapper::after {
+					animation: none !important;
+				}
+				.scroll-cue {
+					transition: none !important;
 				}
 			}
-			.scroll-nav-progress {
-				position: absolute;
-				top: 0;
-				left: 0;
-				width: 100%;
-				height: 0%;
-				background: var(--accent);
-				box-shadow: 0 0 8px var(--accent);
-				transition: height 0.1s ease-out;
-			}
-			/* Scroll helper hint similar to the mouse icon at the bottom of the scroll nav */
-			.scroll-nav-hint {
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				gap: 0.2rem;
-				margin-top: 0.5rem;
-				opacity: 0.8;
-				transition: opacity 0.3s ease, transform 0.3s ease;
-			}
-			.scroll-nav-hint.hidden {
-				opacity: 0;
-				transform: translateY(10px) scale(0.8);
-				pointer-events: none;
-			}
-			.mouse-icon-mini {
-				width: 14px;
-				height: 22px;
-				border: 1.5px solid rgba(176, 186, 209, 0.4);
-				border-radius: 7px;
-				position: relative;
-				transition: border-color 0.3s ease;
-			}
-			.scroll-nav-dot.active ~ .scroll-nav-hint .mouse-icon-mini,
-			.scroll-nav-hint:hover .mouse-icon-mini {
-				border-color: var(--accent);
-			}
-			.mouse-wheel-mini {
-				width: 2px;
-				height: 5px;
-				background: var(--accent);
-				border-radius: 1px;
-				position: absolute;
-				top: 3px;
-				left: 50%;
-				transform: translateX(-50%);
-				animation: mouse-scroll-anim-mini 1.6s infinite ease-in-out;
-			}
-			.chevron-mini {
-				width: 12px;
-				height: 12px;
-				color: rgba(176, 186, 209, 0.6);
-				animation: chevron-bounce-mini 1.6s infinite ease-in-out;
-			}
-			@keyframes mouse-scroll-anim-mini {
-				0% {
-					top: 3px;
-					opacity: 1;
+
+			@media (max-width: 900px) {
+				.blog-grid {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
 				}
-				50% {
-					top: 10px;
-					opacity: 0;
-				}
-				100% {
-					top: 3px;
-					opacity: 1;
-				}
-			}
-			@keyframes chevron-bounce-mini {
-				0%, 100% {
-					transform: translateY(0);
-					opacity: 0.4;
-				}
-				50% {
-					transform: translateY(3px);
-					opacity: 1;
-					color: var(--accent);
-				}
-			}
-			.scroll-nav-dot {
-				width: 10px;
-				height: 10px;
-				border-radius: 50%;
-				background: rgba(30, 35, 50, 0.9);
-				border: 2px solid rgba(123, 158, 255, 0.4);
-				cursor: pointer;
-				padding: 0;
-				position: relative;
-				transition: all 0.3s cubic-bezier(0.34, 1.45, 0.64, 1);
-				outline: none;
-			}
-			.scroll-nav-dot.active {
-				background: var(--accent);
-				border-color: var(--accent);
-				box-shadow: 0 0 10px var(--accent);
-				transform: scale(1.3);
-			}
-			.scroll-nav-dot:hover {
-				border-color: #ffffff;
-				transform: scale(1.15);
-			}
-			.dot-label {
-				position: absolute;
-				right: 22px;
-				top: 50%;
-				transform: translateY(-50%) translateX(6px);
-				background: rgba(11, 16, 33, 0.9);
-				border: 1px solid rgba(123, 158, 255, 0.25);
-				padding: 0.2rem 0.5rem;
-				border-radius: 4px;
-				color: var(--accent);
-				font-size: 0.68rem;
-				font-weight: 700;
-				text-transform: uppercase;
-				letter-spacing: 0.08em;
-				pointer-events: none;
-				opacity: 0;
-				transition: opacity 0.22s ease, transform 0.22s ease;
-				white-space: nowrap;
-				box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-			}
-			.scroll-nav-dot:hover .dot-label {
-				opacity: 1;
-				transform: translateY(-50%) translateX(0);
 			}
 			@media (max-width: 720px) {
-				.scroll-nav {
-					display: none !important;
+				.home-main {
+					padding: 0 1rem 3.5rem;
 				}
-			}
-			@keyframes pill-gradient-flow {
-				0% {
-					background-position: 0% 50%;
+				.hero-section {
+					min-height: min(76vh, 620px);
+					padding: 5rem 0 2.5rem;
 				}
-				50% {
-					background-position: 100% 50%;
+				.scroll-cue {
+					display: none;
 				}
-				100% {
-					background-position: 0% 50%;
+				.content-section {
+					padding: 2rem 0;
 				}
-			}
-			@media (max-width: 640px) {
-				.journey-card {
-					padding: 1.25rem;
-					margin: 0 auto 2rem auto;
+				.about-card {
+					padding: 1.5rem 1.35rem;
 				}
-				.featured-grid {
-					grid-template-columns: 1fr;
-					gap: 1rem;
-					margin-bottom: 1rem;
-				}
+				.featured-grid,
 				.blog-grid {
 					grid-template-columns: 1fr;
-					gap: 1rem;
-					margin-bottom: 1.5rem;
-				}
-				.featured-section {
-					margin: 1.5rem 0;
+					gap: 1.15rem;
 				}
 				.cta-container {
-					margin-top: 1.5rem;
-					justify-content: center;
+					margin-top: 2rem;
 				}
 			}
 		</style>
 	</head>
 	<body class="home-page">
+		<NetworkCanvas />
 		<Header />
-		
-		<nav class="scroll-nav" aria-label="Page stage progress">
-			<div class="scroll-nav-line">
-				<div class="scroll-nav-progress" id="scroll-progress-bar"></div>
-			</div>
-			<button class="scroll-nav-dot active" data-stage="0" aria-label="Scroll to home stage">
-				<span class="dot-label">Home</span>
-			</button>
-			<button class="scroll-nav-dot" data-stage="1" aria-label="Scroll to about stage">
-				<span class="dot-label">About</span>
-			</button>
-			<button class="scroll-nav-dot" data-stage="2" aria-label="Scroll to projects stage">
-				<span class="dot-label">Projects</span>
-			</button>
-			<button class="scroll-nav-dot" data-stage="3" aria-label="Scroll to blog stage">
-				<span class="dot-label">Blog</span>
-			</button>
-			<div class="scroll-nav-hint" id="scroll-nav-hint" aria-hidden="true">
-				<div class="mouse-icon-mini">
-					<span class="mouse-wheel-mini"></span>
-				</div>
-				<svg class="chevron-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-					<path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"></path>
-				</svg>
-			</div>
-		</nav>
-		
-		<main class="scroll-journey">
-			<!-- Stage 1-3: Tagline Container Wrapper -->
-			<div class="tagline-container-wrapper">
-				<div class="stage-sticky">
-					<div class="hero-content">
-						<h1 class="tagline-parallax" aria-label="Engineering, Security, Automation">
-							<span class="tagline-line line-1" aria-hidden="true">Engineering.</span>
-							<span class="tagline-line line-2" aria-hidden="true">Security.</span>
-							<span class="tagline-line line-3" aria-hidden="true">Automation.</span>
-						</h1>
-					</div>
-					
-					<div class="scroll-indicator" aria-hidden="true">
-						<span class="scroll-text">Scroll to explore</span>
-						<div class="mouse-icon">
-							<span class="mouse-wheel"></span>
-						</div>
-					</div>
-				</div>
-				<section class="journey-stage stage-tagline-1" style="margin-top: -100vh;"></section>
-				<section class="journey-stage stage-tagline-2"></section>
-				<section class="journey-stage stage-tagline-3"></section>
-			</div>
 
-			<!-- Stage 2: Intro -->
-			<section class="journey-stage stage-intro">
-				<div class="stage-sticky">
-					<div class="journey-card">
-						<p>
-							I’m <strong>Chris Tran</strong>, a <strong>San Francisco Bay Area Network Engineer</strong> specializing in IT infrastructure, network security, virtualization, and automation. Currently working at <strong>Auto-Chlor System</strong> and pursuing my M.S. in IT Management at <strong>WGU</strong>, I hold a B.S. in Mathematics-Computer Science from the <strong>University of California, San Diego</strong> (<strong>UCSD</strong>). I am passionate about building reliable infrastructure that just works. Explore my latest projects, read my technical deep-dives, or click the terminal icon in the bottom right to query my skills directly.
-						</p>
+		<main class="home-main">
+			<!-- Hero -->
+			<section class="hero-section" aria-label="Introduction">
+				<div class="hero-content">
+					<h1 class="tagline-parallax" aria-label="Engineering, Security, Automation">
+						<span class="tagline-line line-1" aria-hidden="true">Engineering.</span>
+						<span class="tagline-line line-2" aria-hidden="true">Security.</span>
+						<span class="tagline-line line-3" aria-hidden="true">Automation.</span>
+					</h1>
+				</div>
+
+				<a href="#about" class="scroll-cue" aria-label="Scroll to about section">
+					<span class="scroll-text">Scroll to explore</span>
+					<span class="mouse-icon" aria-hidden="true">
+						<span class="mouse-wheel"></span>
+					</span>
+				</a>
+			</section>
+
+			<!-- About -->
+			<section id="about" class="content-section" aria-label="About Chris Tran">
+				<div class="about-card" data-reveal>
+					<p>
+						I’m <strong>Chris Tran</strong>, a <strong>San Francisco Bay Area Network Engineer</strong> specializing in IT infrastructure, network security, virtualization, and automation. Currently working at <strong>Auto-Chlor System</strong> and pursuing my M.S. in IT Management at <strong>WGU</strong>, I hold a B.S. in Mathematics-Computer Science from the <strong>University of California, San Diego</strong> (<strong>UCSD</strong>). I am passionate about building reliable infrastructure that just works. Explore my latest projects, read my technical deep-dives, or click the terminal icon in the bottom right to query my skills directly.
+					</p>
+				</div>
+			</section>
+
+			<!-- Featured Work -->
+			<section id="featured-work" class="content-section" aria-label="Featured work">
+				<h2 class="section-heading" data-reveal>Featured Work</h2>
+				<div class="featured-grid">
+					{featured.map((project, index) => (
+						<div class="card-slot" data-reveal style={`--reveal-delay: ${index * 90}ms`}>
+							<ProjectCard project={project} />
+						</div>
+					))}
+				</div>
+				<div class="cta-container" data-reveal style="--reveal-delay: 120ms">
+					<div class="view-all-wrapper">
+						<a href="/portfolio" class="view-all-link">View all projects →</a>
 					</div>
 				</div>
 			</section>
 
-			<!-- Stage 3: Featured Work -->
-			<section class="journey-stage stage-work">
-				<div class="stage-sticky">
-					<div class="journey-card">
-						<div class="featured-section" aria-label="Featured work">
-							<h2 class="featured-heading">Featured Work</h2>
-							<div class="featured-grid">
-								{featured.map((project) => (
-									<ProjectCard project={project} compact />
-								))}
-							</div>
-							<div class="cta-container">
-								<div class="view-all-wrapper">
-									<a href="/portfolio" class="view-all-link">View all projects →</a>
-								</div>
-							</div>
+			<!-- Latest Deep-Dives -->
+			<section id="latest-posts" class="content-section" aria-label="Latest blog posts">
+				<h2 class="section-heading" data-reveal>Latest Deep-Dives</h2>
+				<div class="blog-grid">
+					{latestPosts.map((post, index) => (
+						<div class="card-slot" data-reveal style={`--reveal-delay: ${index * 90}ms`}>
+							<BlogCard post={post} />
 						</div>
-					</div>
+					))}
 				</div>
-			</section>
-
-			<!-- Stage 4: Latest Deep-Dives -->
-			<section class="journey-stage stage-blog">
-				<div class="stage-sticky">
-					<div class="journey-card">
-						<div class="featured-section" aria-label="Latest blog posts">
-							<h2 class="featured-heading">Latest Deep-Dives</h2>
-							<div class="blog-grid">
-								{latestPosts.map((post) => (
-									<BlogCard post={post} />
-								))}
-							</div>
-							<div class="cta-container">
-								<div class="view-all-wrapper">
-									<a href="/blog" class="view-all-link">View all posts →</a>
-								</div>
-							</div>
-						</div>
+				<div class="cta-container" data-reveal style="--reveal-delay: 120ms">
+					<div class="view-all-wrapper">
+						<a href="/blog" class="view-all-link">View all posts →</a>
 					</div>
 				</div>
 			</section>
 		</main>
 		<Footer />
-		
+
 		<script>
-			let cleanupParallax = null;
+			const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+			const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-			const initParallax = () => {
-				if (cleanupParallax) {
-					cleanupParallax();
-				}
-
-				const tagline = document.querySelector('.tagline-parallax');
-				const taglineCard = tagline ? tagline.closest('.hero-content') : null;
-				const stages = document.querySelectorAll('.journey-stage');
-				const scrollIndicator = document.querySelector('.scroll-indicator');
-				const body = document.body;
-				if (!tagline || stages.length === 0) return;
-
-				const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-				// Cache layout values to prevent layout thrashing on scroll
-				let viewportHeight = window.innerHeight;
-				let translateMultiplier = 1;
-
-				const handleResize = () => {
-					viewportHeight = window.innerHeight;
-					const width = window.innerWidth;
-					if (width <= 480) {
-						translateMultiplier = 0.25; // 25% translation on small mobile
-					} else if (width <= 768) {
-						translateMultiplier = 0.5;  // 50% translation on tablet/medium mobile
-					} else {
-						translateMultiplier = 1;    // 100% translation on desktop
-					}
-				};
-
-				// Run immediately to calculate on load
-				handleResize();
-
-				let snapRafId = null;
-
-				const cancelSnap = () => {
-					if (snapRafId) {
-						cancelAnimationFrame(snapRafId);
-						snapRafId = null;
-					}
-				};
-
-				const smoothScrollTo = (targetY, duration = 650) => {
-					cancelSnap(); // Cancel any active snap first
-
-					const startY = window.scrollY;
-					const difference = targetY - startY;
-					if (Math.abs(difference) < 5) return;
-
-					const startTime = performance.now();
-
-					// EaseOutExpo curve: starts fast, decelerates extremely smoothly (Apple-style)
-					const easeOutExpo = (t) => {
-						return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-					};
-
-					const animateScroll = (currentTime) => {
-						const elapsedTime = currentTime - startTime;
-						const progress = Math.min(elapsedTime / duration, 1);
-						const ease = easeOutExpo(progress);
-
-						window.scrollTo(0, startY + difference * ease);
-
-						if (progress < 1) {
-							snapRafId = requestAnimationFrame(animateScroll);
-						} else {
-							snapRafId = null;
-						}
-					};
-
-					snapRafId = requestAnimationFrame(animateScroll);
-				};
-
-				const onInteraction = () => {
-					cancelSnap();
-				};
-
-				// Cancel snap animation if user scrolls or interacts manually
-				window.addEventListener('wheel', onInteraction, { passive: true });
-				window.addEventListener('touchstart', onInteraction, { passive: true });
-				window.addEventListener('mousedown', onInteraction, { passive: true });
-
-				// Add dot click event listeners for desktop navigation
-				const dots = document.querySelectorAll('.scroll-nav-dot');
-				dots.forEach((dot, index) => {
-					dot.addEventListener('click', () => {
-						// Map dot index to stages index:
-						// dot 0 (Home) -> stage 0
-						// dot 1 (About) -> stage 3
-						// dot 2 (Projects) -> stage 4
-						// dot 3 (Blog) -> stage 5
-						const stageIndex = index === 0 ? 0 : index + 2;
-						const stageElement = stages[stageIndex];
-						if (stageElement) {
-							if (stageIndex === 0) {
-								smoothScrollTo(0, 800);
-							} else {
-								const offsetTop = stageElement.offsetTop;
-								const stageHeight = stageElement.offsetHeight;
-								const scrollRange = stageHeight - viewportHeight;
-								const targetY = offsetTop + 0.35 * scrollRange;
-								smoothScrollTo(targetY, 800);
+			if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+				targets.forEach((el) => el.classList.add('is-visible'));
+			} else {
+				const observer = new IntersectionObserver(
+					(entries) => {
+						for (const entry of entries) {
+							if (entry.isIntersecting) {
+								entry.target.classList.add('is-visible');
+								observer.unobserve(entry.target);
 							}
 						}
-					});
-				});
+					},
+					{
+						threshold: 0.12,
+						rootMargin: '0px 0px -40px 0px',
+					},
+				);
 
-				let targetScrollY = window.scrollY;
-				let currentScrollY = window.scrollY;
-				let rafId = null;
-
-				let lastScrollY = window.scrollY;
-				let scrollDirection = 'down';
-				let scrollTimeout = null;
-				let scrollStartYSnap = window.scrollY;
-
-				const getStageRanges = () => {
-					return Array.from(stages).map((stage, index) => {
-						const offsetTop = stage.offsetTop;
-						const stageHeight = stage.offsetHeight;
-						const scrollRange = stageHeight - viewportHeight;
-						return {
-							index,
-							offsetTop,
-							scrollRange,
-							target: index === 0 ? 0 : offsetTop + 0.35 * scrollRange,
-							stableStart: index === 0 ? 0 : offsetTop + 0.15 * scrollRange,
-							stableEnd: index === stages.length - 1 ? offsetTop + scrollRange : offsetTop + 0.85 * scrollRange
-						};
-					});
-				};
-
-				const handleScrollEnd = () => {
-					scrollTimeout = null;
-					const scrollY = window.scrollY;
-					
-					// Calculate scroll direction based on net movement of the entire gesture
-					const netDelta = scrollY - scrollStartYSnap;
-					if (Math.abs(netDelta) > 10) {
-						scrollDirection = netDelta > 0 ? 'down' : 'up';
-					}
-					
-					// 1. Check if the user is at/near the bottom of the page (footer area)
-					const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-					if (scrollY >= maxScroll - 60) {
-						return; // Do not snap if viewing the footer
-					}
-
-					const ranges = getStageRanges();
-					
-					// 2. Find the closest stage target
-					let closestStageIndex = 0;
-					let minDistance = Infinity;
-					ranges.forEach((r, idx) => {
-						const dist = Math.abs(scrollY - r.target);
-						if (dist < minDistance) {
-							minDistance = dist;
-							closestStageIndex = idx;
-						}
-					});
-
-					let targetY = null;
-					const SNAP_THRESHOLD = 50; // Distance in pixels within which we snap to the closest stage
-
-					if (minDistance <= SNAP_THRESHOLD) {
-						// Close to a stage, snap directly to it
-						targetY = ranges[closestStageIndex].target;
-					} else {
-						// In a transition zone, snap based on scroll direction
-						if (scrollDirection === 'down') {
-							const nextIndex = Math.min(ranges.length - 1, closestStageIndex + (scrollY > ranges[closestStageIndex].target ? 1 : 0));
-							targetY = ranges[nextIndex].target;
-						} else {
-							const prevIndex = Math.max(0, closestStageIndex - (scrollY < ranges[closestStageIndex].target ? 1 : 0));
-							targetY = ranges[prevIndex].target;
-						}
-					}
-
-					// 3. Smoothly scroll to the target using custom premium easing
-					if (targetY !== null && Math.abs(scrollY - targetY) > 5) {
-						smoothScrollTo(targetY, 700);
-					}
-				};
-
-				const updateStyles = () => {
-					// Smooth interpolation (lerp)
-					const diff = targetScrollY - currentScrollY;
-					if (Math.abs(diff) < 0.05) {
-						currentScrollY = targetScrollY;
-					} else {
-						currentScrollY += diff * 0.15; // Smooth deceleration factor
-					}
-
-					const isMobile = window.innerWidth <= 720;
-
-					// Update overall scroll progress bar and stage dots
-					if (!isMobile) {
-						const progressBar = document.getElementById('scroll-progress-bar');
-						if (progressBar) {
-							const totalScroll = document.documentElement.scrollHeight - viewportHeight;
-							const overallProgress = totalScroll > 0 ? (currentScrollY / totalScroll) * 100 : 0;
-							progressBar.style.height = `${overallProgress}%`;
-						}
-
-						let activeIndex = 0;
-						stages.forEach((stage, index) => {
-							const rect = stage.getBoundingClientRect();
-							if (rect.top <= viewportHeight / 2 && rect.bottom > viewportHeight / 2) {
-								activeIndex = index;
-							}
-						});
-
-						const activeDotIndex = activeIndex >= 3 ? activeIndex - 2 : 0;
-
-						const dots = document.querySelectorAll('.scroll-nav-dot');
-						dots.forEach((dot, index) => {
-							if (index === activeDotIndex) {
-								dot.classList.add('active');
-							} else {
-								dot.classList.remove('active');
-							}
-						});
-
-						const navHint = document.getElementById('scroll-nav-hint');
-						if (navHint) {
-							if (activeDotIndex === dots.length - 1) {
-								navHint.classList.add('hidden');
-							} else {
-								navHint.classList.remove('hidden');
-							}
-						}
-					}
-
-					// Calculate bg-opacity based on tagline wrapper (first 3 stages) progress
-					let bgOpacity = 0;
-					if (!isMobile) {
-						// Overall progress for the tagline zone (which spans 6 * viewportHeight in scroll range)
-						const taglineScrollRange = 6 * viewportHeight;
-						const pTagline = taglineScrollRange > 0 ? Math.min(1, Math.max(0, currentScrollY / taglineScrollRange)) : 0;
-
-						// Background opacity fades out at the end of the tagline wrapper (pTagline > 0.85)
-						if (pTagline < 0.85) {
-							const factor = pTagline / 0.85;
-							bgOpacity = 0.25 + factor * 0.15;
-						} else {
-							const factor = (pTagline - 0.85) / 0.15;
-							bgOpacity = 0.40 * (1 - factor);
-						}
-
-						body.style.setProperty('--bg-opacity', `${bgOpacity}`);
-
-						if (!prefersReducedMotion) {
-							const bgTranslate = currentScrollY * -0.08;
-							const bgScale = 1 + currentScrollY * 0.00015;
-							body.style.setProperty('--bg-translate', `${bgTranslate}px`);
-							body.style.setProperty('--bg-scale', `${bgScale}`);
-						}
-					}
-
-					// Get scroll ranges and progress for tagline stages
-					let p0 = 0;
-					let p1 = 0;
-					let p2 = 0;
-
-					if (!isMobile) {
-						stages.forEach((stage, index) => {
-							if (index >= 3) return;
-							const rect = stage.getBoundingClientRect();
-							const stageHeight = stage.offsetHeight;
-							const scrollRange = stageHeight - viewportHeight;
-							let p = 0;
-							if (scrollRange > 0) {
-								p = -rect.top / scrollRange;
-								p = Math.min(1, Math.max(0, p));
-							}
-							if (index === 0) p0 = p;
-							if (index === 1) p1 = p;
-							if (index === 2) p2 = p;
-						});
-					}
-
-					let opacity1 = 1;
-					let opacity2 = 0;
-					let opacity3 = 0;
-					
-					if (!isMobile) {
-						// Line 2 starts entering as Stage 0 finishes, and is fully visible in Stage 1
-						if (p0 >= 0.85 && p1 === 0) {
-							opacity2 = (p0 - 0.85) / 0.15;
-						} else if (p1 > 0) {
-							opacity2 = 1;
-						}
-
-						// Line 3 starts entering as Stage 1 finishes, and is fully visible in Stage 2
-						if (p1 >= 0.85 && p2 === 0) {
-							opacity3 = (p1 - 0.85) / 0.15;
-						} else if (p2 > 0) {
-							opacity3 = 1;
-						}
-					}
-
-					let translate1 = 0;
-					let translate2 = 0;
-					let translate3 = 0;
-
-					if (!isMobile && !prefersReducedMotion) {
-						const taglineScrollRange = 6 * viewportHeight;
-						const pTagline = taglineScrollRange > 0 ? Math.min(1, Math.max(0, currentScrollY / taglineScrollRange)) : 0;
-						const pEased = 1 - Math.pow(1 - pTagline, 3);
-						translate1 = pEased * -80 * translateMultiplier;
-						translate2 = pEased * -80 * translateMultiplier;
-						translate3 = pEased * -80 * translateMultiplier;
-					}
-
-					if (tagline) {
-						tagline.style.setProperty('--translate-1', `${translate1}px`);
-						tagline.style.setProperty('--translate-2', `${translate2}px`);
-						tagline.style.setProperty('--translate-3', `${translate3}px`);
-
-						tagline.style.setProperty('--opacity-1', `${opacity1}`);
-						tagline.style.setProperty('--opacity-2', `${opacity2}`);
-						tagline.style.setProperty('--opacity-3', `${opacity3}`);
-					}
-
-					if (scrollIndicator) {
-						const indicatorOpacity = Math.max(0, 1 - currentScrollY / 150);
-						scrollIndicator.style.setProperty('--scroll-indicator-opacity', `${indicatorOpacity}`);
-					}
-
-					// Animate tagline container (hero-content) exit at the end of Stage 2 (index 2)
-					let taglineOpacity = 1;
-					let taglineTranslate = 0;
-					let taglineBlur = 0;
-
-					if (!isMobile && p2 > 0.85) {
-						const factor = (p2 - 0.85) / 0.15;
-						taglineOpacity = 1 - factor;
-						taglineTranslate = factor * -40;
-						taglineBlur = factor * 8;
-					}
-
-					if (prefersReducedMotion) {
-						taglineTranslate = 0;
-						taglineBlur = 0;
-					}
-
-					if (taglineCard) {
-						taglineCard.style.setProperty('--stage-opacity', `${taglineOpacity}`);
-						taglineCard.style.setProperty('--stage-translate', `${taglineTranslate}px`);
-						taglineCard.style.setProperty('--stage-blur', `${taglineBlur}px`);
-					}
-
-					// Card animations for stages 3, 4, 5 (About, Projects, Blog)
-					stages.forEach((stage, index) => {
-						if (index < 3) return;
-
-						const card = stage.querySelector('.journey-card');
-						if (!card) return;
-
-						if (isMobile) {
-							card.style.removeProperty('--stage-opacity');
-							card.style.removeProperty('--stage-translate');
-							card.style.removeProperty('--stage-blur');
-							return;
-						}
-
-						const rect = stage.getBoundingClientRect();
-						const stageHeight = stage.offsetHeight;
-						const scrollRange = stageHeight - viewportHeight;
-						let p = 0;
-						if (scrollRange > 0) {
-							p = -rect.top / scrollRange;
-							p = Math.min(1, Math.max(0, p));
-						}
-
-						let opacity = 0;
-						let translate = 40;
-						let blur = 8;
-
-						if (p < 0.15) {
-							// Entering stage (fade-in, slide-up, unblur)
-							const factor = p / 0.15;
-							opacity = factor;
-							translate = 40 - (factor * 40);
-							blur = 8 - (factor * 8);
-						} else if (p >= 0.15 && p <= 0.85) {
-							// Active stage (stable)
-							opacity = 1;
-							translate = 0;
-							blur = 0;
-						} else {
-							// Exiting stage (fade-out, slide-up/away, blur)
-							const factor = (p - 0.85) / 0.15;
-							if (index === stages.length - 1) {
-								// Last stage stays active as it rolls into footer
-								opacity = 1;
-								translate = 0;
-								blur = 0;
-							} else {
-								opacity = 1 - factor;
-								translate = factor * -40;
-								blur = factor * 8;
-							}
-						}
-
-						if (prefersReducedMotion) {
-							translate = 0;
-							blur = 0;
-						}
-
-						card.style.setProperty('--stage-opacity', `${opacity}`);
-						card.style.setProperty('--stage-translate', `${translate}px`);
-						card.style.setProperty('--stage-blur', `${blur}px`);
-					});
-
-					// Continue loop if not settled
-					if (currentScrollY !== targetScrollY) {
-						rafId = requestAnimationFrame(updateStyles);
-					} else {
-						rafId = null;
-					}
-				};
-
-				const handleScroll = () => {
-					const width = window.innerWidth;
-					if (width <= 720) {
-						// Reset properties for mobile so they don't override the mobile CSS styles
-						body.style.removeProperty('--bg-opacity');
-						body.style.removeProperty('--bg-translate');
-						body.style.removeProperty('--bg-scale');
-						stages.forEach((stage) => {
-							const card = stage.querySelector('.journey-card') || stage.querySelector('.hero-content');
-							if (card) {
-								card.style.removeProperty('--stage-opacity');
-								card.style.removeProperty('--stage-translate');
-								card.style.removeProperty('--stage-blur');
-							}
-						});
-						if (taglineCard) {
-							taglineCard.style.removeProperty('--stage-opacity');
-							taglineCard.style.removeProperty('--stage-translate');
-							taglineCard.style.removeProperty('--stage-blur');
-						}
-						if (tagline) {
-							tagline.style.removeProperty('--translate-1');
-							tagline.style.removeProperty('--translate-2');
-							tagline.style.removeProperty('--translate-3');
-							tagline.style.removeProperty('--opacity-1');
-							tagline.style.removeProperty('--opacity-2');
-							tagline.style.removeProperty('--opacity-3');
-						}
-						if (scrollIndicator) {
-							scrollIndicator.style.removeProperty('--scroll-indicator-opacity');
-						}
-						if (rafId) {
-							cancelAnimationFrame(rafId);
-							rafId = null;
-						}
-						if (scrollTimeout) {
-							clearTimeout(scrollTimeout);
-							scrollTimeout = null;
-						}
-						return;
-					}
-
-					const currentY = window.scrollY;
-					lastScrollY = currentY;
-					targetScrollY = currentY;
-					if (!rafId) {
-						rafId = requestAnimationFrame(updateStyles);
-					}
-
-					// Track start of scroll gesture
-					if (!scrollTimeout) {
-						scrollStartYSnap = currentY;
-					} else {
-						clearTimeout(scrollTimeout);
-					}
-					scrollTimeout = setTimeout(handleScrollEnd, 450);
-				};
-
-				const onScroll = handleScroll;
-				const onResize = handleResize;
-
-				window.addEventListener('scroll', onScroll, { passive: true });
-				window.addEventListener('resize', onResize, { passive: true });
-
-				cleanupParallax = () => {
-					window.removeEventListener('scroll', onScroll);
-					window.removeEventListener('resize', onResize);
-					window.removeEventListener('wheel', onInteraction);
-					window.removeEventListener('touchstart', onInteraction);
-					window.removeEventListener('mousedown', onInteraction);
-					if (rafId) {
-						cancelAnimationFrame(rafId);
-					}
-					if (scrollTimeout) {
-						clearTimeout(scrollTimeout);
-					}
-					cancelSnap();
-				};
-
-				// Trigger layout position immediately
-				handleScroll();
-			};
-
-			// Initialize on mount
-			initParallax();
-
-			// Hook into Astro view transitions swap if active
-			document.addEventListener('astro:after-swap', initParallax);
+				targets.forEach((el) => observer.observe(el));
+			}
 		</script>
 	</body>
 </html>

@@ -2,17 +2,21 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import FormattedDate from './FormattedDate.astro';
+import { getViewTransitionStyle } from '../lib/view-transitions';
 
 interface Props {
 	post: CollectionEntry<'blog'>;
+	enableViewTransition?: boolean;
 }
 
-const { post } = Astro.props;
+const { post, enableViewTransition = true } = Astro.props;
 
 // Dynamically resolve optimized blog hero images from src/assets/img/blog/
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/blog/*.{jpeg,jpg,png,gif,webp}');
 const imagePath = post.data.heroImage ? post.data.heroImage.replace(/^\/img\//, '/src/assets/img/blog/') : '';
 const hasImage = imagePath && images[imagePath];
+const imageTransitionStyle = getViewTransitionStyle('blog-img', post.id, enableViewTransition);
+const titleTransitionStyle = getViewTransitionStyle('blog-title', post.id, enableViewTransition);
 ---
 
 <div class="blog-card">
@@ -27,10 +31,11 @@ const hasImage = imagePath && images[imagePath];
 					widths={[280, 360, 480, 600, 720]}
 					sizes="(max-width: 360px) 280px, (max-width: 640px) 440px, 240px"
 					quality={80} 
-					format="webp" 
+					format="webp"
+					style={imageTransitionStyle}
 				/>
 			) : (
-				<div class="card-image-placeholder">
+				<div class="card-image-placeholder" style={imageTransitionStyle}>
 					<span>📝</span>
 				</div>
 			)}
@@ -44,7 +49,7 @@ const hasImage = imagePath && images[imagePath];
 				<FormattedDate date={post.data.pubDate} />
 			</span>
 		</div>
-		<h3 class="card-title">
+		<h3 class="card-title" style={titleTransitionStyle}>
 			<a href={`/blog/${post.id}/`}>{post.data.title}</a>
 		</h3>
 		<p class="card-description">{post.data.description}</p>
@@ -55,8 +60,24 @@ const hasImage = imagePath && images[imagePath];
 	</div>
 </div>
 
+<script>
+	document.querySelectorAll<HTMLElement>('.blog-card').forEach((card) => {
+		card.addEventListener(
+			'pointermove',
+			(e) => {
+				if (e.pointerType !== 'mouse') return;
+				const rect = card.getBoundingClientRect();
+				card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+				card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+			},
+			{ passive: true },
+		);
+	});
+</script>
+
 <style>
 	.blog-card {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		border-radius: 12px;
@@ -70,10 +91,52 @@ const hasImage = imagePath && images[imagePath];
 		height: 100%;
 	}
 
+	.blog-card::before,
+	.blog-card::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.28s ease;
+	}
+
+	.blog-card::before {
+		z-index: 1;
+		background: radial-gradient(
+			320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+			rgba(123, 158, 255, 0.1),
+			transparent 65%
+		);
+	}
+
+	.blog-card::after {
+		z-index: 2;
+		padding: 1px;
+		background: radial-gradient(
+			260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+			rgba(103, 232, 249, 0.55),
+			rgba(123, 158, 255, 0.35) 35%,
+			transparent 70%
+		);
+		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		mask-composite: exclude;
+	}
+
 	.blog-card:hover {
 		transform: translateY(-6px);
 		box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(123, 158, 255, 0.15);
 		border-top-color: var(--accent);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.blog-card:hover::before,
+		.blog-card:hover::after {
+			opacity: 1;
+		}
 	}
 
 	.card-image-link {

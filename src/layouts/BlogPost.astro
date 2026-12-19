@@ -6,12 +6,15 @@ import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import { Image } from 'astro:assets';
 import CodeBlock from '../components/CodeBlock.astro';
+import { sanitizeViewTransitionName } from '../lib/view-transitions';
 
 type Props = CollectionEntry<'blog'>['data'] & {
+	id?: string;
 	loadKatex?: boolean;
 };
 
-const { title, description, pubDate, updatedDate, heroImage, tags, loadKatex = false } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, tags, id, loadKatex = false } = Astro.props;
+const transitionSlug = id ? sanitizeViewTransitionName(id) : '';
 
 // Dynamically resolve optimized blog hero images from src/assets/img/blog/
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/blog/*.{jpeg,jpg,png,gif,webp}');
@@ -116,7 +119,15 @@ if (imagePath && !hasImage) {
 			<article>
 				<div class="hero-image">
 					{hasImage ? (
-						<Image src={images[imagePath]()} width={1020} height={510} alt="" quality={85} format="webp" />
+						<Image
+							src={images[imagePath]()}
+							width={1020}
+							height={510}
+							alt=""
+							quality={85}
+							format="webp"
+							style={transitionSlug ? `view-transition-name: blog-img-${transitionSlug}` : undefined}
+						/>
 					) : null}
 				</div>
 				<div class="prose">
@@ -133,7 +144,7 @@ if (imagePath && !hasImage) {
 								}
 							</div>
 						)}
-						<h1>{title}</h1>
+						<h1 style={transitionSlug ? `view-transition-name: blog-title-${transitionSlug}` : undefined}>{title}</h1>
 						<hr />
 					</div>
 					<slot />
