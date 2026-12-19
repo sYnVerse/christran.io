@@ -3,6 +3,7 @@ import {
   findShortestPath,
   getNeighborMap,
   filterGraphPayload,
+  formatDisplayLabel,
   resolveInitialNodeId,
   type ExploreNode,
   type ExploreLink,
@@ -207,6 +208,22 @@ describe('explore-helpers', () => {
       expect(resolveInitialNodeId(new URLSearchParams('node=   '), nodes)).toBeNull();
       expect(resolveInitialNodeId(new URLSearchParams('node=nonexistent'), nodes)).toBeNull();
       expect(resolveInitialNodeId(new URLSearchParams('node=syntinel'), [])).toBeNull();
+    });
+  });
+
+  describe('formatDisplayLabel', () => {
+    it('prettifies mixed-case and lowercase hyphenated markdown slugs', () => {
+      expect(formatDisplayLabel({ id: '1', label: 'monaco-GP.mdx' })).toBe('Monaco GP');
+      expect(formatDisplayLabel({ id: '2', label: 'musk-leaves-DOGE.mdx' })).toBe('Musk Leaves DOGE');
+      expect(formatDisplayLabel({ id: '3', label: 'WGU.mdx' })).toBe('WGU');
+      expect(formatDisplayLabel({ id: '4', label: 'ai-chat.mdx' })).toBe('AI Chat');
+      expect(formatDisplayLabel({ id: '5', label: 'home-lab-guide.md' })).toBe('Home Lab Guide');
+    });
+
+    it('preserves non-markdown labels and falls back to id when label is empty', () => {
+      expect(formatDisplayLabel({ id: 'proj_1', label: 'sYntinel' })).toBe('sYntinel');
+      expect(formatDisplayLabel({ id: 'ai-notes.mdx', label: '' })).toBe('AI Notes');
+      expect(formatDisplayLabel({ id: 'spaced', label: 'My Custom Title.mdx' })).toBe('My Custom Title');
     });
   });
 });

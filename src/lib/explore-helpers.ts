@@ -233,3 +233,26 @@ export function resolveInitialNodeId(
   const labelMatch = nodes.find((node) => (node.label ?? '').toLowerCase() === lower);
   return labelMatch ? labelMatch.id : null;
 }
+
+/**
+ * Formats a node label for display, prettifying `.mdx`/`.md` slugs while
+ * preserving existing uppercase acronyms (e.g. `monaco-GP.mdx` -> `Monaco GP`,
+ * `musk-leaves-DOGE.mdx` -> `Musk Leaves DOGE`, `WGU.mdx` -> `WGU`, `ai-chat.mdx` -> `AI Chat`).
+ */
+export function formatDisplayLabel(node: ExploreNode): string {
+  const raw = node.label || node.id;
+  if (!/\.(mdx|md)$/i.test(raw)) return raw;
+  const stripped = raw.replace(/\.(mdx|md)$/i, '');
+  if (/^[a-zA-Z0-9-]+$/.test(stripped)) {
+    return stripped
+      .split('-')
+      .filter((word) => word.length > 0)
+      .map((word) => {
+        if (/[A-Z]/.test(word)) return word;
+        if (word.length <= 2) return word.toUpperCase();
+        return word[0].toUpperCase() + word.slice(1);
+      })
+      .join(' ');
+  }
+  return stripped;
+}

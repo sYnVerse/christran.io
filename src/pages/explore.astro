@@ -1225,6 +1225,7 @@ import { SITE_TITLE } from '../consts';
 				findShortestPath,
 				getNeighborMap,
 				filterGraphPayload,
+				formatDisplayLabel,
 				resolveInitialNodeId,
 				getLinkEndpointId,
 				getNodeKind,
@@ -1384,19 +1385,6 @@ import { SITE_TITLE } from '../consts';
 				const kind = getNodeKind(node);
 				if (kind !== 'blog' && kind !== 'project') return false;
 				return /\.(mdx|md)$/i.test(node.label || '');
-			}
-
-			function formatDisplayLabel(node: ExploreNode): string {
-				const raw = node.label || node.id;
-				if (!/\.(mdx|md)$/i.test(raw)) return raw;
-				const stripped = raw.replace(/\.(mdx|md)$/i, '');
-				if (/^[a-z0-9-]+$/.test(stripped)) {
-					return stripped
-						.split('-')
-						.map((word) => (word.length <= 2 ? word.toUpperCase() : word[0].toUpperCase() + word.slice(1)))
-						.join(' ');
-				}
-				return stripped;
 			}
 
 			function getNodeRadius(node: ExploreNode): number {
@@ -1936,10 +1924,43 @@ import { SITE_TITLE } from '../consts';
 					return;
 				}
 
+				const KIND_TO_FILTER: Record<GraphNodeKind, keyof ExploreFilters> = {
+					blog: 'blogs',
+					project: 'projects',
+					concept: 'concepts',
+					code: 'code',
+					image: 'images',
+					system: 'system',
+					tool: 'tools',
+				};
+
+				const rawInitialId = resolveInitialNodeId(new URLSearchParams(window.location.search), data.nodes || []);
+				if (rawInitialId) {
+					const matchedRawNode = (data.nodes || []).find((n) => n.id === rawInitialId);
+					if (matchedRawNode) {
+						const filterKey = KIND_TO_FILTER[getNodeKind(matchedRawNode)];
+						if (!filters[filterKey]) {
+							filters[filterKey] = true;
+							const checkbox = document.querySelector<HTMLInputElement>(
+								`#advanced-popover input[data-filter="${filterKey}"]`,
+							);
+							if (checkbox) {
+								checkbox.checked = true;
+							}
+							const pill = document.querySelector<HTMLButtonElement>(`.filter-pill[data-filter="${filterKey}"]`);
+							if (pill) {
+								pill.classList.add('is-active');
+								pill.setAttribute('aria-pressed', 'true');
+							}
+							updateAdvancedCount();
+						}
+					}
+				}
+
 				const initial = filterGraphPayload(data, filters);
 				rebuildIndices(initial.nodes, initial.links);
 
-				const initialNodeId = resolveInitialNodeId(new URLSearchParams(window.location.search), currentNodes);
+				const initialNodeId = rawInitialId;
 				let pendingInitialFocusId: string | null = initialNodeId;
 
 				Graph = factory()(canvasWrap)
@@ -2186,6 +2207,10 @@ import { SITE_TITLE } from '../consts';
 				}
 			});
 
+			pathEndInput.addEventListener('input', () => {
+				pathEndId = null;
+			});
+
 			// Primary filter pills
 			document.querySelectorAll<HTMLButtonElement>('.filter-pill[data-filter]').forEach((pill) => {
 				pill.addEventListener('click', () => {
@@ -2278,7 +2303,10 @@ import { SITE_TITLE } from '../consts';
 				if (!pathEndId && pathEndInput.value.trim()) {
 					const q = pathEndInput.value.trim().toLowerCase();
 					const match = currentNodes.find(
-						(n) => formatDisplayLabel(n).toLowerCase() === q || (n.label || '').toLowerCase() === q || n.id === q,
+						(n) =>
+							formatDisplayLabel(n).toLowerCase() === q ||
+							(n.label || '').toLowerCase() === q ||
+							n.id.toLowerCase() === q,
 					);
 					if (match) pathEndId = match.id;
 				}
