@@ -122,4 +122,33 @@ describe('homepage glowing pill CTAs', () => {
       /class="cta-container"[\s\S]*?class="view-all-wrapper"[\s\S]*?href="\/portfolio"[^>]*class="view-all-link"[\s\S]*?View all \{totalCount\} projects/,
     );
   });
+
+  it('suppresses hover and active spatial transforms under prefers-reduced-motion: reduce', () => {
+    const globalCss = fs.readFileSync(path.resolve('src/styles/global.css'), 'utf-8');
+    const indexAstro = fs.readFileSync(path.resolve('src/pages/index.astro'), 'utf-8');
+    const showcaseAstro = fs.readFileSync(
+      path.resolve('src/components/home/FeaturedShowcase.astro'),
+      'utf-8',
+    );
+    const bentoAstro = fs.readFileSync(
+      path.resolve('src/components/home/BentoGrid.astro'),
+      'utf-8',
+    );
+
+    expect(globalCss).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.view-all-wrapper:hover[\s\S]*?\.view-all-wrapper:active[\s\S]*?transform:\s*none\s*!important/,
+    );
+    expect(indexAstro).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.cmd-chip:hover[\s\S]*?\.hero-pill-primary:hover[\s\S]*?\.hero-pill-glass:hover[\s\S]*?transform:\s*none\s*!important/,
+    );
+    expect(indexAstro).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.scroll-cue:hover[\s\S]*?transform:\s*translateX\(-50%\)\s*!important/,
+    );
+    expect(showcaseAstro).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.showcase-tab:hover[\s\S]*?\.panel-media:hover img[\s\S]*?\.action-primary:hover[\s\S]*?\.action-secondary:hover[\s\S]*?\.action-ghost:hover[\s\S]*?transform:\s*none\s*!important/,
+    );
+    expect(bentoAstro).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.bento-tile:hover[\s\S]*?\.stack-pill:hover[\s\S]*?\.tile-link:hover[\s\S]*?transform:\s*none\s*!important/,
+    );
+  });
 });

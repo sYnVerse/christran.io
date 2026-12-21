@@ -378,6 +378,10 @@ hr {
   .view-all-link {
     transition: none !important;
   }
+  .view-all-wrapper:hover,
+  .view-all-wrapper:active {
+    transform: none !important;
+  }
 }
 
 @media (max-width: 720px) {

@@ -504,7 +504,12 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/pro
 		.action-btn {
 			transition: none !important;
 		}
-		.showcase-panel {
+		.showcase-panel,
+		.showcase-tab:hover,
+		.panel-media:hover img,
+		.action-primary:hover,
+		.action-secondary:hover,
+		.action-ghost:hover {
 			transform: none !important;
 		}
 		.showcase-stage:hover::before,
