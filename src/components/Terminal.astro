@@ -551,6 +551,15 @@
 					min-width: 0;
 				}
 			}
+			@media (prefers-reduced-motion: reduce) {
+				.terminal-trigger-btn {
+					transition: none !important;
+				}
+				.terminal-trigger-btn:hover:not([aria-expanded="true"]),
+				.terminal-trigger-btn:active:not([aria-expanded="true"]) {
+					transform: none !important;
+				}
+			}
 			</style>
 
 		<script is:inline>

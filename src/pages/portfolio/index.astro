@@ -265,6 +265,15 @@ const categoryLabels: Record<string, string> = {
 					padding: 1.5rem;
 				}
 			}
+
+			@media (prefers-reduced-motion: reduce) {
+				.cta-link {
+					transition: none !important;
+				}
+				.cta-link:hover {
+					transform: none !important;
+				}
+			}
 		</style>
 
 		<script is:inline>

@@ -113,4 +113,12 @@ import Terminal from './Terminal.astro';
 			margin: 0;
 		}
 	}
+	@media (prefers-reduced-motion: reduce) {
+		.resume-link {
+			transition: none !important;
+		}
+		.resume-link:hover {
+			transform: none !important;
+		}
+	}
 </style>

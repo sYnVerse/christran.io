@@ -125,10 +125,12 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/pro
 		})}
 	</div>
 
-	<div class="showcase-footer">
-		<a href="/portfolio" class="showcase-all-link">
-			View all {totalCount} projects <span aria-hidden="true">→</span>
-		</a>
+	<div class="cta-container">
+		<div class="view-all-wrapper">
+			<a href="/portfolio" class="view-all-link">
+				View all {totalCount} projects <span aria-hidden="true">→</span>
+			</a>
+		</div>
 	</div>
 </div>
 
@@ -489,23 +491,8 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/pro
 		transform: translateY(-1px);
 	}
 
-	.showcase-footer {
-		display: flex;
-		justify-content: flex-end;
-	}
-	.showcase-all-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		font-size: 0.88rem;
-		font-weight: 600;
-		color: var(--accent);
-		text-decoration: none;
-		transition: color 0.2s ease, transform 0.2s ease;
-	}
-	.showcase-all-link:hover {
-		color: #67e8f9;
-		transform: translateX(3px);
+	.showcase .cta-container {
+		margin-top: 1.35rem;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -514,11 +501,15 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/pro
 		.showcase-stage::after,
 		.showcase-panel,
 		.panel-media img,
-		.action-btn,
-		.showcase-all-link {
+		.action-btn {
 			transition: none !important;
 		}
-		.showcase-panel {
+		.showcase-panel,
+		.showcase-tab:hover,
+		.panel-media:hover img,
+		.action-primary:hover,
+		.action-secondary:hover,
+		.action-ghost:hover {
 			transform: none !important;
 		}
 		.showcase-stage:hover::before,
@@ -556,8 +547,8 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/pro
 		.action-btn {
 			flex: 1 1 auto;
 		}
-		.showcase-footer {
-			justify-content: center;
+		.showcase .cta-container {
+			margin-top: 0.85rem;
 		}
 	}
 </style>

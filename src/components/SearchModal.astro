@@ -495,4 +495,13 @@
 			display: none;
 		}
 	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.suggestion-item {
+			transition: none !important;
+		}
+		.suggestion-item:hover {
+			transform: none !important;
+		}
+	}
 </style>
