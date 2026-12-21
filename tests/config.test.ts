@@ -17,14 +17,15 @@ describe('Project Configuration Files', () => {
     expect(pkg.scripts.test).toBe('vitest run');
   });
 
-  it('should validate wrangler.json structure', () => {
-    const wranglerPath = path.resolve('wrangler.json');
-    expect(fs.existsSync(wranglerPath)).toBe(true);
+  it('should validate cloudflare.config.ts structure', () => {
+    const configPath = path.resolve('cloudflare.config.ts');
+    expect(fs.existsSync(configPath)).toBe(true);
 
-    const wrangler = JSON.parse(fs.readFileSync(wranglerPath, 'utf-8'));
-    expect(wrangler.name).toBe('website');
-    expect(wrangler.compatibility_date).toBeDefined();
-    expect(wrangler.assets).toBeDefined();
+    const content = fs.readFileSync(configPath, 'utf-8');
+    expect(content).toContain('defineConfig');
+    expect(content).toContain('name: "website"');
+    expect(content).toContain('compatibilityDate:');
+    expect(content).toContain('assets:');
   });
 
   it('should validate tsconfig.json', () => {

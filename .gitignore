@@ -50,8 +50,9 @@ credentials.json
 .vscode/
 *.code-workspace
 
-# wrangler files
+# wrangler / cloudflare files
 .wrangler
+.cloudflare/
 
 # GPG Security Key
 pgp-key-private.txt
