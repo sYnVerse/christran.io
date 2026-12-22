@@ -48,7 +48,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/pro
 			const titleTransitionStyle = getViewTransitionStyle('project-title', project.id, true);
 			const detailUrl = `/portfolio/${project.id}`;
 			return (
-				<article
+				<div
 					role="tabpanel"
 					id={`showcase-panel-${project.id}`}
 					aria-labelledby={`showcase-tab-${project.id}`}
@@ -70,9 +70,9 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/pro
 									alt={`${project.data.title} screenshot`}
 									width={800}
 									height={450}
-									widths={[400, 640, 800]}
-									sizes="(max-width: 900px) 100vw, 560px"
-									quality={82}
+									widths={[340, 480, 640, 800]}
+									sizes="(max-width: 640px) calc(100vw - 4.4rem), (max-width: 900px) calc(100vw - 5.4rem), 560px"
+									quality={80}
 									format="webp"
 									style={imageTransitionStyle}
 								/>
@@ -120,7 +120,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/pro
 							)}
 						</div>
 					</div>
-				</article>
+				</div>
 			);
 		})}
 	</div>
