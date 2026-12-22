@@ -10,8 +10,6 @@ import { parseRedirectUrls } from "./src/lib/sitemap-redirects.mjs";
 
 import cloudflare from "@astrojs/cloudflare";
 
-const isCloudflareDeployment = !!process.env.CF_PAGES || !!process.env.CF_BUILD;
-
 const siteUrl = "https://christran.io";
 
 // Read and parse public/_redirects to add to sitemap
@@ -43,9 +41,7 @@ export default defineConfig({
   build: {
     inlineStylesheets: "always",
   },
-  ...(isCloudflareDeployment ? {
-    adapter: cloudflare({
-      prerenderEnvironment: 'node',
-    })
-  } : {}),
+  adapter: cloudflare({
+    prerenderEnvironment: "node",
+  }),
 });

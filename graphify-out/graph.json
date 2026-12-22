@@ -553,6 +553,36 @@
       "norm_label": "skills"
     },
     {
+      "label": "renovate.json",
+      "file_type": "code",
+      "source_file": "renovate.json",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "renovate",
+      "community": 126,
+      "norm_label": "renovate.json"
+    },
+    {
+      "label": "$schema",
+      "file_type": "code",
+      "source_file": "renovate.json",
+      "source_location": "L2",
+      "_origin": "ast",
+      "id": "renovate_schema",
+      "community": 126,
+      "norm_label": "$schema"
+    },
+    {
+      "label": "extends",
+      "file_type": "code",
+      "source_file": "renovate.json",
+      "source_location": "L3",
+      "_origin": "ast",
+      "id": "renovate_extends",
+      "community": 126,
+      "norm_label": "extends"
+    },
+    {
       "label": "../components/BaseHead.astro",
       "file_type": "code",
       "source_file": "src/components/BaseHead.astro",
@@ -560,7 +590,7 @@
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "id": "components_basehead",
-      "community": 0,
+      "community": 122,
       "norm_label": "../components/basehead.astro"
     },
     {
@@ -570,7 +600,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "components_basehead_canonicalurl",
-      "community": 0,
+      "community": 122,
       "norm_label": "canonicalurl"
     },
     {
@@ -580,7 +610,7 @@
       "confidence": "EXTRACTED",
       "_origin": "ast",
       "id": "c_users_chris_documents_github_christran_io_src_styles_global_css",
-      "community": 0,
+      "community": 122,
       "norm_label": "../styles/global.css"
     },
     {
@@ -595,13 +625,33 @@
       "norm_label": "../components/blogcard.astro"
     },
     {
+      "label": "imageTransitionStyle",
+      "file_type": "code",
+      "source_file": "src/components/BlogCard.astro",
+      "source_location": "L19",
+      "_origin": "ast",
+      "id": "components_blogcard_imagetransitionstyle",
+      "community": 0,
+      "norm_label": "imagetransitionstyle"
+    },
+    {
+      "label": "titleTransitionStyle",
+      "file_type": "code",
+      "source_file": "src/components/BlogCard.astro",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "components_blogcard_titletransitionstyle",
+      "community": 0,
+      "norm_label": "titletransitionstyle"
+    },
+    {
       "label": "astro:content",
       "file_type": "code",
       "source_file": "astro:content",
       "confidence": "EXTRACTED",
       "_origin": "ast",
       "id": "astro_content",
-      "community": 0,
+      "community": 90,
       "norm_label": "astro:content"
     },
     {
@@ -626,6 +676,16 @@
       "norm_label": "../../components/formatteddate.astro"
     },
     {
+      "label": "../lib/view-transitions",
+      "file_type": "code",
+      "source_file": "src/lib/view-transitions",
+      "confidence": "EXTRACTED",
+      "_origin": "ast",
+      "id": "c_users_chris_documents_github_christran_io_src_lib_view_transitions",
+      "community": 0,
+      "norm_label": "../lib/view-transitions"
+    },
+    {
       "label": "../components/CodeBlock.astro",
       "file_type": "code",
       "source_file": "src/components/CodeBlock.astro",
@@ -644,7 +704,7 @@
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "id": "components_footer",
-      "community": 0,
+      "community": 122,
       "norm_label": "../components/footer.astro"
     },
     {
@@ -666,7 +726,7 @@
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "id": "components_header",
-      "community": 0,
+      "community": 125,
       "norm_label": "../components/header.astro"
     },
     {
@@ -677,7 +737,7 @@
       "_origin": "ast",
       "source_location": "L1",
       "id": "components_headerlink",
-      "community": 0,
+      "community": 125,
       "norm_label": "headerlink.astro"
     },
     {
@@ -692,24 +752,13 @@
       "norm_label": "searchmodal.astro"
     },
     {
-      "label": "LoaderOverlay.astro",
-      "file_type": "code",
-      "source_file": "src/components/LoaderOverlay.astro",
-      "confidence": "EXTRACTED",
-      "_origin": "ast",
-      "source_location": "L1",
-      "id": "components_loaderoverlay",
-      "community": 0,
-      "norm_label": "loaderoverlay.astro"
-    },
-    {
       "label": "pathname",
       "file_type": "code",
       "source_file": "src/components/HeaderLink.astro",
       "source_location": "L7",
       "_origin": "ast",
       "id": "components_headerlink_pathname",
-      "community": 0,
+      "community": 125,
       "norm_label": "pathname"
     },
     {
@@ -719,7 +768,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "components_headerlink_subpath",
-      "community": 0,
+      "community": 125,
       "norm_label": "subpath"
     },
     {
@@ -729,8 +778,29 @@
       "confidence": "EXTRACTED",
       "_origin": "ast",
       "id": "types",
-      "community": 0,
+      "community": 125,
       "norm_label": "astro/types"
+    },
+    {
+      "label": "../components/NetworkCanvas.astro",
+      "file_type": "code",
+      "source_file": "src/components/NetworkCanvas.astro",
+      "source_location": "L1",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "id": "components_networkcanvas",
+      "community": 124,
+      "norm_label": "../components/networkcanvas.astro"
+    },
+    {
+      "label": "if()",
+      "file_type": "code",
+      "source_file": "src/components/NetworkCanvas.astro",
+      "source_location": "L352",
+      "_origin": "ast",
+      "id": "components_networkcanvas_if",
+      "community": 124,
+      "norm_label": "if()"
     },
     {
       "label": "../../components/ProjectCard.astro",
@@ -808,7 +878,7 @@
       "label": "setTheme()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L717",
+      "source_location": "L718",
       "_origin": "ast",
       "id": "components_terminal_settheme",
       "community": 11,
@@ -818,7 +888,7 @@
       "label": "updateInputText()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L758",
+      "source_location": "L759",
       "_origin": "ast",
       "id": "components_terminal_updateinputtext",
       "community": 11,
@@ -828,7 +898,7 @@
       "label": "updateGhostText()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L765",
+      "source_location": "L766",
       "_origin": "ast",
       "id": "components_terminal_updateghosttext",
       "community": 11,
@@ -838,7 +908,7 @@
       "label": "acceptAutocomplete()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L787",
+      "source_location": "L788",
       "_origin": "ast",
       "id": "components_terminal_acceptautocomplete",
       "community": 11,
@@ -848,7 +918,7 @@
       "label": "animateOutputLines()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L836",
+      "source_location": "L838",
       "_origin": "ast",
       "id": "components_terminal_animateoutputlines",
       "community": 11,
@@ -858,7 +928,7 @@
       "label": "abortActiveCommand()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L857",
+      "source_location": "L859",
       "_origin": "ast",
       "id": "components_terminal_abortactivecommand",
       "community": 11,
@@ -868,7 +938,7 @@
       "label": "startMatrixRain()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L872",
+      "source_location": "L875",
       "_origin": "ast",
       "id": "components_terminal_startmatrixrain",
       "community": 11,
@@ -878,7 +948,7 @@
       "label": "stopMatrixRain()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L926",
+      "source_location": "L929",
       "_origin": "ast",
       "id": "components_terminal_stopmatrixrain",
       "community": 11,
@@ -888,7 +958,7 @@
       "label": "triggerFakeCrash()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L948",
+      "source_location": "L951",
       "_origin": "ast",
       "id": "components_terminal_triggerfakecrash",
       "community": 11,
@@ -898,7 +968,7 @@
       "label": "appendLine()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L1317",
+      "source_location": "L1375",
       "_origin": "ast",
       "id": "components_terminal_appendline",
       "community": 11,
@@ -908,7 +978,7 @@
       "label": "escapeHtml()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L1333",
+      "source_location": "L1391",
       "_origin": "ast",
       "id": "components_terminal_escapehtml",
       "community": 11,
@@ -918,7 +988,7 @@
       "label": "escapeHtmlWithBreaks()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L1339",
+      "source_location": "L1397",
       "_origin": "ast",
       "id": "components_terminal_escapehtmlwithbreaks",
       "community": 11,
@@ -928,7 +998,7 @@
       "label": "runCommand()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L1343",
+      "source_location": "L1401",
       "_origin": "ast",
       "id": "components_terminal_runcommand",
       "community": 11,
@@ -938,7 +1008,7 @@
       "label": "handleCommandResult()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L1427",
+      "source_location": "L1494",
       "_origin": "ast",
       "id": "components_terminal_handlecommandresult",
       "community": 11,
@@ -948,7 +1018,7 @@
       "label": "handleTabComplete()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L1456",
+      "source_location": "L1523",
       "_origin": "ast",
       "id": "components_terminal_handletabcomplete",
       "community": 11,
@@ -958,7 +1028,7 @@
       "label": "makeDraggable()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L1590",
+      "source_location": "L1657",
       "_origin": "ast",
       "id": "components_terminal_makedraggable",
       "community": 11,
@@ -968,11 +1038,263 @@
       "label": "toggleTerminal()",
       "file_type": "code",
       "source_file": "src/components/Terminal.astro",
-      "source_location": "L1679",
+      "source_location": "L1746",
       "_origin": "ast",
       "id": "components_terminal_toggleterminal",
       "community": 11,
       "norm_label": "toggleterminal()"
+    },
+    {
+      "label": "../components/home/BentoGrid.astro",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L1",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "id": "home_bentogrid",
+      "community": 113,
+      "norm_label": "../components/home/bentogrid.astro"
+    },
+    {
+      "label": "initialDate",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L4",
+      "_origin": "ast",
+      "id": "home_bentogrid_initialdate",
+      "community": 113,
+      "norm_label": "initialdate"
+    },
+    {
+      "label": "initialTime",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "home_bentogrid_initialtime",
+      "community": 113,
+      "norm_label": "initialtime"
+    },
+    {
+      "label": "initialIso",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "home_bentogrid_initialiso",
+      "community": 113,
+      "norm_label": "initialiso"
+    },
+    {
+      "label": "flagshipApps",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "home_bentogrid_flagshipapps",
+      "community": 113,
+      "norm_label": "flagshipapps"
+    },
+    {
+      "label": "stackPills",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L15",
+      "_origin": "ast",
+      "id": "home_bentogrid_stackpills",
+      "community": 113,
+      "norm_label": "stackpills"
+    },
+    {
+      "label": "clockEl",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L227",
+      "_origin": "ast",
+      "id": "home_bentogrid_clockel",
+      "community": 113,
+      "norm_label": "clockel"
+    },
+    {
+      "label": "filterButtons",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L241",
+      "_origin": "ast",
+      "id": "home_bentogrid_filterbuttons",
+      "community": 113,
+      "norm_label": "filterbuttons"
+    },
+    {
+      "label": "skillButtons",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L242",
+      "_origin": "ast",
+      "id": "home_bentogrid_skillbuttons",
+      "community": 113,
+      "norm_label": "skillbuttons"
+    },
+    {
+      "label": "pulseTile",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L273",
+      "_origin": "ast",
+      "id": "home_bentogrid_pulsetile",
+      "community": 113,
+      "norm_label": "pulsetile"
+    },
+    {
+      "label": "modeBadge",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L274",
+      "_origin": "ast",
+      "id": "home_bentogrid_modebadge",
+      "community": 113,
+      "norm_label": "modebadge"
+    },
+    {
+      "label": "beacon",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L275",
+      "_origin": "ast",
+      "id": "home_bentogrid_beacon",
+      "community": 113,
+      "norm_label": "beacon"
+    },
+    {
+      "label": "totalEl",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L276",
+      "_origin": "ast",
+      "id": "home_bentogrid_totalel",
+      "community": 113,
+      "norm_label": "totalel"
+    },
+    {
+      "label": "okEl",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L277",
+      "_origin": "ast",
+      "id": "home_bentogrid_okel",
+      "community": 113,
+      "norm_label": "okel"
+    },
+    {
+      "label": "incEl",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L278",
+      "_origin": "ast",
+      "id": "home_bentogrid_incel",
+      "community": 113,
+      "norm_label": "incel"
+    },
+    {
+      "label": "noteEl",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L279",
+      "_origin": "ast",
+      "id": "home_bentogrid_noteel",
+      "community": 113,
+      "norm_label": "noteel"
+    },
+    {
+      "label": "loadSyntinelPulse()",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L282",
+      "_origin": "ast",
+      "id": "home_bentogrid_loadsyntinelpulse",
+      "community": 113,
+      "norm_label": "loadsyntinelpulse()"
+    },
+    {
+      "label": "graphTile",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L360",
+      "_origin": "ast",
+      "id": "home_bentogrid_graphtile",
+      "community": 113,
+      "norm_label": "graphtile"
+    },
+    {
+      "label": "graphStage",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L362",
+      "_origin": "ast",
+      "id": "home_bentogrid_graphstage",
+      "community": 113,
+      "norm_label": "graphstage"
+    },
+    {
+      "label": "graphStats",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L363",
+      "_origin": "ast",
+      "id": "home_bentogrid_graphstats",
+      "community": 113,
+      "norm_label": "graphstats"
+    },
+    {
+      "label": "graphTooltip",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L364",
+      "_origin": "ast",
+      "id": "home_bentogrid_graphtooltip",
+      "community": 113,
+      "norm_label": "graphtooltip"
+    },
+    {
+      "label": "loadMiniGraph()",
+      "file_type": "code",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L367",
+      "_origin": "ast",
+      "id": "home_bentogrid_loadminigraph",
+      "community": 113,
+      "norm_label": "loadminigraph()"
+    },
+    {
+      "label": "../lib/home-helpers",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers",
+      "confidence": "EXTRACTED",
+      "_origin": "ast",
+      "id": "c_users_chris_documents_github_christran_io_src_lib_home_helpers",
+      "community": 113,
+      "norm_label": "../lib/home-helpers"
+    },
+    {
+      "label": "../components/home/FeaturedShowcase.astro",
+      "file_type": "code",
+      "source_file": "src/components/home/FeaturedShowcase.astro",
+      "source_location": "L1",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "id": "home_featuredshowcase",
+      "community": 0,
+      "norm_label": "../components/home/featuredshowcase.astro"
+    },
+    {
+      "label": "string",
+      "file_type": "code",
+      "source_file": "src/components/home/FeaturedShowcase.astro",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "home_featuredshowcase_string",
+      "community": 0,
+      "norm_label": "string"
     },
     {
       "label": "F1AeroSimulator.astro",
@@ -1281,7 +1603,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_consts",
-      "community": 0,
+      "community": 117,
       "norm_label": "consts.ts"
     },
     {
@@ -1407,6 +1729,276 @@
       "norm_label": "../../layouts/portfoliopost.astro"
     },
     {
+      "label": "explore-helpers.ts",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "lib_explore_helpers",
+      "community": 114,
+      "norm_label": "explore-helpers.ts"
+    },
+    {
+      "label": "GraphNodeKind",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_graphnodekind",
+      "community": 114,
+      "norm_label": "graphnodekind"
+    },
+    {
+      "label": "ExploreNode",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_explorenode",
+      "community": 114,
+      "norm_label": "explorenode"
+    },
+    {
+      "label": "LinkEndpoint",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L28",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_linkendpoint",
+      "community": 114,
+      "norm_label": "linkendpoint"
+    },
+    {
+      "label": "ExploreLink",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L30",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_explorelink",
+      "community": 114,
+      "norm_label": "explorelink"
+    },
+    {
+      "label": "ExploreGraphPayload",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L39",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_exploregraphpayload",
+      "community": 114,
+      "norm_label": "exploregraphpayload"
+    },
+    {
+      "label": "ExploreFilters",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L48",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_explorefilters",
+      "community": 114,
+      "norm_label": "explorefilters"
+    },
+    {
+      "label": "PathHop",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L58",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_pathhop",
+      "community": 114,
+      "norm_label": "pathhop"
+    },
+    {
+      "label": "getLinkEndpointId()",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L63",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_getlinkendpointid",
+      "community": 114,
+      "norm_label": "getlinkendpointid()"
+    },
+    {
+      "label": "getNodeKind()",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L70",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_getnodekind",
+      "community": 114,
+      "norm_label": "getnodekind()"
+    },
+    {
+      "label": "getNeighborMap()",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L87",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_getneighbormap",
+      "community": 114,
+      "norm_label": "getneighbormap()"
+    },
+    {
+      "label": "findShortestPath()",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L118",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_findshortestpath",
+      "community": 114,
+      "norm_label": "findshortestpath()"
+    },
+    {
+      "label": "filterGraphPayload()",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L179",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_filtergraphpayload",
+      "community": 114,
+      "norm_label": "filtergraphpayload()"
+    },
+    {
+      "label": "resolveInitialNodeId()",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L222",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_resolveinitialnodeid",
+      "community": 114,
+      "norm_label": "resolveinitialnodeid()"
+    },
+    {
+      "label": "formatDisplayLabel()",
+      "file_type": "code",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L242",
+      "_origin": "ast",
+      "id": "lib_explore_helpers_formatdisplaylabel",
+      "community": 114,
+      "norm_label": "formatdisplaylabel()"
+    },
+    {
+      "label": "home-helpers.ts",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "lib_home_helpers",
+      "community": 116,
+      "norm_label": "home-helpers.ts"
+    },
+    {
+      "label": "SyntinelOutageEntry",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "lib_home_helpers_syntineloutageentry",
+      "community": 116,
+      "norm_label": "syntineloutageentry"
+    },
+    {
+      "label": "SyntinelSummary",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "lib_home_helpers_syntinelsummary",
+      "community": 116,
+      "norm_label": "syntinelsummary"
+    },
+    {
+      "label": "parseSyntinelOutages()",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L24",
+      "_origin": "ast",
+      "id": "lib_home_helpers_parsesyntineloutages",
+      "community": 116,
+      "norm_label": "parsesyntineloutages()"
+    },
+    {
+      "label": "formatBayAreaTime()",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L85",
+      "_origin": "ast",
+      "id": "lib_home_helpers_formatbayareatime",
+      "community": 116,
+      "norm_label": "formatbayareatime()"
+    },
+    {
+      "label": "estimateReadingTime()",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L117",
+      "_origin": "ast",
+      "id": "lib_home_helpers_estimatereadingtime",
+      "community": 116,
+      "norm_label": "estimatereadingtime()"
+    },
+    {
+      "label": "GraphNodeRaw",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L139",
+      "_origin": "ast",
+      "id": "lib_home_helpers_graphnoderaw",
+      "community": 116,
+      "norm_label": "graphnoderaw"
+    },
+    {
+      "label": "GraphLinkRaw",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L150",
+      "_origin": "ast",
+      "id": "lib_home_helpers_graphlinkraw",
+      "community": 116,
+      "norm_label": "graphlinkraw"
+    },
+    {
+      "label": "GraphPayloadRaw",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L157",
+      "_origin": "ast",
+      "id": "lib_home_helpers_graphpayloadraw",
+      "community": 116,
+      "norm_label": "graphpayloadraw"
+    },
+    {
+      "label": "MiniGraphCluster",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L162",
+      "_origin": "ast",
+      "id": "lib_home_helpers_minigraphcluster",
+      "community": 116,
+      "norm_label": "minigraphcluster"
+    },
+    {
+      "label": "buildMiniGraphCluster()",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L180",
+      "_origin": "ast",
+      "id": "lib_home_helpers_buildminigraphcluster",
+      "community": 116,
+      "norm_label": "buildminigraphcluster()"
+    },
+    {
+      "label": "selectShowcaseProjects()",
+      "file_type": "code",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L257",
+      "_origin": "ast",
+      "id": "lib_home_helpers_selectshowcaseprojects",
+      "community": 116,
+      "norm_label": "selectshowcaseprojects()"
+    },
+    {
       "label": "sitemap-redirects.mjs",
       "file_type": "code",
       "source_file": "src/lib/sitemap-redirects.mjs",
@@ -1427,84 +2019,164 @@
       "norm_label": "parseredirecturls()"
     },
     {
-      "label": "about.astro",
+      "label": "view-transitions.ts",
       "file_type": "code",
-      "source_file": "src/pages/about.astro",
+      "source_file": "src/lib/view-transitions.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "pages_about",
+      "id": "lib_view_transitions",
       "community": 0,
-      "norm_label": "about.astro"
+      "norm_label": "view-transitions.ts"
+    },
+    {
+      "label": "sanitizeViewTransitionName()",
+      "file_type": "code",
+      "source_file": "src/lib/view-transitions.ts",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "lib_view_transitions_sanitizeviewtransitionname",
+      "community": 0,
+      "norm_label": "sanitizeviewtransitionname()"
+    },
+    {
+      "label": "getViewTransitionStyle()",
+      "file_type": "code",
+      "source_file": "src/lib/view-transitions.ts",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "lib_view_transitions_getviewtransitionstyle",
+      "community": 0,
+      "norm_label": "getviewtransitionstyle()"
+    },
+    {
+      "label": "[]",
+      "file_type": "code",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L121",
+      "_origin": "ast",
+      "id": "pages_about",
+      "community": 115,
+      "norm_label": "[]"
+    },
+    {
+      "label": "sectionNavItems",
+      "file_type": "code",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "pages_about_sectionnavitems",
+      "community": 115,
+      "norm_label": "sectionnavitems"
     },
     {
       "label": "impactMetrics",
       "file_type": "code",
       "source_file": "src/pages/about.astro",
-      "source_location": "L8",
+      "source_location": "L17",
       "_origin": "ast",
       "id": "pages_about_impactmetrics",
-      "community": 0,
+      "community": 115,
       "norm_label": "impactmetrics"
     },
     {
       "label": "stackCerts",
       "file_type": "code",
       "source_file": "src/pages/about.astro",
-      "source_location": "L39",
+      "source_location": "L48",
       "_origin": "ast",
       "id": "pages_about_stackcerts",
-      "community": 0,
+      "community": 115,
       "norm_label": "stackcerts"
     },
     {
-      "label": "secondaryCerts",
+      "label": "secondaryCertFilters",
       "file_type": "code",
       "source_file": "src/pages/about.astro",
-      "source_location": "L75",
+      "source_location": "L194",
       "_origin": "ast",
-      "id": "pages_about_secondarycerts",
-      "community": 0,
-      "norm_label": "secondarycerts"
+      "id": "pages_about_secondarycertfilters",
+      "community": 115,
+      "norm_label": "secondarycertfilters"
     },
     {
       "label": "storyChapters",
       "file_type": "code",
       "source_file": "src/pages/about.astro",
-      "source_location": "L152",
+      "source_location": "L200",
       "_origin": "ast",
       "id": "pages_about_storychapters",
-      "community": 0,
+      "community": 115,
       "norm_label": "storychapters"
-    },
-    {
-      "label": "careerHops",
-      "file_type": "code",
-      "source_file": "src/pages/about.astro",
-      "source_location": "L199",
-      "_origin": "ast",
-      "id": "pages_about_careerhops",
-      "community": 0,
-      "norm_label": "careerhops"
     },
     {
       "label": "toolkitDomains",
       "file_type": "code",
       "source_file": "src/pages/about.astro",
-      "source_location": "L269",
+      "source_location": "L339",
       "_origin": "ast",
       "id": "pages_about_toolkitdomains",
-      "community": 0,
+      "community": 115,
       "norm_label": "toolkitdomains"
     },
     {
-      "label": "select()",
+      "label": "setupTabs()",
       "file_type": "code",
       "source_file": "src/pages/about.astro",
-      "source_location": "L929",
+      "source_location": "L1222",
       "_origin": "ast",
-      "id": "pages_about_select",
-      "community": 0,
-      "norm_label": "select()"
+      "id": "pages_about_setuptabs",
+      "community": 115,
+      "norm_label": "setuptabs()"
+    },
+    {
+      "label": "updateTracerouteProgress()",
+      "file_type": "code",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L1267",
+      "_origin": "ast",
+      "id": "pages_about_updatetracerouteprogress",
+      "community": 115,
+      "norm_label": "updatetracerouteprogress()"
+    },
+    {
+      "label": "revealHop()",
+      "file_type": "code",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L1282",
+      "_origin": "ast",
+      "id": "pages_about_revealhop",
+      "community": 115,
+      "norm_label": "revealhop()"
+    },
+    {
+      "label": "setActiveJump()",
+      "file_type": "code",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L1359",
+      "_origin": "ast",
+      "id": "pages_about_setactivejump",
+      "community": 115,
+      "norm_label": "setactivejump()"
+    },
+    {
+      "label": "highlightStackPath()",
+      "file_type": "code",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L1413",
+      "_origin": "ast",
+      "id": "pages_about_highlightstackpath",
+      "community": 115,
+      "norm_label": "highlightstackpath()"
+    },
+    {
+      "label": "clearStackHighlight()",
+      "file_type": "code",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L1428",
+      "_origin": "ast",
+      "id": "pages_about_clearstackhighlight",
+      "community": 115,
+      "norm_label": "clearstackhighlight()"
     },
     {
       "label": "../assets/img/profile.png",
@@ -1513,7 +2185,7 @@
       "confidence": "EXTRACTED",
       "_origin": "ast",
       "id": "c_users_chris_documents_github_christran_io_src_assets_img_profile_png",
-      "community": 0,
+      "community": 115,
       "norm_label": "../assets/img/profile.png"
     },
     {
@@ -1533,7 +2205,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "blog_slug",
-      "community": 0,
+      "community": 90,
       "norm_label": "[...slug].astro"
     },
     {
@@ -1543,7 +2215,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "blog_slug_getstaticpaths",
-      "community": 0,
+      "community": 90,
       "norm_label": "getstaticpaths()"
     },
     {
@@ -1553,7 +2225,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "blog_index",
-      "community": 0,
+      "community": 117,
       "norm_label": "index.astro"
     },
     {
@@ -1563,7 +2235,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "blog_index_posts",
-      "community": 0,
+      "community": 117,
       "norm_label": "posts"
     },
     {
@@ -1573,7 +2245,7 @@
       "confidence": "EXTRACTED",
       "_origin": "ast",
       "id": "c_users_chris_documents_github_christran_io_src_consts",
-      "community": 0,
+      "community": 117,
       "norm_label": "../consts"
     },
     {
@@ -1583,48 +2255,58 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pages_explore",
-      "community": 0,
+      "community": 117,
       "norm_label": "explore.astro"
+    },
+    {
+      "label": "for()",
+      "file_type": "code",
+      "source_file": "src/pages/explore.astro",
+      "source_location": "L1589",
+      "_origin": "ast",
+      "id": "pages_explore_for",
+      "community": 117,
+      "norm_label": "for()"
+    },
+    {
+      "label": "refreshGraphStyles()",
+      "file_type": "code",
+      "source_file": "src/pages/explore.astro",
+      "source_location": "L1619",
+      "_origin": "ast",
+      "id": "pages_explore_refreshgraphstyles",
+      "community": 117,
+      "norm_label": "refreshgraphstyles()"
+    },
+    {
+      "label": "closeAdvanced()",
+      "file_type": "code",
+      "source_file": "src/pages/explore.astro",
+      "source_location": "L2324",
+      "_origin": "ast",
+      "id": "pages_explore_closeadvanced",
+      "community": 117,
+      "norm_label": "closeadvanced()"
     },
     {
       "label": "if()",
       "file_type": "code",
       "source_file": "src/pages/explore.astro",
-      "source_location": "L485",
+      "source_location": "L2331",
       "_origin": "ast",
       "id": "pages_explore_if",
-      "community": 0,
+      "community": 117,
       "norm_label": "if()"
     },
     {
-      "label": "checkboxes",
+      "label": "../lib/explore-helpers",
       "file_type": "code",
-      "source_file": "src/pages/explore.astro",
-      "source_location": "L835",
+      "source_file": "src/lib/explore-helpers",
+      "confidence": "EXTRACTED",
       "_origin": "ast",
-      "id": "pages_explore_checkboxes",
-      "community": 0,
-      "norm_label": "checkboxes"
-    },
-    {
-      "label": "setupAutocomplete()",
-      "file_type": "code",
-      "source_file": "src/pages/explore.astro",
-      "source_location": "L847",
-      "_origin": "ast",
-      "id": "pages_explore_setupautocomplete",
-      "community": 0,
-      "norm_label": "setupautocomplete()"
-    },
-    {
-      "label": "resetPathHighlight()",
-      "file_type": "code",
-      "source_file": "src/pages/explore.astro",
-      "source_location": "L957",
-      "_origin": "ast",
-      "id": "pages_explore_resetpathhighlight",
-      "community": 0,
-      "norm_label": "resetpathhighlight()"
+      "id": "c_users_chris_documents_github_christran_io_src_lib_explore_helpers",
+      "community": 117,
+      "norm_label": "../lib/explore-helpers"
     },
     {
       "label": "graph-data.json.ts",
@@ -1637,10 +2319,30 @@
       "norm_label": "graph-data.json.ts"
     },
     {
+      "label": "GraphNodeKind",
+      "file_type": "code",
+      "source_file": "src/pages/graph-data.json.ts",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "pages_graph_data_json_graphnodekind",
+      "community": 90,
+      "norm_label": "graphnodekind"
+    },
+    {
+      "label": "ContentMeta",
+      "file_type": "code",
+      "source_file": "src/pages/graph-data.json.ts",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "pages_graph_data_json_contentmeta",
+      "community": 90,
+      "norm_label": "contentmeta"
+    },
+    {
       "label": "GET()",
       "file_type": "code",
       "source_file": "src/pages/graph-data.json.ts",
-      "source_location": "L4",
+      "source_location": "L20",
       "_origin": "ast",
       "id": "pages_graph_data_json_get",
       "community": 90,
@@ -1653,78 +2355,48 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pages_index",
-      "community": 0,
+      "community": 124,
       "norm_label": "index.astro"
     },
     {
-      "label": "featured",
+      "label": "SHOWCASE_SLUGS",
       "file_type": "code",
       "source_file": "src/pages/index.astro",
-      "source_location": "L17",
+      "source_location": "L13",
       "_origin": "ast",
-      "id": "pages_index_featured",
-      "community": 0,
-      "norm_label": "featured"
+      "id": "pages_index_showcase_slugs",
+      "community": 124,
+      "norm_label": "showcase_slugs"
+    },
+    {
+      "label": "showcaseProjects",
+      "file_type": "code",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "pages_index_showcaseprojects",
+      "community": 124,
+      "norm_label": "showcaseprojects"
     },
     {
       "label": "latestPosts",
       "file_type": "code",
       "source_file": "src/pages/index.astro",
-      "source_location": "L26",
+      "source_location": "L18",
       "_origin": "ast",
       "id": "pages_index_latestposts",
-      "community": 0,
+      "community": 124,
       "norm_label": "latestposts"
     },
     {
-      "label": "if()",
+      "label": "quickCommands",
       "file_type": "code",
       "source_file": "src/pages/index.astro",
-      "source_location": "L1153",
+      "source_location": "L26",
       "_origin": "ast",
-      "id": "pages_index_if",
-      "community": 0,
-      "norm_label": "if()"
-    },
-    {
-      "label": "../assets/img/network-bg-mobile.webp",
-      "file_type": "code",
-      "source_file": "src/assets/img/network-bg-mobile.webp",
-      "confidence": "EXTRACTED",
-      "_origin": "ast",
-      "id": "c_users_chris_documents_github_christran_io_src_assets_img_network_bg_mobile_webp",
-      "community": 0,
-      "norm_label": "../assets/img/network-bg-mobile.webp"
-    },
-    {
-      "label": "../assets/img/network-bg-desktop.webp",
-      "file_type": "code",
-      "source_file": "src/assets/img/network-bg-desktop.webp",
-      "confidence": "EXTRACTED",
-      "_origin": "ast",
-      "id": "c_users_chris_documents_github_christran_io_src_assets_img_network_bg_desktop_webp",
-      "community": 0,
-      "norm_label": "../assets/img/network-bg-desktop.webp"
-    },
-    {
-      "label": "../assets/img/network-bg-ultrawide.webp",
-      "file_type": "code",
-      "source_file": "src/assets/img/network-bg-ultrawide.webp",
-      "confidence": "EXTRACTED",
-      "_origin": "ast",
-      "id": "c_users_chris_documents_github_christran_io_src_assets_img_network_bg_ultrawide_webp",
-      "community": 0,
-      "norm_label": "../assets/img/network-bg-ultrawide.webp"
-    },
-    {
-      "label": "../assets/img/network-bg.webp",
-      "file_type": "code",
-      "source_file": "src/assets/img/network-bg.webp",
-      "confidence": "EXTRACTED",
-      "_origin": "ast",
-      "id": "c_users_chris_documents_github_christran_io_src_assets_img_network_bg_webp",
-      "community": 0,
-      "norm_label": "../assets/img/network-bg.webp"
+      "id": "pages_index_quickcommands",
+      "community": 124,
+      "norm_label": "quickcommands"
     },
     {
       "label": "[...slug].astro",
@@ -1733,7 +2405,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "portfolio_slug",
-      "community": 0,
+      "community": 90,
       "norm_label": "[...slug].astro"
     },
     {
@@ -1743,7 +2415,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "portfolio_slug_getstaticpaths",
-      "community": 0,
+      "community": 90,
       "norm_label": "getstaticpaths()"
     },
     {
@@ -1753,7 +2425,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "portfolio_index",
-      "community": 0,
+      "community": 122,
       "norm_label": "index.astro"
     },
     {
@@ -1763,7 +2435,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "portfolio_index_sortedprojects",
-      "community": 0,
+      "community": 122,
       "norm_label": "sortedprojects"
     },
     {
@@ -1773,7 +2445,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "portfolio_index_categories",
-      "community": 0,
+      "community": 122,
       "norm_label": "categories"
     },
     {
@@ -1783,7 +2455,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "portfolio_index_string",
-      "community": 0,
+      "community": 122,
       "norm_label": "string"
     },
     {
@@ -1813,7 +2485,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pages_resume",
-      "community": 0,
+      "community": 122,
       "norm_label": "resume.astro"
     },
     {
@@ -1823,7 +2495,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pages_rss_xml",
-      "community": 0,
+      "community": 90,
       "norm_label": "rss.xml.js"
     },
     {
@@ -1833,7 +2505,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "pages_rss_xml_get",
-      "community": 0,
+      "community": 90,
       "norm_label": "get()"
     },
     {
@@ -1843,7 +2515,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "pages_search_index_json",
-      "community": 0,
+      "community": 90,
       "norm_label": "search-index.json.ts"
     },
     {
@@ -1853,7 +2525,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "pages_search_index_json_get",
-      "community": 0,
+      "community": 90,
       "norm_label": "get()"
     },
     {
@@ -1977,10 +2649,20 @@
       "norm_label": "updateactiveitem()"
     },
     {
-      "label": "initSearch()",
+      "label": "openWithQuery()",
       "file_type": "code",
       "source_file": "src/scripts/search.ts",
       "source_location": "L180",
+      "_origin": "ast",
+      "id": "scripts_search_openwithquery",
+      "community": 46,
+      "norm_label": "openwithquery()"
+    },
+    {
+      "label": "initSearch()",
+      "file_type": "code",
+      "source_file": "src/scripts/search.ts",
+      "source_location": "L196",
       "_origin": "ast",
       "id": "scripts_search_initsearch",
       "community": 46,
@@ -1990,7 +2672,7 @@
       "label": "executeFromAgent()",
       "file_type": "code",
       "source_file": "src/scripts/search.ts",
-      "source_location": "L289",
+      "source_location": "L305",
       "_origin": "ast",
       "id": "scripts_search_executefromagent",
       "community": 46,
@@ -2013,7 +2695,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_consts_test",
-      "community": 0,
+      "community": 117,
       "norm_label": "consts.test.ts"
     },
     {
@@ -2037,6 +2719,16 @@
       "norm_label": "extractfrontmatter()"
     },
     {
+      "label": "explore-helpers.test.ts",
+      "file_type": "code",
+      "source_file": "tests/explore-helpers.test.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_explore_helpers_test",
+      "community": 114,
+      "norm_label": "explore-helpers.test.ts"
+    },
+    {
       "label": "headers.test.ts",
       "file_type": "code",
       "source_file": "tests/headers.test.ts",
@@ -2045,6 +2737,36 @@
       "id": "tests_headers_test",
       "community": 121,
       "norm_label": "headers.test.ts"
+    },
+    {
+      "label": "homepage-bento.test.ts",
+      "file_type": "code",
+      "source_file": "tests/homepage-bento.test.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_homepage_bento_test",
+      "community": 116,
+      "norm_label": "homepage-bento.test.ts"
+    },
+    {
+      "label": "homepage-fluidity.test.ts",
+      "file_type": "code",
+      "source_file": "tests/homepage-fluidity.test.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_homepage_fluidity_test",
+      "community": 0,
+      "norm_label": "homepage-fluidity.test.ts"
+    },
+    {
+      "label": "collectFiles()",
+      "file_type": "code",
+      "source_file": "tests/homepage-fluidity.test.ts",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "tests_homepage_fluidity_test_collectfiles",
+      "community": 0,
+      "norm_label": "collectfiles()"
     },
     {
       "label": "redirects.test.ts",
@@ -13820,6 +14542,26 @@
       "target": "agent_skills_index_skills"
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "renovate.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "renovate",
+      "target": "renovate_extends",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "renovate.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "renovate",
+      "target": "renovate_schema",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports_from",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/blog/index.astro",
@@ -13928,6 +14670,34 @@
     },
     {
       "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/BlogCard.astro",
+      "source": "components_blogcard",
+      "target": "c_users_chris_documents_github_christran_io_src_lib_view_transitions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/BlogCard.astro",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "components_blogcard",
+      "target": "components_blogcard_imagetransitionstyle",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/BlogCard.astro",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "components_blogcard",
+      "target": "components_blogcard_titletransitionstyle",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/components/BlogCard.astro",
@@ -13936,6 +14706,28 @@
       "confidence_score": 1.0,
       "source": "components_blogcard",
       "target": "components_formatteddate"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/BlogCard.astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "components_blogcard",
+      "target": "lib_view_transitions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/BlogCard.astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "components_blogcard",
+      "target": "lib_view_transitions_getviewtransitionstyle",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -13972,6 +14764,17 @@
     },
     {
       "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/FeaturedShowcase.astro",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "home_featuredshowcase",
+      "target": "astro_content",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
       "confidence": "EXTRACTED",
       "source_file": "src/layouts/BlogPost.astro",
       "confidence_score": 1.0,
@@ -13985,6 +14788,17 @@
       "confidence_score": 1.0,
       "source": "layouts_portfoliopost",
       "target": "astro_content"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/graph-data.json.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "pages_graph_data_json",
+      "target": "astro_content",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -14073,6 +14887,14 @@
     },
     {
       "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/FeaturedShowcase.astro",
+      "source": "home_featuredshowcase",
+      "target": "astro_assets",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/layouts/BlogPost.astro",
@@ -14081,6 +14903,17 @@
       "confidence_score": 1.0,
       "source": "layouts_blogpost",
       "target": "astro_assets"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/layouts/PortfolioPost.astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "layouts_portfoliopost",
+      "target": "astro_assets",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -14125,6 +14958,38 @@
       "confidence_score": 1.0,
       "source": "layouts_blogpost",
       "target": "components_formatteddate"
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/ProjectCard.astro",
+      "source": "components_projectcard",
+      "target": "c_users_chris_documents_github_christran_io_src_lib_view_transitions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/FeaturedShowcase.astro",
+      "source": "home_featuredshowcase",
+      "target": "c_users_chris_documents_github_christran_io_src_lib_view_transitions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src/layouts/BlogPost.astro",
+      "source": "layouts_blogpost",
+      "target": "c_users_chris_documents_github_christran_io_src_lib_view_transitions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src/layouts/PortfolioPost.astro",
+      "source": "layouts_portfoliopost",
+      "target": "c_users_chris_documents_github_christran_io_src_lib_view_transitions",
+      "confidence_score": 1.0
     },
     {
       "relation": "imports_from",
@@ -14481,17 +15346,6 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/components/Header.astro",
-      "source_location": "L4",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "components_header",
-      "target": "components_loaderoverlay"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/components/Header.astro",
       "source_location": "L3",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -14622,6 +15476,60 @@
       "target": "scripts_search"
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/NetworkCanvas.astro",
+      "source_location": "L352",
+      "weight": 1.0,
+      "source": "components_networkcanvas",
+      "target": "components_networkcanvas_if",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "pages_about",
+      "target": "components_networkcanvas",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "pages_index",
+      "target": "components_networkcanvas",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/ProjectCard.astro",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "components_projectcard",
+      "target": "lib_view_transitions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/ProjectCard.astro",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "components_projectcard",
+      "target": "lib_view_transitions_getviewtransitionstyle",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -14703,6 +15611,16 @@
       "confidence_score": 1.0,
       "source": "scripts_search",
       "target": "scripts_search_openmodal"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/scripts/search.ts",
+      "source_location": "L180",
+      "weight": 1.0,
+      "source": "scripts_search",
+      "target": "scripts_search_openwithquery",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -14997,6 +15915,286 @@
       "confidence_score": 1.0,
       "source": "components_terminal_handlecommandresult",
       "target": "components_terminal_escapehtmlwithbreaks"
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source": "home_bentogrid",
+      "target": "c_users_chris_documents_github_christran_io_src_lib_home_helpers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L275",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_beacon",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L227",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_clockel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L241",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_filterbuttons",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_flagshipapps",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L362",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_graphstage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L363",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_graphstats",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L360",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_graphtile",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L364",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_graphtooltip",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L278",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_incel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_initialdate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_initialiso",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_initialtime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L367",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_loadminigraph",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L282",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_loadsyntinelpulse",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L274",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_modebadge",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L279",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_noteel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L277",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_okel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L273",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_pulsetile",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L242",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_skillbuttons",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_stackpills",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/BentoGrid.astro",
+      "source_location": "L276",
+      "weight": 1.0,
+      "source": "home_bentogrid",
+      "target": "home_bentogrid_totalel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "pages_index",
+      "target": "home_bentogrid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/index.astro",
+      "source": "pages_index",
+      "target": "c_users_chris_documents_github_christran_io_src_lib_home_helpers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/FeaturedShowcase.astro",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "home_featuredshowcase",
+      "target": "home_featuredshowcase_string",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/FeaturedShowcase.astro",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "home_featuredshowcase",
+      "target": "lib_view_transitions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/components/home/FeaturedShowcase.astro",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "home_featuredshowcase",
+      "target": "lib_view_transitions_getviewtransitionstyle",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "pages_index",
+      "target": "home_featuredshowcase",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -15524,6 +16722,28 @@
     },
     {
       "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/layouts/BlogPost.astro",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "layouts_blogpost",
+      "target": "lib_view_transitions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/layouts/BlogPost.astro",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "layouts_blogpost",
+      "target": "lib_view_transitions_sanitizeviewtransitionname",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/privacy.astro",
       "confidence_score": 1.0,
@@ -15542,12 +16762,504 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/layouts/PortfolioPost.astro",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "layouts_portfoliopost",
+      "target": "lib_view_transitions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/layouts/PortfolioPost.astro",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "layouts_portfoliopost",
+      "target": "lib_view_transitions_sanitizeviewtransitionname",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/pages/portfolio/[...slug].astro",
       "source_location": "L3",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "portfolio_slug",
       "target": "layouts_portfoliopost"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L48",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_explorefilters",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L39",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_exploregraphpayload",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L30",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_explorelink",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_explorenode",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L179",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_filtergraphpayload",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L118",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_findshortestpath",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L242",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_formatdisplaylabel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L63",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_getlinkendpointid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L87",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_getneighbormap",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_getnodekind",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_graphnodekind",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_linkendpoint",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L58",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_pathhop",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L222",
+      "weight": 1.0,
+      "source": "lib_explore_helpers",
+      "target": "lib_explore_helpers_resolveinitialnodeid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/explore-helpers.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_explore_helpers_test",
+      "target": "lib_explore_helpers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/explore-helpers.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_explore_helpers_test",
+      "target": "lib_explore_helpers_explorenode",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/explore-helpers.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_explore_helpers_test",
+      "target": "lib_explore_helpers_explorelink",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/explore-helpers.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_explore_helpers_test",
+      "target": "lib_explore_helpers_explorefilters",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L138",
+      "weight": 1.0,
+      "source": "lib_explore_helpers_findshortestpath",
+      "target": "lib_explore_helpers_getlinkendpointid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/explore-helpers.ts",
+      "source_location": "L92",
+      "weight": 1.0,
+      "source": "lib_explore_helpers_getneighbormap",
+      "target": "lib_explore_helpers_getlinkendpointid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/explore-helpers.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_explore_helpers_test",
+      "target": "lib_explore_helpers_getneighbormap",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/explore-helpers.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_explore_helpers_test",
+      "target": "lib_explore_helpers_findshortestpath",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/explore-helpers.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_explore_helpers_test",
+      "target": "lib_explore_helpers_filtergraphpayload",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/explore-helpers.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_explore_helpers_test",
+      "target": "lib_explore_helpers_resolveinitialnodeid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/explore-helpers.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_explore_helpers_test",
+      "target": "lib_explore_helpers_formatdisplaylabel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L180",
+      "weight": 1.0,
+      "source": "lib_home_helpers",
+      "target": "lib_home_helpers_buildminigraphcluster",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L117",
+      "weight": 1.0,
+      "source": "lib_home_helpers",
+      "target": "lib_home_helpers_estimatereadingtime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L85",
+      "weight": 1.0,
+      "source": "lib_home_helpers",
+      "target": "lib_home_helpers_formatbayareatime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L150",
+      "weight": 1.0,
+      "source": "lib_home_helpers",
+      "target": "lib_home_helpers_graphlinkraw",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L139",
+      "weight": 1.0,
+      "source": "lib_home_helpers",
+      "target": "lib_home_helpers_graphnoderaw",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L157",
+      "weight": 1.0,
+      "source": "lib_home_helpers",
+      "target": "lib_home_helpers_graphpayloadraw",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L162",
+      "weight": 1.0,
+      "source": "lib_home_helpers",
+      "target": "lib_home_helpers_minigraphcluster",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "lib_home_helpers",
+      "target": "lib_home_helpers_parsesyntineloutages",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L257",
+      "weight": 1.0,
+      "source": "lib_home_helpers",
+      "target": "lib_home_helpers_selectshowcaseprojects",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "lib_home_helpers",
+      "target": "lib_home_helpers_syntineloutageentry",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/home-helpers.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "lib_home_helpers",
+      "target": "lib_home_helpers_syntinelsummary",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "pages_index",
+      "target": "lib_home_helpers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/homepage-bento.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_homepage_bento_test",
+      "target": "lib_home_helpers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/homepage-bento.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_homepage_bento_test",
+      "target": "lib_home_helpers_parsesyntineloutages",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/homepage-bento.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_homepage_bento_test",
+      "target": "lib_home_helpers_formatbayareatime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "pages_index",
+      "target": "lib_home_helpers_estimatereadingtime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/homepage-bento.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_homepage_bento_test",
+      "target": "lib_home_helpers_estimatereadingtime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/homepage-bento.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_homepage_bento_test",
+      "target": "lib_home_helpers_buildminigraphcluster",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "pages_index",
+      "target": "lib_home_helpers_selectshowcaseprojects",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/homepage-bento.test.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tests_homepage_bento_test",
+      "target": "lib_home_helpers_selectshowcaseprojects",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -15582,6 +17294,70 @@
       "target": "lib_sitemap_redirects_parseredirecturls"
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/view-transitions.ts",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "lib_view_transitions",
+      "target": "lib_view_transitions_getviewtransitionstyle",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/view-transitions.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "lib_view_transitions",
+      "target": "lib_view_transitions_sanitizeviewtransitionname",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/homepage-fluidity.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "tests_homepage_fluidity_test",
+      "target": "lib_view_transitions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/view-transitions.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "lib_view_transitions_getviewtransitionstyle",
+      "target": "lib_view_transitions_sanitizeviewtransitionname",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/homepage-fluidity.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "tests_homepage_fluidity_test",
+      "target": "lib_view_transitions_sanitizeviewtransitionname",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/homepage-fluidity.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "tests_homepage_fluidity_test",
+      "target": "lib_view_transitions_getviewtransitionstyle",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -15596,11 +17372,31 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/about.astro",
-      "source_location": "L166",
+      "source_location": "L121",
       "weight": 1.0,
-      "confidence_score": 1.0,
       "source": "pages_about",
-      "target": "pages_about_careerhops"
+      "target": "pages_about",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L1428",
+      "weight": 1.0,
+      "source": "pages_about",
+      "target": "pages_about_clearstackhighlight",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L1413",
+      "weight": 1.0,
+      "source": "pages_about",
+      "target": "pages_about_highlightstackpath",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -15616,21 +17412,51 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/about.astro",
-      "source_location": "L75",
+      "source_location": "L1282",
       "weight": 1.0,
-      "confidence_score": 1.0,
       "source": "pages_about",
-      "target": "pages_about_secondarycerts"
+      "target": "pages_about_revealhop",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/about.astro",
-      "source_location": "L865",
+      "source_location": "L194",
       "weight": 1.0,
-      "confidence_score": 1.0,
       "source": "pages_about",
-      "target": "pages_about_select"
+      "target": "pages_about_secondarycertfilters",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "pages_about",
+      "target": "pages_about_sectionnavitems",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L1359",
+      "weight": 1.0,
+      "source": "pages_about",
+      "target": "pages_about_setactivejump",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L1222",
+      "weight": 1.0,
+      "source": "pages_about",
+      "target": "pages_about_setuptabs",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -15661,6 +17487,16 @@
       "confidence_score": 1.0,
       "source": "pages_about",
       "target": "pages_about_toolkitdomains"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/about.astro",
+      "source_location": "L1267",
+      "weight": 1.0,
+      "source": "pages_about",
+      "target": "pages_about_updatetracerouteprogress",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -15707,14 +17543,32 @@
       "target": "c_users_chris_documents_github_christran_io_src_consts"
     },
     {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/explore.astro",
+      "source": "pages_explore",
+      "target": "c_users_chris_documents_github_christran_io_src_lib_explore_helpers",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/explore.astro",
-      "source_location": "L835",
+      "source_location": "L2324",
       "weight": 1.0,
-      "confidence_score": 1.0,
       "source": "pages_explore",
-      "target": "pages_explore_checkboxes"
+      "target": "pages_explore_closeadvanced",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/explore.astro",
+      "source_location": "L1589",
+      "weight": 1.0,
+      "source": "pages_explore",
+      "target": "pages_explore_for",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -15730,21 +17584,21 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/pages/explore.astro",
-      "source_location": "L957",
+      "source_location": "L1619",
       "weight": 1.0,
-      "confidence_score": 1.0,
       "source": "pages_explore",
-      "target": "pages_explore_resetpathhighlight"
+      "target": "pages_explore_refreshgraphstyles",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "src/pages/explore.astro",
-      "source_location": "L847",
+      "source_file": "src/pages/graph-data.json.ts",
+      "source_location": "L14",
       "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "pages_explore",
-      "target": "pages_explore_setupautocomplete"
+      "source": "pages_graph_data_json",
+      "target": "pages_graph_data_json_contentmeta",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -15757,68 +17611,14 @@
       "target": "pages_graph_data_json_get"
     },
     {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/pages/index.astro",
-      "source_location": "L12",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "pages_index",
-      "target": "c_users_chris_documents_github_christran_io_src_assets_img_network_bg_desktop_webp"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/pages/index.astro",
-      "source_location": "L11",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "pages_index",
-      "target": "c_users_chris_documents_github_christran_io_src_assets_img_network_bg_mobile_webp"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/pages/index.astro",
-      "source_location": "L13",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "pages_index",
-      "target": "c_users_chris_documents_github_christran_io_src_assets_img_network_bg_ultrawide_webp"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/pages/index.astro",
-      "source_location": "L14",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "pages_index",
-      "target": "c_users_chris_documents_github_christran_io_src_assets_img_network_bg_webp"
-    },
-    {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "src/pages/index.astro",
-      "source_location": "L17",
+      "source_file": "src/pages/graph-data.json.ts",
+      "source_location": "L5",
       "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "pages_index",
-      "target": "pages_index_featured"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/pages/index.astro",
-      "source_location": "L1061",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "pages_index",
-      "target": "pages_index_if"
+      "source": "pages_graph_data_json",
+      "target": "pages_graph_data_json_graphnodekind",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -15829,6 +17629,36 @@
       "confidence_score": 1.0,
       "source": "pages_index",
       "target": "pages_index_latestposts"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "pages_index",
+      "target": "pages_index_quickcommands",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "pages_index",
+      "target": "pages_index_showcase_slugs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "pages_index",
+      "target": "pages_index_showcaseprojects",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -16034,11 +17864,33 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/scripts/search.ts",
+      "source_location": "L185",
+      "weight": 1.0,
+      "source": "scripts_search_openwithquery",
+      "target": "scripts_search_loadsearchindex",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/scripts/search.ts",
       "source_location": "L311",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "scripts_search_executefromagent",
       "target": "scripts_search_openmodal"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/scripts/search.ts",
+      "source_location": "L181",
+      "weight": 1.0,
+      "source": "scripts_search_openwithquery",
+      "target": "scripts_search_openmodal",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -16063,6 +17915,17 @@
       "target": "scripts_search_performsearch"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/scripts/search.ts",
+      "source_location": "L187",
+      "weight": 1.0,
+      "source": "scripts_search_openwithquery",
+      "target": "scripts_search_performsearch",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/content.test.ts",
@@ -16071,6 +17934,16 @@
       "confidence_score": 1.0,
       "source": "tests_content_test",
       "target": "tests_content_test_extractfrontmatter"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/homepage-fluidity.test.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "tests_homepage_fluidity_test",
+      "target": "tests_homepage_fluidity_test_collectfiles",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -27350,5 +29223,5 @@
       "source_file": "src/content/blog/spacex-ipo-equation.mdx"
     }
   ],
-  "built_at_commit": "5c74b15024a4844eb36a7e74ed95094fe2fc5e2d"
+  "built_at_commit": "ba02d5232306d76cef1463b321c7e383b4f6c290"
 }

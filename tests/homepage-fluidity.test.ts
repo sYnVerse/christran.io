@@ -79,3 +79,76 @@ describe('LoaderOverlay removal guard', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('homepage glowing pill CTAs', () => {
+  it('defines shared .view-all-wrapper / .view-all-link styles with reduced-motion handling in global.css', () => {
+    const globalCss = fs.readFileSync(path.resolve('src/styles/global.css'), 'utf-8');
+    expect(globalCss).toContain('.cta-container');
+    expect(globalCss).toContain('.view-all-wrapper');
+    expect(globalCss).toContain('.view-all-wrapper::before');
+    expect(globalCss).toContain('.view-all-wrapper::after');
+    expect(globalCss).toContain('.view-all-link');
+    expect(globalCss).toContain('.view-all-link:focus-visible');
+    expect(globalCss).toContain('@keyframes pill-gradient-flow');
+    expect(globalCss).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.view-all-wrapper::before[\s\S]*?animation:\s*none\s*!important/,
+    );
+  });
+
+  it('uses shared glowing pill markup without duplicating styles in index.astro and FeaturedShowcase.astro', () => {
+    const indexAstro = fs.readFileSync(path.resolve('src/pages/index.astro'), 'utf-8');
+    const showcaseAstro = fs.readFileSync(
+      path.resolve('src/components/home/FeaturedShowcase.astro'),
+      'utf-8',
+    );
+
+    // No duplicated keyframe or pseudo-element styles in index.astro
+    expect(indexAstro).not.toContain('@keyframes pill-gradient-flow');
+    expect(indexAstro).not.toContain('.view-all-wrapper::before');
+
+    // View Resume uses the glowing pill wrapper + link
+    expect(indexAstro).toMatch(
+      /class="view-all-wrapper[^"]*"[\s\S]*?href="\/resume"[^>]*class="view-all-link[^"]*"[\s\S]*?View Resume/,
+    );
+    // View all posts uses the glowing pill wrapper + link
+    expect(indexAstro).toMatch(
+      /class="view-all-wrapper"[\s\S]*?href="\/blog"[^>]*class="view-all-link"[\s\S]*?View all posts/,
+    );
+
+    // FeaturedShowcase uses centered .cta-container > .view-all-wrapper > a.view-all-link
+    expect(showcaseAstro).not.toContain('showcase-all-link');
+    expect(showcaseAstro).not.toContain('showcase-footer');
+    expect(showcaseAstro).toMatch(
+      /class="cta-container"[\s\S]*?class="view-all-wrapper"[\s\S]*?href="\/portfolio"[^>]*class="view-all-link"[\s\S]*?View all \{totalCount\} projects/,
+    );
+  });
+
+  it('suppresses hover and active spatial transforms under prefers-reduced-motion: reduce', () => {
+    const globalCss = fs.readFileSync(path.resolve('src/styles/global.css'), 'utf-8');
+    const indexAstro = fs.readFileSync(path.resolve('src/pages/index.astro'), 'utf-8');
+    const showcaseAstro = fs.readFileSync(
+      path.resolve('src/components/home/FeaturedShowcase.astro'),
+      'utf-8',
+    );
+    const bentoAstro = fs.readFileSync(
+      path.resolve('src/components/home/BentoGrid.astro'),
+      'utf-8',
+    );
+
+    expect(globalCss).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.view-all-wrapper:hover[\s\S]*?\.view-all-wrapper:active[\s\S]*?transform:\s*none\s*!important/,
+    );
+    expect(indexAstro).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.cmd-chip:hover[\s\S]*?\.hero-pill-primary:hover[\s\S]*?\.hero-pill-glass:hover[\s\S]*?transform:\s*none\s*!important/,
+    );
+    expect(indexAstro).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.scroll-cue:hover[\s\S]*?transform:\s*translateX\(-50%\)\s*!important/,
+    );
+    expect(showcaseAstro).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.showcase-tab:hover[\s\S]*?\.panel-media:hover img[\s\S]*?\.action-primary:hover[\s\S]*?\.action-secondary:hover[\s\S]*?\.action-ghost:hover[\s\S]*?transform:\s*none\s*!important/,
+    );
+    expect(bentoAstro).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.bento-tile:hover[\s\S]*?\.stack-pill:hover[\s\S]*?\.tile-link:hover[\s\S]*?transform:\s*none\s*!important/,
+    );
+  });
+});
