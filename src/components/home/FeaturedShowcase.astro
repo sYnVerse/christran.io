@@ -245,7 +245,11 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/pro
 	.showcase-tab:hover {
 		color: #ffffff;
 		border-color: rgba(123, 158, 255, 0.4);
-		transform: translateY(-1px);
+	}
+	@media (hover: hover) {
+		.showcase-tab:hover {
+			transform: translateY(-1px);
+		}
 	}
 	.showcase-tab:focus-visible {
 		outline: 2px solid #67e8f9;
@@ -530,7 +534,8 @@ const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/pro
 		.showcase-tablist {
 			flex-wrap: nowrap;
 			overflow-x: auto;
-			padding-bottom: 0.25rem;
+			padding: 0.35rem 0.15rem 0.6rem;
+			margin-top: -0.35rem;
 			scrollbar-width: none;
 		}
 		.showcase-tablist::-webkit-scrollbar {

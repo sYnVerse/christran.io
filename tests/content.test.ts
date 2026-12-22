@@ -61,5 +61,18 @@ describe('Content Collections Frontmatter Schema Validation', () => {
         expect(parsed.data.order).toBeGreaterThan(0);
       });
     });
+
+    it('should have unique sequential order values starting at 1', () => {
+      const orders = portfolioFiles
+        .map((file) => {
+          const frontmatter = extractFrontmatter(path.join(portfolioDir, file));
+          const parsed = portfolioSchema.parse(frontmatter);
+          return parsed.order;
+        })
+        .sort((a, b) => a - b);
+
+      const expected = Array.from({ length: orders.length }, (_, i) => i + 1);
+      expect(orders).toEqual(expected);
+    });
   });
 });
