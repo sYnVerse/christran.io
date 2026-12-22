@@ -563,13 +563,17 @@
 			</style>
 
 		<script>
-			document.addEventListener('DOMContentLoaded', function () {
+			function initTerminal() {
 
 				const output = document.getElementById('term-output');
 				const input = document.getElementById('term-input');
 				const terminalWindow = document.getElementById('terminal-window');
 				const ghostText = document.getElementById('ghost-text');
 				if (!output || !input) return;
+				if (terminalWindow) {
+					if (terminalWindow.dataset.termInitialized === 'true') return;
+					terminalWindow.dataset.termInitialized = 'true';
+				}
 
 				// Web Audio API Retro Sound Synthesizer
 				const TerminalSound = (function () {
@@ -1983,5 +1987,12 @@
 					}, { signal: controller.signal });
 				}
 
-			});
+			}
+
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', initTerminal, { once: true });
+			} else {
+				initTerminal();
+			}
+			document.addEventListener('astro:page-load', initTerminal);
 		</script>
