@@ -10,7 +10,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { estimateReadingTime, selectShowcaseProjects } from '../lib/home-helpers';
 import { getCollection } from 'astro:content';
 
-const SHOWCASE_SLUGS = ['syntinel', 'synx', 'synapse', 'syntools', 'homelab'] as const;
+const SHOWCASE_SLUGS = ['synx', 'synfi', 'synapse', 'homelab'] as const;
 
 const portfolio = await getCollection('portfolio');
 const showcaseProjects = selectShowcaseProjects(portfolio, SHOWCASE_SLUGS);
