@@ -562,14 +562,23 @@
 			}
 			</style>
 
-		<script is:inline>
-			document.addEventListener('DOMContentLoaded', function () {
+		<script>
+			let terminalListenersController: AbortController | null = null;
+
+			function initTerminal() {
 
 				const output = document.getElementById('term-output');
 				const input = document.getElementById('term-input');
 				const terminalWindow = document.getElementById('terminal-window');
 				const ghostText = document.getElementById('ghost-text');
 				if (!output || !input) return;
+				if (terminalWindow) {
+					if (terminalWindow.dataset.termInitialized === 'true') return;
+					terminalWindow.dataset.termInitialized = 'true';
+				}
+				terminalListenersController?.abort();
+				terminalListenersController = new AbortController();
+				const { signal: listenerSignal } = terminalListenersController;
 
 				// Web Audio API Retro Sound Synthesizer
 				const TerminalSound = (function () {
@@ -1576,7 +1585,7 @@
 						e.preventDefault();
 						abortActiveCommand();
 					}
-				});
+				}, { signal: listenerSignal });
 
 				input.addEventListener('keydown', function (e) {
 					// Block input actions during running async command
@@ -1891,7 +1900,7 @@
 						!trigger.contains(target)) {
 						toggleTerminal();
 					}
-				});
+				}, { signal: listenerSignal });
 
 				// External command trigger (used by homepage hero quick-command chips)
 				document.addEventListener('christran:terminal-run', function (event) {
@@ -1916,7 +1925,7 @@
 					}
 					historyIndex = -1;
 					runCommand(command);
-				});
+				}, { signal: listenerSignal });
 
 				// Normalize position on window resize if window bounds shrink
 				window.addEventListener('resize', function () {
@@ -1929,7 +1938,7 @@
 							widget.style.right = '';
 						}
 					}
-				});
+				}, { signal: listenerSignal });
 
 				// WebMCP Tool Registration for Retro Terminal Widget
 				const modelContext = document.modelContext || (typeof navigator !== 'undefined' && navigator.modelContext);
@@ -1983,5 +1992,12 @@
 					}, { signal: controller.signal });
 				}
 
-			});
+			}
+
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', initTerminal, { once: true });
+			} else {
+				initTerminal();
+			}
+			document.addEventListener('astro:page-load', initTerminal);
 		</script>

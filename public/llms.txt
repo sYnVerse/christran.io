@@ -1,0 +1,28 @@
+# Chris Tran (christran.io)
+
+> San Francisco Bay Area Network Engineer building resilient enterprise infrastructure, zero-trust edge networks, and full-stack automation.
+
+## Site Overview
+
+- [Home](https://christran.io/): Interactive command center featuring live sYnVerse telemetry, flagship showcase, and latest technical writing.
+- [About](https://christran.io/about): Career background, education (UCSD Math-CS, WGU M.S. IT Management), and 11 active certifications across CompTIA, Fortinet NSE, and ITIL.
+- [Portfolio](https://christran.io/portfolio): Full catalog of sYnVerse web apps, infrastructure projects, and community platforms.
+- [Blog](https://christran.io/blog): Technical deep-dives on networking, security, virtualization, ZFS, NixOS, Cloudflare Workers, and software engineering.
+- [Explore](https://christran.io/explore): Interactive knowledge graph connecting blog posts, projects, and infrastructure concepts.
+- [Resume](https://christran.io/resume): Formatted engineering resume and downloadable [PDF](https://christran.io/resume.pdf).
+
+## sYnVerse Ecosystem
+
+- [sYnX](https://synx.christran.io): Fast, collaborative to-do list app for web and Android with shared lists, nested subtasks, recurring reminders, and multi-channel notifications (React Router, Expo/React Native, Cloudflare Workers & D1). [Details](https://christran.io/portfolio/synx) · [Source](https://github.com/sYnVerse/sYnX)
+- [sYnFi](https://synfi.christran.io): Mobile-first personal and family finance app for peer loans, formal promissory agreements, and group trip expense splitting (React Native/Expo, Hono, Cloudflare Workers & D1, Plaid). [Details](https://christran.io/portfolio/synfi)
+- [sYnapse](https://synapse.christran.io): Unified agentic trading gateway interfacing with multi-broker APIs (Alpaca, Tradovate) for backtesting and live quantitative strategy execution (React, Cloudflare Workers, D1, Durable Objects). [Details](https://christran.io/portfolio/synapse)
+- [sYntinel](https://syntinel.christran.io): Real-time 3D WebGL globe visualization of global service outages and infrastructure health telemetry (Angular, Three.js, globe.gl, Cloudflare Workers). [Details](https://christran.io/portfolio/syntinel) · [Source](https://github.com/sYnVerse/sYntinel)
+- [sYnID](https://auth.christran.io): Universal single sign-on (SSO) authentication server powering multi-provider login (Email, Google, GitHub, Microsoft) and session sharing across sYnVerse apps (OpenAuth.js, Cloudflare Workers, D1, KV, Turnstile). [Details](https://christran.io/portfolio/synid)
+- [sYnTools](https://tools.christran.io): Self-hosted collection of developer and IT utilities (branded fork of it-tools with privacy-focused defaults and crypto hardening). [Details](https://christran.io/portfolio/syntools) · [Source](https://github.com/sYnVerse/sYnTools)
+
+## Contact & Profiles
+
+- [GitHub](https://github.com/sYnVerse)
+- [LinkedIn](https://linkedin.com/in/synchris)
+- [RSS Feed](https://christran.io/rss.xml)
+- [Sitemap](https://christran.io/sitemap-index.xml)

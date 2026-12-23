@@ -1,1 +1,4 @@
-Sitemap: https://christran.io/sitemap-0.xml
+User-agent: *
+Allow: /
+
+Sitemap: https://christran.io/sitemap-index.xml
