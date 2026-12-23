@@ -2,6 +2,15 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+function assertPngDimensions(filePath: string, expectedWidth: number, expectedHeight: number) {
+	const buf = fs.readFileSync(path.resolve(filePath));
+	expect(buf.subarray(0, 8).equals(PNG_SIGNATURE), `${filePath} must have valid PNG signature`).toBe(true);
+	expect(buf.readUInt32BE(16), `${filePath} width`).toBe(expectedWidth);
+	expect(buf.readUInt32BE(20), `${filePath} height`).toBe(expectedHeight);
+}
+
 describe('SEO, Discovery, A11y & Perf Polish', () => {
 	it('configures robots.txt for sitemap-index.xml without static sitemap.xml', () => {
 		const robots = fs.readFileSync(path.resolve('public/robots.txt'), 'utf-8');
@@ -35,13 +44,19 @@ describe('SEO, Discovery, A11y & Perf Polish', () => {
 		expect(manifest.background_color).toBe('#0B1021');
 		expect(manifest.theme_color).toBe('#0B1021');
 
-		for (const icon of ['public/icon-192.png', 'public/icon-512.png', 'public/apple-touch-icon.png']) {
+		for (const [icon, width, height] of [
+			['public/icon-192.png', 192, 192],
+			['public/icon-512.png', 512, 512],
+			['public/apple-touch-icon.png', 180, 180],
+		] as const) {
 			expect(fs.existsSync(path.resolve(icon))).toBe(true);
+			assertPngDimensions(icon, width, height);
 		}
 
 		const ogPath = path.resolve('public/og-image.png');
 		expect(fs.existsSync(ogPath)).toBe(true);
 		expect(fs.statSync(ogPath).size).toBeLessThan(100 * 1024);
+		assertPngDimensions('public/og-image.png', 1200, 630);
 	});
 
 	it('updates BaseHead.astro with OG metadata, name="twitter:*", manifest, and woff2 preloads', () => {
@@ -68,6 +83,10 @@ describe('SEO, Discovery, A11y & Perf Polish', () => {
 		expect(css).not.toContain('format("woff")');
 		expect(fs.existsSync(path.resolve('public/fonts/atkinson-regular.woff2'))).toBe(true);
 		expect(fs.existsSync(path.resolve('public/fonts/atkinson-bold.woff2'))).toBe(true);
+		for (const fontPath of ['public/fonts/atkinson-regular.woff2', 'public/fonts/atkinson-bold.woff2']) {
+			const header = fs.readFileSync(path.resolve(fontPath)).subarray(0, 4).toString('ascii');
+			expect(header, `${fontPath} must start with wOF2 magic header`).toBe('wOF2');
+		}
 		expect(fs.existsSync(path.resolve('public/fonts/atkinson-regular.woff'))).toBe(false);
 		expect(fs.existsSync(path.resolve('public/fonts/atkinson-bold.woff'))).toBe(false);
 	});
@@ -80,5 +99,17 @@ describe('SEO, Discovery, A11y & Perf Polish', () => {
 		const indexPage = fs.readFileSync(path.resolve('src/pages/index.astro'), 'utf-8');
 		expect(indexPage).toContain('aria-label="Scroll to explore command center overview"');
 		expect(indexPage.match(/application\/ld\+json/g)?.length).toBe(1);
+	});
+
+	it('bundles Terminal.astro script with init guard and abortable global listeners', () => {
+		const terminal = fs.readFileSync(path.resolve('src/components/Terminal.astro'), 'utf-8');
+		expect(terminal).toContain('<script>');
+		expect(terminal).not.toContain('<script is:inline>');
+		expect(terminal).toContain("document.readyState === 'loading'");
+		expect(terminal).toContain('dataset.termInitialized');
+		expect(terminal).toContain('terminalListenersController?.abort()');
+		expect(terminal).toContain('terminalListenersController = new AbortController()');
+		expect(terminal).toContain('const { signal: listenerSignal } = terminalListenersController');
+		expect(terminal.match(/,\s*\{\s*signal:\s*listenerSignal\s*\}\s*\)/g)?.length).toBe(4);
 	});
 });
