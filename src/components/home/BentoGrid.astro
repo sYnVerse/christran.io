@@ -1,6 +1,8 @@
 ---
+import '../../styles/edge-telemetry.css';
 import '../../styles/syntinel-pulse.css';
 import { formatBayAreaTime } from '../../lib/home-helpers';
+import EdgeTelemetryIsland from './EdgeTelemetryIsland.astro';
 import SyntinelPulseIsland from './SyntinelPulseIsland.astro';
 
 const initialDate = new Date();
@@ -199,6 +201,53 @@ const stackPills = [
 					Launch full graph <span aria-hidden="true">→</span>
 				</a>
 			</div>
+		</div>
+	</article>
+
+	<!-- 5. Live Edge Network Telemetry Server Island (Full width: 12 cols) -->
+	<article class="bento-tile tile-edge" id="edge-telemetry-tile" data-reveal style="--reveal-delay: 240ms">
+		<div class="tile-inner">
+			<EdgeTelemetryIsland server:defer>
+				<div slot="fallback" class="edge-telemetry-content" data-edge-mode="fallback">
+					<div class="tile-eyebrow-row">
+						<span class="tile-eyebrow">
+							<span class="edge-beacon is-fallback" aria-hidden="true"></span>
+							Edge Network Telemetry
+						</span>
+						<span class="edge-mode-badge is-fallback">Edge Network</span>
+					</div>
+
+					<div class="edge-metrics-grid" role="list" aria-label="Cloudflare edge connection details">
+						<div class="edge-metric-card" role="listitem">
+							<span class="edge-metric-label">Cloudflare PoP</span>
+							<span class="edge-metric-value">Global Edge</span>
+							<span class="edge-metric-sub">Nearest Anycast node</span>
+						</div>
+
+						<div class="edge-metric-card" role="listitem">
+							<span class="edge-metric-label">ASN / Provider</span>
+							<span class="edge-metric-value">Direct</span>
+							<span class="edge-metric-sub">No external IP lookup</span>
+						</div>
+
+						<div class="edge-metric-card" role="listitem">
+							<span class="edge-metric-label">Protocol &amp; TLS</span>
+							<span class="edge-metric-value">HTTPS</span>
+							<span class="edge-metric-sub">HTTP/2 &amp; HTTP/3 capable</span>
+						</div>
+
+						<div class="edge-metric-card" role="listitem">
+							<span class="edge-metric-label">IP Family</span>
+							<span class="edge-metric-value">Dual-Stack</span>
+							<span class="edge-metric-sub">IPv4 / IPv6 ready</span>
+						</div>
+					</div>
+
+					<p class="edge-privacy-note">
+						Static fallback rendered with zero client IP lookups. Live per-request telemetry runs on Cloudflare Workers via <code>request.cf</code>.
+					</p>
+				</div>
+			</EdgeTelemetryIsland>
 		</div>
 	</article>
 </div>
@@ -572,6 +621,9 @@ const stackPills = [
 	}
 	.tile-graph {
 		grid-column: span 5;
+	}
+	.tile-edge {
+		grid-column: span 12;
 	}
 
 	/* Glassmorphic tile with radial spotlight border */
