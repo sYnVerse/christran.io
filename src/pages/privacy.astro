@@ -6,11 +6,11 @@ import Layout from '../layouts/BlogPost.astro';
 	title="Privacy Policy"
 	description="Privacy Policy for christran.io and associated services"
 >
-	<p><em>Last updated: June 13, 2026</em></p>
+	<p><em>Last updated: December 24, 2026</em></p>
 
 	<p>
 		This Privacy Policy describes how <strong>christran.io</strong> collects, uses, and discloses your personal information 
-		when you visit our site or use our associated web applications (including <a href="https://synx.christran.io/" target="_blank" rel="noopener noreferrer">sYnX</a>, <a href="https://illusyn.christran.io/" target="_blank" rel="noopener noreferrer">illusYn</a>, and other subdomains).
+		when you visit our site or use our associated web and mobile applications (including <a href="https://synx.christran.io/" target="_blank" rel="noopener noreferrer">sYnX</a>, <a href="https://illusyn.christran.io/" target="_blank" rel="noopener noreferrer">illusYn</a>, and other subdomains).
 	</p>
 
 	<h2>1. Information We Collect</h2>
@@ -20,6 +20,8 @@ import Layout from '../layouts/BlogPost.astro';
 	<ul>
 		<li><strong>Account Information:</strong> If you sign in via our central single sign-on (SSO) service, <a href="https://synid.christran.io/" target="_blank" rel="noopener noreferrer">sYnID</a>, we store your email address and profile identifiers to manage your sessions.</li>
 		<li><strong>Cookies:</strong> We use local browser storage and session cookies to keep you signed in across our services.</li>
+		<li><strong>Push Notification Device Tokens (Mobile):</strong> If you opt in to push notifications in our mobile apps (such as sYnX), we store your Firebase Cloud Messaging (FCM) or Apple Push Notification service (APNs) device token solely to deliver requested notifications and reminders. You can revoke notification permissions at any time in your device settings.</li>
+		<li><strong>Optional Calendar Access (Mobile):</strong> With your explicit permission, sYnX may access your device calendar to create or update reminders you choose to sync. Calendar data is only accessed as needed for that feature, is not sold or used for tracking, and you can disable calendar access at any time in your device settings.</li>
 	</ul>
 
 	<h2>2. Bot Protection & Spam Prevention (Cloudflare Turnstile)</h2>
@@ -60,9 +62,20 @@ import Layout from '../layouts/BlogPost.astro';
 		<li>Provide the core features of the applications (e.g. saving generated images to your profile gallery).</li>
 	</ul>
 
-	<h2>5. Contact Us</h2>
+	<h2>5. Account Deletion &amp; Data Retention</h2>
+	<p>
+		You may request deletion of your sYnVerse account at any time through your
+		<a href="https://synid.christran.io/" target="_blank" rel="noopener noreferrer">sYnID</a>
+		account settings. Upon request, your account enters a <strong>30-day scheduled permanent deletion</strong>
+		period, during which you can sign back in to cancel the request. Once the 30-day period elapses,
+		your account profile, associated application data, and registered mobile push notification device
+		tokens are permanently deleted.
+	</p>
+
+	<h2>6. Contact Us</h2>
 	<p>
 		If you have any questions or concerns about this Privacy Policy or our data practices, please contact us at:
 		<a href="mailto:privacy@christran.io">privacy@christran.io</a>.
+		For app support and help guides, visit our <a href="/support">Support</a> page.
 	</p>
 </Layout>

@@ -1,0 +1,101 @@
+---
+import '../../styles/syntinel-pulse.css';
+import { fetchSyntinelStatus } from '../../lib/syntinel-status';
+
+interface Props {
+	flagshipApps: Array<{
+		name: string;
+		url: string;
+		role: string;
+		key: string;
+	}>;
+}
+
+const { flagshipApps } = Astro.props;
+
+const waitUntil = Astro.locals.cfContext?.waitUntil
+	? (promise: Promise<unknown>) => Astro.locals.cfContext.waitUntil(promise)
+	: undefined;
+
+const status = await fetchSyntinelStatus({ waitUntil });
+
+const beaconClass =
+	status.state === 'healthy'
+		? 'is-live'
+		: status.state === 'advisories'
+			? 'is-live is-advisories'
+			: status.state === 'degraded'
+				? 'is-live is-degraded'
+				: 'is-fallback';
+
+const badgeClass =
+	status.state === 'healthy'
+		? 'is-live'
+		: status.state === 'advisories'
+			? 'is-advisories'
+			: status.state === 'degraded'
+				? 'is-degraded'
+				: 'is-fallback';
+
+const dotClass =
+	status.state === 'healthy' || status.state === 'advisories'
+		? 'is-online'
+		: status.state === 'degraded'
+			? 'is-degraded'
+			: 'is-fallback';
+
+const incidentValueClass =
+	status.activeIncidents === 0
+		? 'is-clear'
+		: status.state === 'advisories'
+			? 'is-advisory'
+			: '';
+---
+
+<div class="pulse-island-content" data-pulse-state={status.state} data-pulse-cached={String(status.cached)}>
+	<div class="tile-eyebrow-row">
+		<span class="tile-eyebrow">
+			<span class={`pulse-beacon ${beaconClass}`} aria-hidden="true"></span>
+			Live sYnVerse Pulse
+		</span>
+		<span class={`telemetry-mode ${badgeClass}`}>{status.badgeLabel}</span>
+	</div>
+
+	<div class="pulse-summary" aria-live="polite">
+		<div class="pulse-metric">
+			<span class="metric-value">{status.totalServices !== null ? status.totalServices : flagshipApps.length}</span>
+			<span class="metric-label">Services</span>
+		</div>
+		<div class="pulse-metric">
+			<span class="metric-value metric-ok">{status.operationalCount !== null ? status.operationalCount : 'Edge'}</span>
+			<span class="metric-label">Operational</span>
+		</div>
+		<div class="pulse-metric">
+			<span class={`metric-value metric-warn ${incidentValueClass}`}>
+				{status.activeIncidents !== null ? status.activeIncidents : '—'}
+			</span>
+			<span class="metric-label">{status.state === 'advisories' ? 'Advisories' : 'Incidents'}</span>
+		</div>
+	</div>
+	<p class="pulse-status-note">{status.statusNote}</p>
+
+	<ul class="service-list" aria-label="Flagship sYnVerse services">
+		{flagshipApps.map((app) => (
+			<li class="service-row">
+				<a href={app.url} target="_blank" rel="noopener noreferrer" class="service-link">
+					<span class="service-left">
+						<span class={`service-dot ${dotClass}`} aria-hidden="true"></span>
+						<span class="service-name">{app.name}</span>
+					</span>
+					<span class="service-role">{app.role}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+
+	<div class="tile-footer-row">
+		<a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer" class="tile-link">
+			Open sYntinel Live Globe <span aria-hidden="true">↗</span>
+		</a>
+	</div>
+</div>
