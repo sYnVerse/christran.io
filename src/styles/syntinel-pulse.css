@@ -3,6 +3,55 @@
 	flex-direction: column;
 	gap: 0.95rem;
 	height: 100%;
+	width: 100%;
+}
+
+.pulse-island-content .tile-eyebrow-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	width: 100%;
+}
+
+.pulse-island-content .tile-eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	font-size: 0.72rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	color: rgb(var(--gray));
+}
+
+.pulse-island-content .tile-footer-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	width: 100%;
+	margin-top: auto;
+	padding-top: 0.35rem;
+	border-top: 1px solid rgba(123, 158, 255, 0.08);
+}
+
+.pulse-island-content .tile-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--accent);
+	text-decoration: none;
+	transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.pulse-island-content .tile-link:hover {
+	color: #67e8f9;
+	transform: translateX(2px);
 }
 
 .pulse-beacon {
@@ -16,6 +65,10 @@
 	background: #34d399;
 	box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
 	animation: beacon-pulse 2s ease-in-out infinite;
+}
+.pulse-beacon.is-advisories {
+	background: #22d3ee;
+	box-shadow: 0 0 10px rgba(34, 211, 238, 0.75);
 }
 .pulse-beacon.is-degraded {
 	background: #fbbf24;
@@ -51,6 +104,11 @@
 	background: rgba(52, 211, 153, 0.12);
 	color: #6ee7b7;
 	border-color: rgba(52, 211, 153, 0.3);
+}
+.telemetry-mode.is-advisories {
+	background: rgba(34, 211, 238, 0.12);
+	color: #67e8f9;
+	border-color: rgba(34, 211, 238, 0.3);
 }
 .telemetry-mode.is-degraded {
 	background: rgba(251, 191, 36, 0.12);
@@ -93,6 +151,9 @@
 }
 .metric-warn.is-clear {
 	color: #34d399;
+}
+.metric-warn.is-advisory {
+	color: #67e8f9;
 }
 .metric-label {
 	font-size: 0.66rem;
@@ -178,10 +239,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.service-link {
+	.service-link,
+	.pulse-island-content .tile-link {
 		transition: none !important;
 	}
-	.pulse-beacon.is-live {
+	.pulse-island-content .tile-link:hover {
+		transform: none !important;
+	}
+	.pulse-beacon.is-live,
+	.pulse-beacon.is-advisories {
 		animation: none !important;
 	}
 }

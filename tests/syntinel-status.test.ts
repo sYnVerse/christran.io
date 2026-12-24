@@ -34,6 +34,7 @@ describe('syntinel-status (#93)', () => {
 		const first = await fetchSyntinelStatus({ cache, fetchImpl, cacheTtlSeconds: 45 });
 		expect(first.state).toBe('healthy');
 		expect(first.badgeLabel).toBe('Live Feed');
+		expect(first.stackHealthy).toBe(true);
 		expect(first.cached).toBe(false);
 		expect(first.totalServices).toBe(2);
 		expect(first.operationalCount).toBe(2);
@@ -48,29 +49,84 @@ describe('syntinel-status (#93)', () => {
 		// Second call hits edge cache without calling fetch again
 		const second = await fetchSyntinelStatus({ cache, fetchImpl, cacheTtlSeconds: 45 });
 		expect(second.state).toBe('healthy');
+		expect(second.stackHealthy).toBe(true);
 		expect(second.cached).toBe(true);
 		expect(second.statusNote).toContain('edge cached');
 		expect(fetchImpl).toHaveBeenCalledTimes(1);
 	});
 
-	it('returns degraded snapshot when incidents are active', async () => {
+	it('returns advisories state (stack healthy) when only external/IODA incidents are active', async () => {
 		const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
 			new Response(
 				JSON.stringify([
 					{ id: '1', title: 'Cloudflare', status: 'up', latencyMs: 40 },
 					{ id: '2', title: 'Linear', status: 'degraded', latencyMs: 180 },
-					{ id: '3', title: 'Discord', status: 'down', latencyMs: 500 },
+					{ id: '3', title: 'IODA BGP Advisory (Region)', status: 'down', latencyMs: 500 },
 				]),
 				{ status: 200 },
 			),
 		);
 
 		const result = await fetchSyntinelStatus({ cache: null, fetchImpl });
-		expect(result.state).toBe('degraded');
-		expect(result.badgeLabel).toBe('Degraded');
+		expect(result.state).toBe('advisories');
+		expect(result.badgeLabel).toBe('2 Advisories');
+		expect(result.stackHealthy).toBe(true);
 		expect(result.activeIncidents).toBe(2);
-		expect(result.statusNote).toContain('2 active global advisories');
+		expect(result.statusNote).toContain('sYnVerse stack operational');
+		expect(result.statusNote).toContain('2 global advisories tracked');
 		expect(result.statusNote).toContain('Linear');
+	});
+
+	it('uses singular Advisory label when exactly one external advisory is active', async () => {
+		const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(
+				JSON.stringify([
+					{ id: '1', title: 'Cloudflare', status: 'up', latencyMs: 35 },
+					{ id: '2', title: 'Discord', status: 'degraded', latencyMs: 120 },
+				]),
+				{ status: 200 },
+			),
+		);
+
+		const result = await fetchSyntinelStatus({ cache: null, fetchImpl });
+		expect(result.state).toBe('advisories');
+		expect(result.badgeLabel).toBe('1 Advisory');
+		expect(result.stackHealthy).toBe(true);
+		expect(result.statusNote).toContain('1 global advisory tracked');
+	});
+
+	it('returns degraded state when Cloudflare or a sYnVerse service is impacted', async () => {
+		const cfFetch = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(
+				JSON.stringify([
+					{ id: '1', title: 'Cloudflare Workers', status: 'degraded', latencyMs: 190 },
+					{ id: '2', title: 'IODA BGP Advisory', status: 'down', latencyMs: 420 },
+				]),
+				{ status: 200 },
+			),
+		);
+
+		const cfResult = await fetchSyntinelStatus({ cache: null, fetchImpl: cfFetch });
+		expect(cfResult.state).toBe('degraded');
+		expect(cfResult.badgeLabel).toBe('Degraded');
+		expect(cfResult.stackHealthy).toBe(false);
+		expect(cfResult.activeIncidents).toBe(2);
+		expect(cfResult.statusNote).toContain('Core stack impact: Cloudflare Workers (+1 global)');
+
+		const synxFetch = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(
+				JSON.stringify([
+					{ id: 'synx-prod', title: 'sYnX API', service: 'synx', status: 'down', latencyMs: 0 },
+				]),
+				{ status: 200 },
+			),
+		);
+
+		const synxResult = await fetchSyntinelStatus({ cache: null, fetchImpl: synxFetch });
+		expect(synxResult.state).toBe('degraded');
+		expect(synxResult.badgeLabel).toBe('Degraded');
+		expect(synxResult.stackHealthy).toBe(false);
+		expect(synxResult.statusNote).toContain('Core stack impact: sYnX API');
 	});
 
 	it('falls back gracefully on non-OK HTTP status and does not poison cache', async () => {
@@ -80,6 +136,7 @@ describe('syntinel-status (#93)', () => {
 		const result = await fetchSyntinelStatus({ cache, fetchImpl });
 		expect(result.state).toBe('unavailable');
 		expect(result.badgeLabel).toBe('Static Snapshot');
+		expect(result.stackHealthy).toBeNull();
 		expect(result.statusNote).toContain('HTTP 502');
 		expect(cache.store.size).toBe(0);
 	});
@@ -89,6 +146,7 @@ describe('syntinel-status (#93)', () => {
 
 		const result = await fetchSyntinelStatus({ cache: null, fetchImpl });
 		expect(result.state).toBe('unavailable');
+		expect(result.stackHealthy).toBeNull();
 		expect(result.statusNote).toContain('unexpected payload');
 	});
 
@@ -99,6 +157,7 @@ describe('syntinel-status (#93)', () => {
 
 		const result = await fetchSyntinelStatus({ cache: null, fetchImpl, timeoutMs: 200 });
 		expect(result.state).toBe('unavailable');
+		expect(result.stackHealthy).toBeNull();
 		expect(result.statusNote).toContain('timed out');
 	});
 
@@ -107,12 +166,15 @@ describe('syntinel-status (#93)', () => {
 
 		const result = await fetchSyntinelStatus({ cache: null, fetchImpl });
 		expect(result.state).toBe('unavailable');
+		expect(result.stackHealthy).toBeNull();
 		expect(result.statusNote).toContain('unreachable');
 	});
 
-	it('uses SyntinelPulseIsland server:defer in BentoGrid without client-side CORS fetch', () => {
+	it('uses SyntinelPulseIsland server:defer in BentoGrid and scopes island CSS', () => {
 		const bento = fs.readFileSync(path.resolve('src/components/home/BentoGrid.astro'), 'utf-8');
 		const island = fs.readFileSync(path.resolve('src/components/home/SyntinelPulseIsland.astro'), 'utf-8');
+		const pulseCss = fs.readFileSync(path.resolve('src/styles/syntinel-pulse.css'), 'utf-8');
+		const edgeCss = fs.readFileSync(path.resolve('src/styles/edge-telemetry.css'), 'utf-8');
 
 		expect(bento).toContain('<SyntinelPulseIsland server:defer');
 		expect(bento).toContain('slot="fallback"');
@@ -120,6 +182,13 @@ describe('syntinel-status (#93)', () => {
 		expect(bento).not.toContain('syntinel.christran.io/api/outages');
 		expect(bento).not.toContain('\r\n');
 		expect(island).toContain('fetchSyntinelStatus');
+		expect(island).toContain("status.state === 'healthy' || status.state === 'advisories'");
 		expect(island).not.toContain('\r\n');
+		expect(pulseCss).toContain('.pulse-island-content .tile-eyebrow-row');
+		expect(pulseCss).toContain('.pulse-island-content .tile-footer-row');
+		expect(pulseCss).toContain('.pulse-island-content .tile-link');
+		expect(edgeCss).toContain('.edge-telemetry-content .tile-eyebrow-row');
+		expect(edgeCss).toContain('.edge-telemetry-content .tile-footer-row');
+		expect(edgeCss).toContain('.edge-telemetry-content .tile-link');
 	});
 });
