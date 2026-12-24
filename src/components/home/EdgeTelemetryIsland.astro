@@ -1,0 +1,64 @@
+---
+import '../../styles/edge-telemetry.css';
+import { extractEdgeTelemetry, type CfRequestLike } from '../../lib/edge-telemetry';
+
+const requestWithCf = Astro.request as Request & { cf?: CfRequestLike };
+const telemetry = extractEdgeTelemetry(requestWithCf.cf, Astro.request.headers);
+
+const popValue = telemetry.colo
+	? telemetry.country
+		? `${telemetry.colo} · ${telemetry.country}`
+		: telemetry.colo
+	: '—';
+
+const networkPrimary = telemetry.asn ?? '—';
+const networkSecondary = telemetry.isp ?? 'Network / ISP unavailable';
+
+const transportPrimary = telemetry.httpProtocol ?? '—';
+const transportSecondary = telemetry.tlsVersion ?? 'TLS unavailable';
+
+const ipFamilyValue = telemetry.ipVersion ?? '—';
+---
+
+<div class="edge-telemetry-content" data-edge-mode={telemetry.available ? (telemetry.isPartial ? 'partial' : 'live') : 'unavailable'}>
+	<div class="tile-eyebrow-row">
+		<span class="tile-eyebrow">
+			<span
+				class={`edge-beacon ${telemetry.available ? (telemetry.isPartial ? 'is-partial' : 'is-live') : 'is-fallback'}`}
+				aria-hidden="true"
+			></span>
+			Edge Network Telemetry
+		</span>
+		<span class={`edge-mode-badge ${telemetry.available ? (telemetry.isPartial ? 'is-partial' : 'is-live') : 'is-fallback'}`}>
+			{telemetry.modeLabel}
+		</span>
+	</div>
+
+	<div class="edge-metrics-grid" role="list" aria-label="Your Cloudflare edge connection details">
+		<div class="edge-metric-card" role="listitem">
+			<span class="edge-metric-label">Cloudflare PoP</span>
+			<span class="edge-metric-value">{popValue}</span>
+			<span class="edge-metric-sub">{telemetry.colo ? 'Nearest edge data center' : 'Not exposed locally'}</span>
+		</div>
+
+		<div class="edge-metric-card" role="listitem">
+			<span class="edge-metric-label">ASN / Provider</span>
+			<span class="edge-metric-value">{networkPrimary}</span>
+			<span class="edge-metric-sub" title={telemetry.isp ?? undefined}>{networkSecondary}</span>
+		</div>
+
+		<div class="edge-metric-card" role="listitem">
+			<span class="edge-metric-label">Protocol &amp; TLS</span>
+			<span class="edge-metric-value">{transportPrimary}</span>
+			<span class="edge-metric-sub">{transportSecondary}</span>
+		</div>
+
+		<div class="edge-metric-card" role="listitem">
+			<span class="edge-metric-label">IP Family</span>
+			<span class="edge-metric-value">{ipFamilyValue}</span>
+			<span class="edge-metric-sub">{telemetry.ipVersion ? 'Classified in memory only' : 'Dual-stack edge'}</span>
+		</div>
+	</div>
+
+	<p class="edge-privacy-note">{telemetry.note}</p>
+</div>
