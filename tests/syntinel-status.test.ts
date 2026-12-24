@@ -95,34 +95,54 @@ describe('syntinel-status (#93)', () => {
 		expect(result.statusNote).toContain('1 global advisory tracked');
 	});
 
-	it('returns degraded state when Cloudflare or a sYnVerse service is impacted', async () => {
-		const cfFetch = vi.fn<typeof fetch>().mockResolvedValue(
+	it('treats Cloudflare degraded as advisories (stack healthy) while keeping apps green', async () => {
+		const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
 			new Response(
 				JSON.stringify([
-					{ id: '1', title: 'Cloudflare Workers', status: 'degraded', latencyMs: 190 },
+					{ id: '1', title: 'Cloudflare', status: 'degraded', latencyMs: 65 },
+					{ id: '2', title: 'GitHub', status: 'operational', latencyMs: 45 },
+				]),
+				{ status: 200 },
+			),
+		);
+
+		const result = await fetchSyntinelStatus({ cache: null, fetchImpl });
+		expect(result.state).toBe('advisories');
+		expect(result.badgeLabel).toBe('1 Advisory');
+		expect(result.stackHealthy).toBe(true);
+		expect(result.activeIncidents).toBe(1);
+		expect(result.statusNote).toContain('sYnVerse stack operational');
+		expect(result.statusNote).toContain('Cloudflare');
+	});
+
+	it('returns degraded state when Cloudflare is down or a sYnVerse service is degraded/down', async () => {
+		const cfDownFetch = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(
+				JSON.stringify([
+					{ id: '1', title: 'Cloudflare Workers', status: 'down', latencyMs: 190 },
 					{ id: '2', title: 'IODA BGP Advisory', status: 'down', latencyMs: 420 },
 				]),
 				{ status: 200 },
 			),
 		);
 
-		const cfResult = await fetchSyntinelStatus({ cache: null, fetchImpl: cfFetch });
-		expect(cfResult.state).toBe('degraded');
-		expect(cfResult.badgeLabel).toBe('Degraded');
-		expect(cfResult.stackHealthy).toBe(false);
-		expect(cfResult.activeIncidents).toBe(2);
-		expect(cfResult.statusNote).toContain('Core stack impact: Cloudflare Workers (+1 global)');
+		const cfDownResult = await fetchSyntinelStatus({ cache: null, fetchImpl: cfDownFetch });
+		expect(cfDownResult.state).toBe('degraded');
+		expect(cfDownResult.badgeLabel).toBe('Degraded');
+		expect(cfDownResult.stackHealthy).toBe(false);
+		expect(cfDownResult.activeIncidents).toBe(2);
+		expect(cfDownResult.statusNote).toContain('Core stack impact: Cloudflare Workers (+1 global)');
 
-		const synxFetch = vi.fn<typeof fetch>().mockResolvedValue(
+		const synxDegradedFetch = vi.fn<typeof fetch>().mockResolvedValue(
 			new Response(
 				JSON.stringify([
-					{ id: 'synx-prod', title: 'sYnX API', service: 'synx', status: 'down', latencyMs: 0 },
+					{ id: 'synx-prod', title: 'sYnX API', service: 'synx', status: 'degraded', latencyMs: 180 },
 				]),
 				{ status: 200 },
 			),
 		);
 
-		const synxResult = await fetchSyntinelStatus({ cache: null, fetchImpl: synxFetch });
+		const synxResult = await fetchSyntinelStatus({ cache: null, fetchImpl: synxDegradedFetch });
 		expect(synxResult.state).toBe('degraded');
 		expect(synxResult.badgeLabel).toBe('Degraded');
 		expect(synxResult.stackHealthy).toBe(false);
