@@ -1,0 +1,163 @@
+.homelab-status-card {
+	margin: 1.5rem 0 2rem;
+	padding: 1.15rem 1.3rem;
+	border-radius: 14px;
+	background: rgba(13, 19, 38, 0.72);
+	backdrop-filter: blur(14px);
+	-webkit-backdrop-filter: blur(14px);
+	border: 1px solid rgba(123, 158, 255, 0.18);
+	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+}
+
+.homelab-status-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+}
+
+.homelab-status-title-row {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.76rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.09em;
+	color: rgb(var(--gray));
+}
+
+.homelab-pulse-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #64748b;
+}
+
+.homelab-pulse-dot.is-online {
+	background: #34d399;
+	box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+	animation: homelab-dot-pulse 2.2s ease-in-out infinite;
+}
+
+.homelab-pulse-dot.is-stale {
+	background: #fbbf24;
+	box-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+}
+
+.homelab-pulse-dot.is-offline {
+	background: #7b9eff;
+	box-shadow: 0 0 8px rgba(123, 158, 255, 0.55);
+}
+
+@keyframes homelab-dot-pulse {
+	0%, 100% {
+		transform: scale(1);
+		opacity: 1;
+	}
+	50% {
+		transform: scale(1.22);
+		opacity: 0.7;
+	}
+}
+
+.homelab-status-meta {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	flex-wrap: wrap;
+}
+
+.homelab-badge {
+	font-size: 0.68rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	padding: 0.16rem 0.55rem;
+	border-radius: 9999px;
+	border: 1px solid rgba(148, 163, 184, 0.25);
+	background: rgba(148, 163, 184, 0.12);
+	color: #cbd5e1;
+}
+
+.homelab-badge.is-online {
+	background: rgba(52, 211, 153, 0.12);
+	border-color: rgba(52, 211, 153, 0.35);
+	color: #6ee7b7;
+}
+
+.homelab-badge.is-stale {
+	background: rgba(251, 191, 36, 0.12);
+	border-color: rgba(251, 191, 36, 0.35);
+	color: #fde68a;
+}
+
+.homelab-badge.is-offline {
+	background: rgba(123, 158, 255, 0.12);
+	border-color: rgba(123, 158, 255, 0.3);
+	color: #a5b4fc;
+}
+
+.homelab-updated {
+	font-size: 0.74rem;
+	color: rgb(var(--gray));
+	font-variant-numeric: tabular-nums;
+}
+
+.homelab-metrics {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0.65rem;
+}
+
+.homelab-metric {
+	display: flex;
+	flex-direction: column;
+	gap: 0.12rem;
+	padding: 0.7rem 0.85rem;
+	border-radius: 10px;
+	background: rgba(8, 12, 26, 0.62);
+	border: 1px solid rgba(123, 158, 255, 0.12);
+}
+
+.homelab-metric-label {
+	font-size: 0.65rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: rgb(var(--gray));
+}
+
+.homelab-metric-value {
+	font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+	font-size: 0.98rem;
+	font-weight: 700;
+	color: #f8fafc;
+	font-variant-numeric: tabular-nums;
+}
+
+.homelab-metric-sub {
+	font-size: 0.7rem;
+	color: rgb(var(--gray));
+}
+
+.homelab-status-note {
+	margin: 0;
+	font-size: 0.74rem;
+	color: rgb(var(--gray));
+}
+
+@media (max-width: 720px) {
+	.homelab-metrics {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.homelab-pulse-dot.is-online {
+		animation: none !important;
+	}
+}

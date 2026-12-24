@@ -1,0 +1,80 @@
+---
+import '../styles/homelab-status.css';
+import { getWorkerEnv } from '../lib/cf-env';
+import { readHomelabStatus } from '../lib/homelab-telemetry';
+
+const env = await getWorkerEnv();
+const status = await readHomelabStatus(env.DB);
+
+const stateLabel =
+	status.state === 'online'
+		? 'Online'
+		: status.state === 'stale'
+			? 'Stale'
+			: 'Offline';
+
+const cpuText = status.aggregateCpuPercent !== null ? `${status.aggregateCpuPercent}%` : '—';
+const ramText =
+	status.ramUsedGiB !== null && status.ramTotalGiB !== null
+		? `${status.ramUsedGiB} / ${status.ramTotalGiB} GiB`
+		: '—';
+const zfsText = status.zfsHealth ?? '—';
+const workloadText =
+	status.runningVms !== null && status.runningLxcs !== null
+		? `${status.runningVms} VM · ${status.runningLxcs} LXC`
+		: '—';
+const zfsTone =
+	status.zfsHealth === 'ONLINE'
+		? 'is-online'
+		: status.zfsHealth === 'DEGRADED' || status.zfsHealth === 'FAULTED'
+			? 'is-stale'
+			: 'is-offline';
+---
+
+<section
+	class="homelab-status-card"
+	data-homelab-status={status.state}
+	aria-label="Live sanitized Proxmox cluster status"
+>
+	<div class="homelab-status-top">
+		<span class="homelab-status-title-row">
+			<span class={`homelab-pulse-dot is-${status.state}`} aria-hidden="true"></span>
+			Cluster Telemetry &middot; proxmox-cluster
+		</span>
+		<div class="homelab-status-meta">
+			<span class={`homelab-badge is-${status.state}`}>{stateLabel}</span>
+			<span class="homelab-updated">{status.updatedAgo}</span>
+		</div>
+	</div>
+
+	<div class="homelab-metrics" role="list">
+		<div class="homelab-metric" role="listitem">
+			<span class="homelab-metric-label">Aggregate CPU</span>
+			<span class="homelab-metric-value">{cpuText}</span>
+			<span class="homelab-metric-sub">{status.nodesOnline}/{status.nodesTotal} nodes reporting</span>
+		</div>
+		<div class="homelab-metric" role="listitem">
+			<span class="homelab-metric-label">Cluster RAM</span>
+			<span class="homelab-metric-value">{ramText}</span>
+			<span class="homelab-metric-sub">host-01 + server</span>
+		</div>
+		<div class="homelab-metric" role="listitem">
+			<span class="homelab-metric-label">ZFS Pool</span>
+			<span class="homelab-metric-value">
+				<span class={`homelab-badge ${zfsTone}`}>{zfsText}</span>
+			</span>
+			<span class="homelab-metric-sub">host-01 storage</span>
+		</div>
+		<div class="homelab-metric" role="listitem">
+			<span class="homelab-metric-label">Workloads</span>
+			<span class="homelab-metric-value">{workloadText}</span>
+			<span class="homelab-metric-sub">Active guests</span>
+		</div>
+	</div>
+
+	<p class="homelab-status-note">
+		{status.state === 'offline'
+			? 'Live cluster heartbeat is currently unavailable or expired (24h TTL). Static inventory specs below remain accurate.'
+			: 'Sanitized aggregate metrics pushed via authenticated heartbeat to Cloudflare D1 (no internal IPs or hostnames exposed).'}
+	</p>
+</section>
