@@ -1,9 +1,11 @@
-import { parseSyntinelOutages } from './home-helpers';
+import { parseSyntinelOutages, type SyntinelOutageEntry } from './home-helpers';
 
 export const SYNTINEL_API_URL = 'https://syntinel.christran.io/api/outages';
 export const SYNTINEL_CACHE_KEY_URL = 'https://christran.io/__edge-cache/syntinel-outages';
 export const DEFAULT_CACHE_TTL_SECONDS = 45;
 export const DEFAULT_TIMEOUT_MS = 4000;
+
+const CORE_STACK_PATTERN = /(?:^|[^a-z0-9])(cloudflare|syntinel|synx|synapse|syntools|christran)(?:$|[^a-z0-9])/i;
 
 export interface CacheLike {
 	match(request: Request | string): Promise<Response | undefined>;
@@ -11,8 +13,9 @@ export interface CacheLike {
 }
 
 export interface SyntinelStatusSnapshot {
-	state: 'healthy' | 'degraded' | 'unavailable';
-	badgeLabel: 'Live Feed' | 'Degraded' | 'Static Snapshot';
+	state: 'healthy' | 'advisories' | 'degraded' | 'unavailable';
+	badgeLabel: 'Live Feed' | `${number} Advisory` | `${number} Advisories` | 'Degraded' | 'Static Snapshot';
+	stackHealthy: boolean | null;
 	cached: boolean;
 	totalServices: number | null;
 	operationalCount: number | null;
@@ -41,6 +44,34 @@ function resolveDefaultCache(): CacheLike | null {
 	}
 }
 
+function isImpactedStatus(status: string): boolean {
+	const normalized = status.toLowerCase().trim();
+	if (!normalized) return false;
+	return normalized !== 'up' && normalized !== 'operational' && normalized !== 'ok';
+}
+
+function isCoreStackEntry(entry: SyntinelOutageEntry): boolean {
+	const haystack = [entry.id, entry.service, entry.title]
+		.filter((val): val is string => typeof val === 'string' && val.trim().length > 0)
+		.join(' ');
+	if (!haystack) return false;
+	return CORE_STACK_PATTERN.test(haystack);
+}
+
+function findImpactedCoreEntries(payload: unknown): SyntinelOutageEntry[] {
+	if (!Array.isArray(payload)) return [];
+	const impacted: SyntinelOutageEntry[] = [];
+	for (const raw of payload) {
+		if (!raw || typeof raw !== 'object') continue;
+		const entry = raw as SyntinelOutageEntry;
+		if (typeof entry.status !== 'string' || !isImpactedStatus(entry.status)) continue;
+		if (isCoreStackEntry(entry)) {
+			impacted.push(entry);
+		}
+	}
+	return impacted;
+}
+
 function buildSnapshotFromPayload(
 	payload: unknown,
 	latencyMs: number | null,
@@ -55,16 +86,41 @@ function buildSnapshotFromPayload(
 	const cacheSuffix = cached ? ' (edge cached)' : '';
 
 	if (summary.activeIncidents > 0) {
+		const impactedCore = findImpactedCoreEntries(payload);
+
+		if (impactedCore.length > 0) {
+			const coreTitles = impactedCore
+				.map((entry) => (typeof entry.title === 'string' && entry.title.trim() ? entry.title.trim() : entry.service?.trim() ?? ''))
+				.filter(Boolean);
+			const top = (coreTitles.length > 0 ? coreTitles : summary.incidentTitles).slice(0, 2).join(', ');
+			const otherCount = Math.max(0, summary.activeIncidents - impactedCore.length);
+			const otherSuffix = otherCount > 0 ? ` (+${otherCount} global)` : '';
+			return {
+				state: 'degraded',
+				badgeLabel: 'Degraded',
+				stackHealthy: false,
+				cached,
+				totalServices: summary.totalServices,
+				operationalCount: summary.operationalCount,
+				activeIncidents: summary.activeIncidents,
+				avgLatencyMs: effectiveLatency,
+				statusNote: `Core stack impact: ${top || 'hosting service'}${otherSuffix}${latencySuffix}${cacheSuffix}`,
+				fetchedAt,
+			};
+		}
+
 		const top = summary.incidentTitles.slice(0, 2).join(', ');
+		const advisoryWord = summary.activeIncidents === 1 ? 'advisory' : 'advisories';
 		return {
-			state: 'degraded',
-			badgeLabel: 'Degraded',
+			state: 'advisories',
+			badgeLabel: summary.activeIncidents === 1 ? '1 Advisory' : `${summary.activeIncidents} Advisories`,
+			stackHealthy: true,
 			cached,
 			totalServices: summary.totalServices,
 			operationalCount: summary.operationalCount,
 			activeIncidents: summary.activeIncidents,
 			avgLatencyMs: effectiveLatency,
-			statusNote: `${summary.activeIncidents} active global ${summary.activeIncidents === 1 ? 'advisory' : 'advisories'}${top ? ` (${top})` : ''}${latencySuffix}${cacheSuffix}`,
+			statusNote: `sYnVerse stack operational · ${summary.activeIncidents} global ${advisoryWord} tracked${top ? ` (${top})` : ''}${latencySuffix}${cacheSuffix}`,
 			fetchedAt,
 		};
 	}
@@ -72,6 +128,7 @@ function buildSnapshotFromPayload(
 	return {
 		state: 'healthy',
 		badgeLabel: 'Live Feed',
+		stackHealthy: true,
 		cached,
 		totalServices: summary.totalServices,
 		operationalCount: summary.operationalCount,
@@ -86,6 +143,7 @@ function buildUnavailableSnapshot(reason: string, fetchedAt: string): SyntinelSt
 	return {
 		state: 'unavailable',
 		badgeLabel: 'Static Snapshot',
+		stackHealthy: null,
 		cached: false,
 		totalServices: null,
 		operationalCount: null,

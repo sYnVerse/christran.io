@@ -22,23 +22,34 @@ const status = await fetchSyntinelStatus({ waitUntil });
 const beaconClass =
 	status.state === 'healthy'
 		? 'is-live'
-		: status.state === 'degraded'
-			? 'is-live is-degraded'
-			: 'is-fallback';
+		: status.state === 'advisories'
+			? 'is-live is-advisories'
+			: status.state === 'degraded'
+				? 'is-live is-degraded'
+				: 'is-fallback';
 
 const badgeClass =
 	status.state === 'healthy'
 		? 'is-live'
-		: status.state === 'degraded'
-			? 'is-degraded'
-			: 'is-fallback';
+		: status.state === 'advisories'
+			? 'is-advisories'
+			: status.state === 'degraded'
+				? 'is-degraded'
+				: 'is-fallback';
 
 const dotClass =
-	status.state === 'healthy'
+	status.state === 'healthy' || status.state === 'advisories'
 		? 'is-online'
 		: status.state === 'degraded'
 			? 'is-degraded'
 			: 'is-fallback';
+
+const incidentValueClass =
+	status.activeIncidents === 0
+		? 'is-clear'
+		: status.state === 'advisories'
+			? 'is-advisory'
+			: '';
 ---
 
 <div class="pulse-island-content" data-pulse-state={status.state} data-pulse-cached={String(status.cached)}>
@@ -60,10 +71,10 @@ const dotClass =
 			<span class="metric-label">Operational</span>
 		</div>
 		<div class="pulse-metric">
-			<span class={`metric-value metric-warn ${status.activeIncidents === 0 ? 'is-clear' : ''}`}>
+			<span class={`metric-value metric-warn ${incidentValueClass}`}>
 				{status.activeIncidents !== null ? status.activeIncidents : '—'}
 			</span>
-			<span class="metric-label">Incidents</span>
+			<span class="metric-label">{status.state === 'advisories' ? 'Advisories' : 'Incidents'}</span>
 		</div>
 	</div>
 	<p class="pulse-status-note">{status.statusNote}</p>
