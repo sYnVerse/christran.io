@@ -5,7 +5,9 @@ export const SYNTINEL_CACHE_KEY_URL = 'https://christran.io/__edge-cache/syntine
 export const DEFAULT_CACHE_TTL_SECONDS = 45;
 export const DEFAULT_TIMEOUT_MS = 4000;
 
-const CORE_STACK_PATTERN = /(?:^|[^a-z0-9])(cloudflare|syntinel|synx|synapse|syntools|christran)(?:$|[^a-z0-9])/i;
+const SYNVERSE_SERVICE_PATTERN = /(?:^|[^a-z0-9])(syntinel|synx|synapse|syntools|christran)(?:$|[^a-z0-9])/i;
+const CLOUDFLARE_PATTERN = /(?:^|[^a-z0-9])cloudflare(?:$|[^a-z0-9])/i;
+const SEVERE_STATUSES = new Set(['down', 'outage', 'major', 'critical']);
 
 export interface CacheLike {
 	match(request: Request | string): Promise<Response | undefined>;
@@ -50,12 +52,32 @@ function isImpactedStatus(status: string): boolean {
 	return normalized !== 'up' && normalized !== 'operational' && normalized !== 'ok';
 }
 
-function isCoreStackEntry(entry: SyntinelOutageEntry): boolean {
-	const haystack = [entry.id, entry.service, entry.title]
+function isSevereStatus(status: string): boolean {
+	return SEVERE_STATUSES.has(status.toLowerCase().trim());
+}
+
+function entryHaystack(entry: SyntinelOutageEntry): string {
+	return [entry.id, entry.service, entry.title]
 		.filter((val): val is string => typeof val === 'string' && val.trim().length > 0)
 		.join(' ');
+}
+
+function isCoreStackImpact(entry: SyntinelOutageEntry, status: string): boolean {
+	const haystack = entryHaystack(entry);
 	if (!haystack) return false;
-	return CORE_STACK_PATTERN.test(haystack);
+
+	// Any non-operational status on a sYnVerse-owned service is a core stack impact.
+	if (SYNVERSE_SERVICE_PATTERN.test(haystack)) {
+		return true;
+	}
+
+	// Cloudflare's global Statuspage frequently reports minor/degraded for WARP or regional
+	// PoP maintenance while Workers HTTP serving remains healthy; only escalate severe outages.
+	if (CLOUDFLARE_PATTERN.test(haystack) && isSevereStatus(status)) {
+		return true;
+	}
+
+	return false;
 }
 
 function findImpactedCoreEntries(payload: unknown): SyntinelOutageEntry[] {
@@ -65,7 +87,7 @@ function findImpactedCoreEntries(payload: unknown): SyntinelOutageEntry[] {
 		if (!raw || typeof raw !== 'object') continue;
 		const entry = raw as SyntinelOutageEntry;
 		if (typeof entry.status !== 'string' || !isImpactedStatus(entry.status)) continue;
-		if (isCoreStackEntry(entry)) {
+		if (isCoreStackImpact(entry, entry.status)) {
 			impacted.push(entry);
 		}
 	}
