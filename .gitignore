@@ -36,6 +36,7 @@ credentials.json
 
 # backups / dumps (should never be committed)
 *.sql
+!migrations/*.sql
 *.dump
 *.bak
 *.tmp

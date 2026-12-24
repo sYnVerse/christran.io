@@ -16,6 +16,9 @@ export default defineConfig({
       CF_VERSION_METADATA: bindings.versionMetadata(),
       SENTRY_ENVIRONMENT: bindings.text("production"),
       SESSION: bindings.kv({ id: "397d9c376cb94bff8e14c260cf11d9fa" }),
+      // Shared D1 database (Free tier: 100k row writes/day, 5M row reads/day)
+      // reused by blog reactions (#95) and homelab cluster telemetry (#109).
+      DB: bindings.d1({ name: "christran-site" }),
     },
     observability: {
       enabled: true,
