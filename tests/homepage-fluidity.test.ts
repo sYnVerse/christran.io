@@ -139,10 +139,13 @@ describe('homepage glowing pill CTAs', () => {
       /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.view-all-wrapper:hover[\s\S]*?\.view-all-wrapper:active[\s\S]*?transform:\s*none\s*!important/,
     );
     expect(indexAstro).toMatch(
-      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.cmd-chip:hover[\s\S]*?\.hero-pill-primary:hover[\s\S]*?\.hero-pill-glass:hover[\s\S]*?transform:\s*none\s*!important/,
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.scroll-nav-line::after[\s\S]*?\.mouse-wheel-mini[\s\S]*?\.chevron-mini[\s\S]*?animation:\s*none\s*!important/,
     );
     expect(indexAstro).toMatch(
-      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.scroll-cue:hover[\s\S]*?transform:\s*translateX\(-50%\)\s*!important/,
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.cmd-chip:hover[\s\S]*?\.hero-pill-primary:hover[\s\S]*?\.hero-pill-glass:hover[\s\S]*?\.scroll-nav-dot\.active[\s\S]*?\.scroll-nav-dot:hover[\s\S]*?\.scroll-nav-dot:focus-visible[\s\S]*?transform:\s*none\s*!important/,
+    );
+    expect(indexAstro).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.scroll-nav-hint[\s\S]*?\.scroll-nav-hint\.is-visible[\s\S]*?transform:\s*translateX\(-50%\)\s*!important/,
     );
     expect(showcaseAstro).toMatch(
       /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.showcase-tab:hover[\s\S]*?\.panel-media:hover img[\s\S]*?\.action-primary:hover[\s\S]*?\.action-secondary:hover[\s\S]*?\.action-ghost:hover[\s\S]*?transform:\s*none\s*!important/,

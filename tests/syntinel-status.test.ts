@@ -1,0 +1,214 @@
+import { describe, it, expect, vi } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fetchSyntinelStatus, type CacheLike } from '../src/lib/syntinel-status';
+
+function createMockCache(): CacheLike & { store: Map<string, Response> } {
+	const store = new Map<string, Response>();
+	const keyOf = (req: Request | string) => (typeof req === 'string' ? req : req.url);
+	return {
+		store,
+		async match(req) {
+			const res = store.get(keyOf(req));
+			return res ? res.clone() : undefined;
+		},
+		async put(req, response) {
+			store.set(keyOf(req), response.clone());
+		},
+	};
+}
+
+describe('syntinel-status (#93)', () => {
+	it('returns healthy snapshot and populates edge cache on miss', async () => {
+		const cache = createMockCache();
+		const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(
+				JSON.stringify([
+					{ id: '1', title: 'Cloudflare', status: 'up', latencyMs: 42 },
+					{ id: '2', title: 'GitHub', status: 'operational', latencyMs: 58 },
+				]),
+				{ status: 200, headers: { 'Content-Type': 'application/json' } },
+			),
+		);
+
+		const first = await fetchSyntinelStatus({ cache, fetchImpl, cacheTtlSeconds: 45 });
+		expect(first.state).toBe('healthy');
+		expect(first.badgeLabel).toBe('Live Feed');
+		expect(first.stackHealthy).toBe(true);
+		expect(first.cached).toBe(false);
+		expect(first.totalServices).toBe(2);
+		expect(first.operationalCount).toBe(2);
+		expect(first.activeIncidents).toBe(0);
+		expect(first.avgLatencyMs).toBe(50);
+		expect(fetchImpl).toHaveBeenCalledTimes(1);
+		expect(cache.store.size).toBe(1);
+
+		const cachedEntry = [...cache.store.values()][0];
+		expect(cachedEntry.headers.get('Cache-Control')).toBe('public, max-age=45');
+
+		// Second call hits edge cache without calling fetch again
+		const second = await fetchSyntinelStatus({ cache, fetchImpl, cacheTtlSeconds: 45 });
+		expect(second.state).toBe('healthy');
+		expect(second.stackHealthy).toBe(true);
+		expect(second.cached).toBe(true);
+		expect(second.statusNote).toContain('edge cached');
+		expect(fetchImpl).toHaveBeenCalledTimes(1);
+	});
+
+	it('returns advisories state (stack healthy) when only external/IODA incidents are active', async () => {
+		const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(
+				JSON.stringify([
+					{ id: '1', title: 'Cloudflare', status: 'up', latencyMs: 40 },
+					{ id: '2', title: 'Linear', status: 'degraded', latencyMs: 180 },
+					{ id: '3', title: 'IODA BGP Advisory (Region)', status: 'down', latencyMs: 500 },
+				]),
+				{ status: 200 },
+			),
+		);
+
+		const result = await fetchSyntinelStatus({ cache: null, fetchImpl });
+		expect(result.state).toBe('advisories');
+		expect(result.badgeLabel).toBe('2 Advisories');
+		expect(result.stackHealthy).toBe(true);
+		expect(result.activeIncidents).toBe(2);
+		expect(result.statusNote).toContain('sYnVerse stack operational');
+		expect(result.statusNote).toContain('2 global advisories tracked');
+		expect(result.statusNote).toContain('Linear');
+	});
+
+	it('uses singular Advisory label when exactly one external advisory is active', async () => {
+		const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(
+				JSON.stringify([
+					{ id: '1', title: 'Cloudflare', status: 'up', latencyMs: 35 },
+					{ id: '2', title: 'Discord', status: 'degraded', latencyMs: 120 },
+				]),
+				{ status: 200 },
+			),
+		);
+
+		const result = await fetchSyntinelStatus({ cache: null, fetchImpl });
+		expect(result.state).toBe('advisories');
+		expect(result.badgeLabel).toBe('1 Advisory');
+		expect(result.stackHealthy).toBe(true);
+		expect(result.statusNote).toContain('1 global advisory tracked');
+	});
+
+	it('treats Cloudflare degraded as advisories (stack healthy) while keeping apps green', async () => {
+		const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(
+				JSON.stringify([
+					{ id: '1', title: 'Cloudflare', status: 'degraded', latencyMs: 65 },
+					{ id: '2', title: 'GitHub', status: 'operational', latencyMs: 45 },
+				]),
+				{ status: 200 },
+			),
+		);
+
+		const result = await fetchSyntinelStatus({ cache: null, fetchImpl });
+		expect(result.state).toBe('advisories');
+		expect(result.badgeLabel).toBe('1 Advisory');
+		expect(result.stackHealthy).toBe(true);
+		expect(result.activeIncidents).toBe(1);
+		expect(result.statusNote).toContain('sYnVerse stack operational');
+		expect(result.statusNote).toContain('Cloudflare');
+	});
+
+	it('returns degraded state when Cloudflare is down or a sYnVerse service is degraded/down', async () => {
+		const cfDownFetch = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(
+				JSON.stringify([
+					{ id: '1', title: 'Cloudflare Workers', status: 'down', latencyMs: 190 },
+					{ id: '2', title: 'IODA BGP Advisory', status: 'down', latencyMs: 420 },
+				]),
+				{ status: 200 },
+			),
+		);
+
+		const cfDownResult = await fetchSyntinelStatus({ cache: null, fetchImpl: cfDownFetch });
+		expect(cfDownResult.state).toBe('degraded');
+		expect(cfDownResult.badgeLabel).toBe('Degraded');
+		expect(cfDownResult.stackHealthy).toBe(false);
+		expect(cfDownResult.activeIncidents).toBe(2);
+		expect(cfDownResult.statusNote).toContain('Core stack impact: Cloudflare Workers (+1 global)');
+
+		const synxDegradedFetch = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(
+				JSON.stringify([
+					{ id: 'synx-prod', title: 'sYnX API', service: 'synx', status: 'degraded', latencyMs: 180 },
+				]),
+				{ status: 200 },
+			),
+		);
+
+		const synxResult = await fetchSyntinelStatus({ cache: null, fetchImpl: synxDegradedFetch });
+		expect(synxResult.state).toBe('degraded');
+		expect(synxResult.badgeLabel).toBe('Degraded');
+		expect(synxResult.stackHealthy).toBe(false);
+		expect(synxResult.statusNote).toContain('Core stack impact: sYnX API');
+	});
+
+	it('falls back gracefully on non-OK HTTP status and does not poison cache', async () => {
+		const cache = createMockCache();
+		const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(new Response('Bad Gateway', { status: 502 }));
+
+		const result = await fetchSyntinelStatus({ cache, fetchImpl });
+		expect(result.state).toBe('unavailable');
+		expect(result.badgeLabel).toBe('Static Snapshot');
+		expect(result.stackHealthy).toBeNull();
+		expect(result.statusNote).toContain('HTTP 502');
+		expect(cache.store.size).toBe(0);
+	});
+
+	it('falls back gracefully on invalid/non-array JSON payloads', async () => {
+		const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({ ok: false }), { status: 200 }));
+
+		const result = await fetchSyntinelStatus({ cache: null, fetchImpl });
+		expect(result.state).toBe('unavailable');
+		expect(result.stackHealthy).toBeNull();
+		expect(result.statusNote).toContain('unexpected payload');
+	});
+
+	it('falls back gracefully on request timeout (AbortError)', async () => {
+		const abortErr = new Error('The operation was aborted.');
+		abortErr.name = 'AbortError';
+		const fetchImpl = vi.fn<typeof fetch>().mockRejectedValue(abortErr);
+
+		const result = await fetchSyntinelStatus({ cache: null, fetchImpl, timeoutMs: 200 });
+		expect(result.state).toBe('unavailable');
+		expect(result.stackHealthy).toBeNull();
+		expect(result.statusNote).toContain('timed out');
+	});
+
+	it('falls back gracefully when sYntinel is unreachable', async () => {
+		const fetchImpl = vi.fn<typeof fetch>().mockRejectedValue(new TypeError('fetch failed'));
+
+		const result = await fetchSyntinelStatus({ cache: null, fetchImpl });
+		expect(result.state).toBe('unavailable');
+		expect(result.stackHealthy).toBeNull();
+		expect(result.statusNote).toContain('unreachable');
+	});
+
+	it('uses SyntinelPulseIsland server:defer in BentoGrid and scopes island CSS', () => {
+		const bento = fs.readFileSync(path.resolve('src/components/home/BentoGrid.astro'), 'utf-8');
+		const island = fs.readFileSync(path.resolve('src/components/home/SyntinelPulseIsland.astro'), 'utf-8');
+		const pulseCss = fs.readFileSync(path.resolve('src/styles/syntinel-pulse.css'), 'utf-8');
+		const edgeCss = fs.readFileSync(path.resolve('src/styles/edge-telemetry.css'), 'utf-8');
+
+		expect(bento).toContain('<SyntinelPulseIsland server:defer');
+		expect(bento).toContain('slot="fallback"');
+		expect(bento).toContain('https://syntinel.christran.io');
+		expect(bento).not.toContain('syntinel.christran.io/api/outages');
+		expect(bento).not.toContain('\r\n');
+		expect(island).toContain('fetchSyntinelStatus');
+		expect(island).toContain("status.state === 'healthy' || status.state === 'advisories'");
+		expect(island).not.toContain('\r\n');
+		expect(pulseCss).toContain('.pulse-island-content .tile-eyebrow-row');
+		expect(pulseCss).toContain('.pulse-island-content .tile-footer-row');
+		expect(pulseCss).toContain('.pulse-island-content .tile-link');
+		expect(edgeCss).toContain('.edge-telemetry-content .tile-eyebrow-row');
+		expect(edgeCss).toContain('.edge-telemetry-content .tile-footer-row');
+		expect(edgeCss).toContain('.edge-telemetry-content .tile-link');
+	});
+});

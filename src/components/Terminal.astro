@@ -8,10 +8,30 @@
 		</button>
 		<noscript>
 			<style>
-				#terminal-trigger, .terminal-trigger-btn {
+				#terminal-trigger, .terminal-trigger-btn, #terminal-widget {
 					display: none !important;
 				}
+				.terminal-noscript-links {
+					display: flex;
+					justify-content: center;
+					flex-wrap: wrap;
+					gap: 0.75rem 1.1rem;
+					padding: 0.75rem 1rem 1.5rem;
+					font-size: 0.82rem;
+					color: rgb(var(--gray));
+				}
+				.terminal-noscript-links a {
+					color: var(--accent);
+					text-decoration: underline;
+					text-underline-offset: 2px;
+				}
 			</style>
+			<nav class="terminal-noscript-links" aria-label="Static terminal navigation links">
+				<span>Interactive terminal requires JavaScript:</span>
+				<a href="/portfolio">Portfolio</a>
+				<a href="/resume">Resume</a>
+				<a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer">sYntinel Live Status</a>
+			</nav>
 		</noscript>
 
 		<section class="terminal-widget" id="terminal-widget" aria-label="Interactive terminal widget">
@@ -563,6 +583,8 @@
 			</style>
 
 		<script>
+			import { actions } from 'astro:actions';
+
 			let terminalListenersController: AbortController | null = null;
 
 			function initTerminal() {
@@ -698,8 +720,13 @@
 
 				const autocompleteCandidates = [
 					'whoami',
+					'whoami --net',
 					'ping syntinel',
 					'ping skills',
+					'dig christran.io',
+					'dig syntinel.christran.io',
+					'dig synx.christran.io',
+					'dig synid.christran.io',
 					'traceroute career',
 					'explore',
 					'shortestpath',
@@ -996,60 +1023,96 @@
 				}
 
 				const commands = {
-					whoami: function () {
+					whoami: function (args) {
+						const trimmedArgs = (args || '').trim().toLowerCase();
+						if (trimmedArgs === '--net' || trimmedArgs === '--asn' || trimmedArgs === '-n') {
+							const mode = trimmedArgs === '--asn' ? 'asn' : 'net';
+							return actions.terminalWhoamiNet({ mode }).then(function (response) {
+								if (response.error) {
+									const label = response.error.code === 'TOO_MANY_REQUESTS' ? 'RATE LIMIT' : 'ERROR';
+									return '__HTML__<span style="color:#fbbf24;">[' + label + ']</span> ' + escapeHtml(response.error.message || 'Unable to inspect edge metadata.');
+								}
+								const info = response.data;
+								if (!info || !info.available) {
+									return '__HTML__<b>whoami --net</b> — edge metadata unavailable<br>  ' + escapeHtml(info ? info.note : 'Cloudflare request.cf metadata is only available at the edge.');
+								}
+								const pop = escapeHtml((info.colo || '—') + (info.country ? ' (' + info.country + ')' : ''));
+								const net = escapeHtml((info.asn || '—') + (info.isp ? ' · ' + info.isp : ''));
+								const proto = escapeHtml((info.httpProtocol || '—') + ' · ' + (info.tlsVersion || 'TLS unknown'));
+								const ipVer = escapeHtml(info.ipVersion || '—');
+								return '__HTML__' +
+									'<b>whoami --net</b> (Cloudflare request.cf)<br>' +
+									'  PoP:      <b>' + pop + '</b><br>' +
+									'  Network:  ' + net + '<br>' +
+									'  Protocol: ' + proto + '<br>' +
+									'  IP:       ' + ipVer + ' (classified in memory only)';
+							}).catch(function () {
+								return '__HTML__<span style="color:#ff5f56;">[ERROR]</span> Failed to reach edge telemetry action.';
+							});
+						}
+						if (trimmedArgs !== '') {
+							return 'Usage: whoami [--net | --asn]';
+						}
 						return 'chris\n\nNetwork Engineer in the SF Bay Area. IT infrastructure, security, and turning caffeine into configs.';
 					},
 					'ping syntinel': function () {
-						return new Promise(function (resolve) {
-							const started = performance.now();
-							const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-							const timer = controller
-								? setTimeout(function () {
-										controller.abort();
-								  }, 4000)
-								: null;
-
-							fetch('https://syntinel.christran.io/api/outages', {
-								method: 'GET',
-								mode: 'cors',
-								signal: controller ? controller.signal : undefined,
-							})
-								.then(function (res) {
-									if (timer) clearTimeout(timer);
-									if (!res.ok) throw new Error('HTTP ' + res.status);
-									return res.json();
-								})
-								.then(function (data) {
-									const rtt = Math.max(1, Math.round(performance.now() - started));
-									if (!Array.isArray(data)) throw new Error('Unexpected payload');
-									let up = 0;
-									let degraded = 0;
-									let down = 0;
-									data.forEach(function (entry) {
-										const s = entry && typeof entry.status === 'string' ? entry.status.toLowerCase() : '';
-										if (s === 'up' || s === 'operational' || s === 'ok') up++;
-										else if (s === 'down' || s === 'outage' || s === 'major' || s === 'critical') down++;
-										else if (s) degraded++;
-									});
-									const total = up + degraded + down;
-									const incidents = degraded + down;
-									resolve(
-										'__HTML__' +
-											'PING syntinel.christran.io (API telemetry) — HTTP 200 OK in <b>' + rtt + ' ms</b><br>' +
-											'  Monitored services: <b>' + total + '</b> (' + up + ' operational, ' + degraded + ' degraded, ' + down + ' down)<br>' +
-											'  Active incidents: <b>' + incidents + '</b><br>' +
-											'  Dashboard: <a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer">syntinel.christran.io ↗</a>'
-									);
-								})
-								.catch(function () {
-									if (timer) clearTimeout(timer);
-									resolve(
-										'__HTML__' +
-											'PING syntinel.christran.io — live API unreachable from this origin (offline or CORS-restricted).<br>' +
-											'  Last known flagship status: Online on Cloudflare Workers.<br>' +
-											'  Open live monitor: <a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer">syntinel.christran.io ↗</a>'
-									);
-								});
+						return actions.terminalPing({ target: 'syntinel' }).then(function (response) {
+							if (response.error) {
+								const label = response.error.code === 'TOO_MANY_REQUESTS' ? 'RATE LIMIT' : 'ERROR';
+								return '__HTML__' +
+									'PING syntinel.christran.io — <span style="color:#fbbf24;">[' + label + ']</span> ' +
+									escapeHtml(response.error.message || 'Request rejected.') + '<br>' +
+									'  Open live monitor: <a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer">syntinel.christran.io ↗</a>';
+							}
+							const data = response.data;
+							if (!data || !data.ok) {
+								const tag = data && data.errorKind === 'timeout' ? 'TIMEOUT' : 'ERROR';
+								const msg = data ? data.message : 'Upstream unreachable.';
+								return '__HTML__' +
+									'PING syntinel.christran.io — <span style="color:#ff5f56;">[' + tag + ']</span> ' +
+									escapeHtml(msg) + '<br>' +
+									'  Open live monitor: <a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer">syntinel.christran.io ↗</a>';
+							}
+							return '__HTML__' +
+								'PING ' + escapeHtml(data.host) + ' (via Worker Action) — HTTP ' + escapeHtml(String(data.httpStatus ?? 200)) + ' OK in <b>' + escapeHtml(String(data.rttMs ?? '?')) + ' ms</b><br>' +
+								'  Monitored services: <b>' + escapeHtml(String(data.totalServices ?? 0)) + '</b> (' +
+								escapeHtml(String(data.operationalCount ?? 0)) + ' operational, ' +
+								escapeHtml(String(data.degradedCount ?? 0)) + ' degraded, ' +
+								escapeHtml(String(data.downCount ?? 0)) + ' down)<br>' +
+								'  Active incidents: <b>' + escapeHtml(String(data.activeIncidents ?? 0)) + '</b><br>' +
+								'  Dashboard: <a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer">syntinel.christran.io ↗</a>';
+						}).catch(function () {
+							return '__HTML__' +
+								'PING syntinel.christran.io — <span style="color:#ff5f56;">[ERROR]</span> Action request failed or timed out.<br>' +
+								'  Open live monitor: <a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer">syntinel.christran.io ↗</a>';
+						});
+					},
+					dig: function (args) {
+						const host = (args || '').trim().toLowerCase();
+						const allowlist = ['christran.io', 'syntinel.christran.io', 'synx.christran.io', 'synid.christran.io'];
+						if (!host) {
+							return 'Usage: dig <host>\nAllowlisted hosts: ' + allowlist.join(', ');
+						}
+						if (allowlist.indexOf(host) === -1) {
+							return '__HTML__<span style="color:#fbbf24;">[DENIED]</span> Target not in allowlist. Permitted hosts: ' + escapeHtml(allowlist.join(', '));
+						}
+						return actions.terminalDns({ host: host }).then(function (response) {
+							if (response.error) {
+								const label = response.error.code === 'TOO_MANY_REQUESTS' ? 'RATE LIMIT' : 'ERROR';
+								return '__HTML__<span style="color:#fbbf24;">[' + label + ']</span> ' + escapeHtml(response.error.message || 'DNS query rejected.');
+							}
+							const data = response.data;
+							if (!data || !data.ok) {
+								const tag = data && data.errorKind === 'timeout' ? 'TIMEOUT' : 'ERROR';
+								return '__HTML__dig ' + escapeHtml(host) + ' — <span style="color:#ff5f56;">[' + tag + ']</span> ' + escapeHtml(data ? data.message : 'DNS lookup failed.');
+							}
+							let out = '; &lt;&lt;&gt;&gt; DoH query: ' + escapeHtml(data.host) + ' IN A &lt;&lt;&gt;&gt;<br>;; ' + escapeHtml(data.message);
+							(data.records || []).forEach(function (rec) {
+								out += '<br>' + escapeHtml(rec.name + '  ' + rec.ttl + '  IN  ' + rec.type + '  ' + rec.data);
+							});
+							return '__HTML__' + out;
+						}).catch(function () {
+							return '__HTML__dig ' + escapeHtml(host) + ' — <span style="color:#ff5f56;">[ERROR]</span> Action request failed.';
 						});
 					},
 					'ping skills': function () {
@@ -1223,9 +1286,10 @@
 					},
 					help: function () {
 						return 'Available commands:\n' +
-							'  whoami              — who is Chris?\n' +
-							'  ping syntinel       — live sYntinel outage feed probe\n' +
-							'  ping skills        — probe my skills (animated)\n' +
+							'  whoami [--net]      — who is Chris? (add --net for live request.cf info)\n' +
+							'  ping syntinel       — live sYntinel outage probe (Worker Action)\n' +
+							'  dig <host>          — DoH lookup for allowlisted *.christran.io hosts\n' +
+							'  ping skills         — probe my skills (animated)\n' +
 							'  traceroute career  — path of my career (animated)\n' +
 							'  explore             — open interactive visual knowledge graph\n' +
 							'  shortestpath <A> to <B> — trace path between two concepts\n' +
@@ -1438,6 +1502,8 @@
 							canonical = 'traceroute';
 						} else if (baseCmd === 'certifications' || baseCmd === 'nse') {
 							canonical = 'certs';
+						} else if (baseCmd === 'dns') {
+							canonical = 'dig';
 						}
 
 						// Let's match the exact key first (for multi-word static commands like 'ping skills')

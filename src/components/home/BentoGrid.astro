@@ -1,5 +1,9 @@
 ---
+import '../../styles/edge-telemetry.css';
+import '../../styles/syntinel-pulse.css';
 import { formatBayAreaTime } from '../../lib/home-helpers';
+import EdgeTelemetryIsland from './EdgeTelemetryIsland.astro';
+import SyntinelPulseIsland from './SyntinelPulseIsland.astro';
 
 const initialDate = new Date();
 const initialTime = formatBayAreaTime(initialDate);
@@ -66,54 +70,58 @@ const stackPills = [
 		</div>
 	</article>
 
-	<!-- 2. Live sYnVerse Pulse Tile (5 cols) -->
+	<!-- 2. Live sYnVerse Pulse Tile (5 cols) — Server Island with static fallback -->
 	<article class="bento-tile tile-pulse" id="synverse-pulse-tile" data-reveal style="--reveal-delay: 80ms">
 		<div class="tile-inner">
-			<div class="tile-eyebrow-row">
-				<span class="tile-eyebrow">
-					<span class="pulse-beacon" id="pulse-beacon" aria-hidden="true"></span>
-					Live sYnVerse Pulse
-				</span>
-				<span class="telemetry-mode" id="pulse-mode-badge">Standby</span>
-			</div>
+			<SyntinelPulseIsland server:defer flagshipApps={flagshipApps}>
+				<div slot="fallback" class="pulse-island-content" data-pulse-state="fallback">
+					<div class="tile-eyebrow-row">
+						<span class="tile-eyebrow">
+							<span class="pulse-beacon is-fallback" aria-hidden="true"></span>
+							Live sYnVerse Pulse
+						</span>
+						<span class="telemetry-mode is-fallback">Edge Status</span>
+					</div>
 
-			<div class="pulse-summary" id="pulse-summary" aria-live="polite">
-				<div class="pulse-metric">
-					<span class="metric-value" id="pulse-total">—</span>
-					<span class="metric-label">Services</span>
-				</div>
-				<div class="pulse-metric">
-					<span class="metric-value metric-ok" id="pulse-operational">—</span>
-					<span class="metric-label">Operational</span>
-				</div>
-				<div class="pulse-metric">
-					<span class="metric-value metric-warn" id="pulse-incidents">—</span>
-					<span class="metric-label">Incidents</span>
-				</div>
-			</div>
-			<p class="pulse-status-note" id="pulse-status-note">
-				Telemetry initializes on view from <code>syntinel.christran.io</code>.
-			</p>
+					<div class="pulse-summary" aria-live="polite">
+						<div class="pulse-metric">
+							<span class="metric-value">{flagshipApps.length}</span>
+							<span class="metric-label">Services</span>
+						</div>
+						<div class="pulse-metric">
+							<span class="metric-value metric-ok">Edge</span>
+							<span class="metric-label">Operational</span>
+						</div>
+						<div class="pulse-metric">
+							<span class="metric-value metric-warn">—</span>
+							<span class="metric-label">Incidents</span>
+						</div>
+					</div>
+					<p class="pulse-status-note">
+						View live global outage telemetry on <a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer">syntinel.christran.io</a>.
+					</p>
 
-			<ul class="service-list" aria-label="Flagship sYnVerse services">
-				{flagshipApps.map((app) => (
-					<li class="service-row">
-						<a href={app.url} target="_blank" rel="noopener noreferrer" class="service-link">
-							<span class="service-left">
-								<span class="service-dot" data-service-dot={app.key} aria-hidden="true"></span>
-								<span class="service-name">{app.name}</span>
-							</span>
-							<span class="service-role">{app.role}</span>
+					<ul class="service-list" aria-label="Flagship sYnVerse services">
+						{flagshipApps.map((app) => (
+							<li class="service-row">
+								<a href={app.url} target="_blank" rel="noopener noreferrer" class="service-link">
+									<span class="service-left">
+										<span class="service-dot is-fallback" aria-hidden="true"></span>
+										<span class="service-name">{app.name}</span>
+									</span>
+									<span class="service-role">{app.role}</span>
+								</a>
+							</li>
+						))}
+					</ul>
+
+					<div class="tile-footer-row">
+						<a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer" class="tile-link">
+							Open sYntinel Live Globe <span aria-hidden="true">↗</span>
 						</a>
-					</li>
-				))}
-			</ul>
-
-			<div class="tile-footer-row">
-				<a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer" class="tile-link">
-					Open sYntinel Live Globe <span aria-hidden="true">↗</span>
-				</a>
-			</div>
+					</div>
+				</div>
+			</SyntinelPulseIsland>
 		</div>
 	</article>
 
@@ -195,13 +203,59 @@ const stackPills = [
 			</div>
 		</div>
 	</article>
+
+	<!-- 5. Live Edge Network Telemetry Server Island (Full width: 12 cols) -->
+	<article class="bento-tile tile-edge" id="edge-telemetry-tile" data-reveal style="--reveal-delay: 240ms">
+		<div class="tile-inner">
+			<EdgeTelemetryIsland server:defer>
+				<div slot="fallback" class="edge-telemetry-content" data-edge-mode="fallback">
+					<div class="tile-eyebrow-row">
+						<span class="tile-eyebrow">
+							<span class="edge-beacon is-fallback" aria-hidden="true"></span>
+							Edge Network Telemetry
+						</span>
+						<span class="edge-mode-badge is-fallback">Edge Network</span>
+					</div>
+
+					<div class="edge-metrics-grid" role="list" aria-label="Cloudflare edge connection details">
+						<div class="edge-metric-card" role="listitem">
+							<span class="edge-metric-label">Cloudflare PoP</span>
+							<span class="edge-metric-value">Global Edge</span>
+							<span class="edge-metric-sub">Nearest Anycast node</span>
+						</div>
+
+						<div class="edge-metric-card" role="listitem">
+							<span class="edge-metric-label">ASN / Provider</span>
+							<span class="edge-metric-value">Direct</span>
+							<span class="edge-metric-sub">No external IP lookup</span>
+						</div>
+
+						<div class="edge-metric-card" role="listitem">
+							<span class="edge-metric-label">Protocol &amp; TLS</span>
+							<span class="edge-metric-value">HTTPS</span>
+							<span class="edge-metric-sub">HTTP/2 &amp; HTTP/3 capable</span>
+						</div>
+
+						<div class="edge-metric-card" role="listitem">
+							<span class="edge-metric-label">IP Family</span>
+							<span class="edge-metric-value">Dual-Stack</span>
+							<span class="edge-metric-sub">IPv4 / IPv6 ready</span>
+						</div>
+					</div>
+
+					<p class="edge-privacy-note">
+						Static fallback rendered with zero client IP lookups. Live per-request telemetry runs on Cloudflare Workers via <code>request.cf</code>.
+					</p>
+				</div>
+			</EdgeTelemetryIsland>
+		</div>
+	</article>
 </div>
 
 <script>
 	import {
 		buildMiniGraphCluster,
 		formatBayAreaTime,
-		parseSyntinelOutages,
 		type GraphPayloadRaw,
 	} from '../../lib/home-helpers';
 
@@ -269,94 +323,7 @@ const stackPills = [
 		});
 	});
 
-	// 4. Lazy-loaded Live sYnVerse Pulse (via IntersectionObserver)
-	const pulseTile = document.getElementById('synverse-pulse-tile');
-	const modeBadge = document.getElementById('pulse-mode-badge');
-	const beacon = document.getElementById('pulse-beacon');
-	const totalEl = document.getElementById('pulse-total');
-	const okEl = document.getElementById('pulse-operational');
-	const incEl = document.getElementById('pulse-incidents');
-	const noteEl = document.getElementById('pulse-status-note');
-
-	let pulseLoaded = false;
-	const loadSyntinelPulse = async () => {
-		if (pulseLoaded) return;
-		pulseLoaded = true;
-
-		if (modeBadge) modeBadge.textContent = 'Probing…';
-
-		const controller = new AbortController();
-		const timeoutId = window.setTimeout(() => controller.abort(), 4500);
-
-		try {
-			const started = performance.now();
-			const res = await fetch('https://syntinel.christran.io/api/outages', {
-				method: 'GET',
-				mode: 'cors',
-				signal: controller.signal,
-			});
-			window.clearTimeout(timeoutId);
-
-			if (!res.ok) throw new Error(`HTTP ${res.status}`);
-			const payload = await res.json();
-			const summary = parseSyntinelOutages(payload);
-			if (!summary) throw new Error('Invalid outage payload');
-
-			const rtt = Math.max(1, Math.round(performance.now() - started));
-
-			if (totalEl) totalEl.textContent = String(summary.totalServices);
-			if (okEl) okEl.textContent = String(summary.operationalCount);
-			if (incEl) {
-				incEl.textContent = String(summary.activeIncidents);
-				incEl.classList.toggle('is-clear', summary.activeIncidents === 0);
-			}
-			if (modeBadge) {
-				modeBadge.textContent = 'Live Feed';
-				modeBadge.classList.add('is-live');
-			}
-			if (beacon) {
-				beacon.classList.toggle('is-degraded', summary.activeIncidents > 0);
-				beacon.classList.add('is-live');
-			}
-			if (noteEl) {
-				if (summary.activeIncidents > 0) {
-					const top = summary.incidentTitles.slice(0, 2).join(', ');
-					noteEl.textContent = `${summary.activeIncidents} active global ${summary.activeIncidents === 1 ? 'advisory' : 'advisories'}${top ? ` (${top})` : ''} · ${rtt} ms`;
-				} else {
-					noteEl.textContent = `All ${summary.totalServices} tracked global providers operational · ${rtt} ms`;
-				}
-			}
-
-			pulseTile?.querySelectorAll<HTMLElement>('[data-service-dot]').forEach((dot) => {
-				dot.classList.remove('is-fallback');
-				dot.classList.add('is-online');
-			});
-		} catch {
-			window.clearTimeout(timeoutId);
-			if (totalEl) totalEl.textContent = '4';
-			if (okEl) okEl.textContent = 'Edge';
-			if (incEl) {
-				incEl.textContent = '—';
-				incEl.classList.remove('is-clear');
-			}
-			if (modeBadge) {
-				modeBadge.textContent = 'Static Snapshot';
-				modeBadge.classList.add('is-fallback');
-			}
-			if (beacon) {
-				beacon.classList.add('is-fallback');
-			}
-			if (noteEl) {
-				noteEl.textContent = 'Live feed unavailable in this origin (offline or CORS). Core apps hosted on Cloudflare Workers.';
-			}
-			pulseTile?.querySelectorAll<HTMLElement>('[data-service-dot]').forEach((dot) => {
-				dot.classList.remove('is-online');
-				dot.classList.add('is-fallback');
-			});
-		}
-	};
-
-	// 5. Lazy-loaded Mini Knowledge Graph Teaser (via IntersectionObserver)
+	// 4. Lazy-loaded Mini Knowledge Graph Teaser (via IntersectionObserver)
 	const graphTile = document.getElementById('mini-graph-tile');
 	const graphCanvas = document.getElementById('mini-graph-canvas') as HTMLCanvasElement | null;
 	const graphStage = document.getElementById('mini-graph-stage');
@@ -615,16 +582,13 @@ const stackPills = [
 		}
 	};
 
-	// Trigger lazy fetches when tiles enter viewport
+	// Trigger lazy mini graph fetch when tile enters viewport
 	if ('IntersectionObserver' in window) {
 		const lazyObserver = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries) {
 					if (!entry.isIntersecting) continue;
-					if (entry.target === pulseTile) {
-						loadSyntinelPulse();
-						lazyObserver.unobserve(entry.target);
-					} else if (entry.target === graphTile) {
+					if (entry.target === graphTile) {
 						loadMiniGraph();
 						lazyObserver.unobserve(entry.target);
 					}
@@ -633,10 +597,8 @@ const stackPills = [
 			{ rootMargin: '120px 0px', threshold: 0.05 },
 		);
 
-		if (pulseTile) lazyObserver.observe(pulseTile);
 		if (graphTile) lazyObserver.observe(graphTile);
 	} else {
-		loadSyntinelPulse();
 		loadMiniGraph();
 	}
 </script>
@@ -659,6 +621,9 @@ const stackPills = [
 	}
 	.tile-graph {
 		grid-column: span 5;
+	}
+	.tile-edge {
+		grid-column: span 12;
 	}
 
 	/* Glassmorphic tile with radial spotlight border */
@@ -840,149 +805,6 @@ const stackPills = [
 	.indicator-accent { background: var(--accent); }
 	.indicator-cyan { background: #22d3ee; }
 	.indicator-emerald { background: #34d399; }
-
-	/* Pulse Tile */
-	.pulse-beacon {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background: #64748b;
-		position: relative;
-	}
-	.pulse-beacon.is-live {
-		background: #34d399;
-		box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
-		animation: beacon-pulse 2s ease-in-out infinite;
-	}
-	.pulse-beacon.is-degraded {
-		background: #fbbf24;
-		box-shadow: 0 0 10px rgba(251, 191, 36, 0.8);
-	}
-	.pulse-beacon.is-fallback {
-		background: #7b9eff;
-		box-shadow: 0 0 8px rgba(123, 158, 255, 0.65);
-	}
-	@keyframes beacon-pulse {
-		0%, 100% { transform: scale(1); opacity: 1; }
-		50% { transform: scale(1.25); opacity: 0.72; }
-	}
-
-	.telemetry-mode {
-		font-size: 0.68rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		padding: 0.18rem 0.55rem;
-		border-radius: 9999px;
-		background: rgba(148, 163, 184, 0.12);
-		color: rgb(var(--gray));
-		border: 1px solid rgba(148, 163, 184, 0.22);
-	}
-	.telemetry-mode.is-live {
-		background: rgba(52, 211, 153, 0.12);
-		color: #6ee7b7;
-		border-color: rgba(52, 211, 153, 0.3);
-	}
-	.telemetry-mode.is-fallback {
-		background: rgba(123, 158, 255, 0.12);
-		color: #a5b4fc;
-		border-color: rgba(123, 158, 255, 0.3);
-	}
-
-	.pulse-summary {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.6rem;
-		padding: 0.75rem 0.85rem;
-		border-radius: 12px;
-		background: rgba(8, 12, 26, 0.65);
-		border: 1px solid rgba(123, 158, 255, 0.12);
-	}
-	.pulse-metric {
-		display: flex;
-		flex-direction: column;
-		gap: 0.1rem;
-	}
-	.metric-value {
-		font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
-		font-size: 1.2rem;
-		font-weight: 700;
-		color: #f8fafc;
-		line-height: 1.2;
-		font-variant-numeric: tabular-nums;
-	}
-	.metric-ok { color: #34d399; }
-	.metric-warn { color: #fbbf24; }
-	.metric-warn.is-clear { color: #34d399; }
-	.metric-label {
-		font-size: 0.66rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: rgb(var(--gray));
-	}
-
-	.pulse-status-note {
-		margin: 0;
-		font-size: 0.76rem;
-		line-height: 1.45;
-		color: rgb(var(--gray));
-	}
-	.pulse-status-note code {
-		font-size: 0.72rem;
-		padding: 0.08rem 0.32rem;
-	}
-
-	.service-list {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 0.42rem;
-	}
-	.service-link {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem;
-		padding: 0.46rem 0.7rem;
-		border-radius: 9px;
-		background: rgba(30, 35, 50, 0.42);
-		border: 1px solid rgba(123, 158, 255, 0.08);
-		text-decoration: none;
-		transition: background-color 0.2s ease, border-color 0.2s ease;
-	}
-	.service-link:hover {
-		background: rgba(123, 158, 255, 0.12);
-		border-color: rgba(103, 232, 249, 0.35);
-	}
-	.service-left {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-	}
-	.service-dot {
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: #64748b;
-	}
-	.service-dot.is-online {
-		background: #34d399;
-		box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
-	}
-	.service-dot.is-fallback {
-		background: #7b9eff;
-		box-shadow: 0 0 8px rgba(123, 158, 255, 0.6);
-	}
-	.service-name {
-		font-size: 0.84rem;
-		font-weight: 600;
-		color: #f1f5f9;
-	}
-	.service-role {
-		font-size: 0.72rem;
-		color: rgb(var(--gray));
-	}
 
 	/* Stack & Certs Tile */
 	.stack-filters {

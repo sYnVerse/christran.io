@@ -97,7 +97,10 @@ describe('SEO, Discovery, A11y & Perf Polish', () => {
 		expect(showcase).toMatch(/<div[^>]*role="tabpanel"/);
 
 		const indexPage = fs.readFileSync(path.resolve('src/pages/index.astro'), 'utf-8');
-		expect(indexPage).toContain('aria-label="Scroll to explore command center overview"');
+		expect(indexPage).not.toContain('class="scroll-cue"');
+		expect(indexPage).toContain('aria-label="Page sections"');
+		expect(indexPage).toContain('id="scroll-nav-hint"');
+		expect(indexPage).toContain('aria-current="location"');
 		expect(indexPage.match(/application\/ld\+json/g)?.length).toBe(1);
 	});
 
