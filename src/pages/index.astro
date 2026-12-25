@@ -496,15 +496,19 @@ const quickCommands = [
 				position: absolute;
 				inset: -9px;
 			}
+			.scroll-nav-dot:hover {
+				border-color: #ffffff;
+				transform: scale(1.18);
+			}
 			.scroll-nav-dot.active {
 				background: var(--accent);
 				border-color: var(--accent);
 				box-shadow: 0 0 10px rgba(123, 158, 255, 0.85);
 				transform: scale(1.28);
 			}
-			.scroll-nav-dot:hover {
+			.scroll-nav-dot.active:hover {
 				border-color: #ffffff;
-				transform: scale(1.18);
+				transform: scale(1.28);
 			}
 			.scroll-nav-dot:focus-visible {
 				outline: 2px solid #67e8f9;
@@ -700,7 +704,7 @@ const quickCommands = [
 				}
 			}
 
-			@media (max-width: 1200px) {
+			@media (max-width: 1240px) {
 				.scroll-nav {
 					display: none;
 				}
@@ -916,7 +920,7 @@ const quickCommands = [
 				pageController = new AbortController();
 				const { signal } = pageController;
 				const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-				const desktopRailMq = window.matchMedia('(min-width: 1201px)');
+				const desktopRailMq = window.matchMedia('(min-width: 1241px)');
 
 				// Wire hero quick-command chips to Terminal.astro
 				document.querySelectorAll<HTMLButtonElement>('[data-terminal-command]').forEach((chip) => {
