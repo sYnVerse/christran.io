@@ -9,8 +9,10 @@ import fs from "node:fs";
 import { parseRedirectUrls } from "./src/lib/sitemap-redirects.mjs";
 
 import cloudflare from "@astrojs/cloudflare";
+import sentry from "@sentry/astro";
 
 const siteUrl = "https://christran.io";
+const hasSentryAuthToken = Boolean(process.env.SENTRY_AUTH_TOKEN);
 
 // Read and parse public/_redirects to add to sitemap
 /** @type {string[]} */
@@ -30,6 +32,24 @@ export default defineConfig({
     mdx(),
     sitemap({
       customPages: redirectUrls,
+    }),
+    sentry({
+      // Server-side Sentry is wired directly via the custom Worker entrypoint
+      // (sentry.server.config.ts in cloudflare.config.ts) to avoid double-wrapping
+      // or circular page-ssr imports.
+      enabled: {
+        client: true,
+        server: false,
+      },
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT ?? "christran-io",
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      sourcemaps: hasSentryAuthToken
+        ? { delete: true }
+        : { upload: false, injectDebugIds: false },
+      release: hasSentryAuthToken ? undefined : { create: false, finalize: false },
+      silent: !hasSentryAuthToken,
+      telemetry: false,
     }),
   ],
   markdown: {
