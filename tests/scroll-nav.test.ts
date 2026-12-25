@@ -68,6 +68,29 @@ describe('scroll-nav helpers', () => {
 	});
 
 	describe('createIdleHintController', () => {
+		const setupHintController = ({
+			initialScrollY = 0,
+			desktop = true,
+		}: { initialScrollY?: number; desktop?: boolean } = {}) => {
+			let scrollY = initialScrollY;
+			const onShow = vi.fn();
+			const onHide = vi.fn();
+			const controller = createIdleHintController({
+				getScrollY: () => scrollY,
+				isDesktop: () => desktop,
+				onShow,
+				onHide,
+			});
+			return {
+				controller,
+				onShow,
+				onHide,
+				setScrollY: (value: number) => {
+					scrollY = value;
+				},
+			};
+		};
+
 		beforeEach(() => {
 			vi.useFakeTimers();
 		});
@@ -77,14 +100,7 @@ describe('scroll-nav helpers', () => {
 		});
 
 		it('stays hidden initially and reveals after 4500ms idle near top on desktop', () => {
-			const onShow = vi.fn();
-			const onHide = vi.fn();
-			const controller = createIdleHintController({
-				getScrollY: () => 0,
-				isDesktop: () => true,
-				onShow,
-				onHide,
-			});
+			const { controller, onShow } = setupHintController();
 
 			controller.start();
 			expect(controller.isVisible()).toBe(false);
@@ -100,13 +116,7 @@ describe('scroll-nav helpers', () => {
 		});
 
 		it('does not reveal on narrow/non-desktop viewports', () => {
-			const onShow = vi.fn();
-			const controller = createIdleHintController({
-				getScrollY: () => 0,
-				isDesktop: () => false,
-				onShow,
-				onHide: vi.fn(),
-			});
+			const { controller, onShow } = setupHintController({ desktop: false });
 
 			controller.start();
 			vi.advanceTimersByTime(5000);
@@ -115,14 +125,7 @@ describe('scroll-nav helpers', () => {
 		});
 
 		it('does not reveal if the user is already scrolled past threshold at start', () => {
-			const onShow = vi.fn();
-			const onHide = vi.fn();
-			const controller = createIdleHintController({
-				getScrollY: () => 80,
-				isDesktop: () => true,
-				onShow,
-				onHide,
-			});
+			const { controller, onShow, onHide } = setupHintController({ initialScrollY: 80 });
 
 			controller.start();
 			vi.advanceTimersByTime(5000);
@@ -133,26 +136,18 @@ describe('scroll-nav helpers', () => {
 		});
 
 		it('cancels the pending timer and permanently dismisses on scroll past threshold', () => {
-			let scrollY = 0;
-			const onShow = vi.fn();
-			const onHide = vi.fn();
-			const controller = createIdleHintController({
-				getScrollY: () => scrollY,
-				isDesktop: () => true,
-				onShow,
-				onHide,
-			});
+			const { controller, onShow, onHide, setScrollY } = setupHintController();
 
 			controller.start();
 			vi.advanceTimersByTime(1000);
 
-			scrollY = 120;
-			controller.handleScroll(scrollY);
+			setScrollY(120);
+			controller.handleScroll(120);
 			expect(controller.isDismissed()).toBe(true);
 			expect(onHide).toHaveBeenCalledTimes(1);
 
 			// Scroll back to top and wait past idle delay
-			scrollY = 0;
+			setScrollY(0);
 			controller.start();
 			vi.advanceTimersByTime(10000);
 			expect(controller.isVisible()).toBe(false);
@@ -160,28 +155,20 @@ describe('scroll-nav helpers', () => {
 		});
 
 		it('hides immediately and permanently when scrolling past threshold after reveal', () => {
-			let scrollY = 0;
-			const onShow = vi.fn();
-			const onHide = vi.fn();
-			const controller = createIdleHintController({
-				getScrollY: () => scrollY,
-				isDesktop: () => true,
-				onShow,
-				onHide,
-			});
+			const { controller, onShow, onHide, setScrollY } = setupHintController();
 
 			controller.start();
 			vi.advanceTimersByTime(4500);
 			expect(controller.isVisible()).toBe(true);
 			expect(onShow).toHaveBeenCalledTimes(1);
 
-			scrollY = 80;
-			controller.handleScroll(scrollY);
+			setScrollY(80);
+			controller.handleScroll(80);
 			expect(controller.isVisible()).toBe(false);
 			expect(controller.isDismissed()).toBe(true);
 			expect(onHide).toHaveBeenCalledTimes(1);
 
-			scrollY = 0;
+			setScrollY(0);
 			controller.start();
 			vi.advanceTimersByTime(5000);
 			expect(controller.isVisible()).toBe(false);
@@ -189,14 +176,7 @@ describe('scroll-nav helpers', () => {
 		});
 
 		it('dismisses permanently when dismiss() is called (dot click or last section)', () => {
-			const onShow = vi.fn();
-			const onHide = vi.fn();
-			const controller = createIdleHintController({
-				getScrollY: () => 0,
-				isDesktop: () => true,
-				onShow,
-				onHide,
-			});
+			const { controller, onShow, onHide } = setupHintController();
 
 			controller.start();
 			controller.dismiss();
@@ -209,13 +189,7 @@ describe('scroll-nav helpers', () => {
 		});
 
 		it('clears the pending timer on cleanup() without firing onShow', () => {
-			const onShow = vi.fn();
-			const controller = createIdleHintController({
-				getScrollY: () => 0,
-				isDesktop: () => true,
-				onShow,
-				onHide: vi.fn(),
-			});
+			const { controller, onShow } = setupHintController();
 
 			controller.start();
 			vi.advanceTimersByTime(2000);
@@ -227,13 +201,7 @@ describe('scroll-nav helpers', () => {
 		});
 
 		it('replaces any prior timer when start() is called multiple times', () => {
-			const onShow = vi.fn();
-			const controller = createIdleHintController({
-				getScrollY: () => 0,
-				isDesktop: () => true,
-				onShow,
-				onHide: vi.fn(),
-			});
+			const { controller, onShow } = setupHintController();
 
 			controller.start();
 			vi.advanceTimersByTime(3000);
@@ -246,17 +214,10 @@ describe('scroll-nav helpers', () => {
 		});
 
 		it('does not show if scrolled past threshold right before the timer fires even without handleScroll', () => {
-			let scrollY = 0;
-			const onShow = vi.fn();
-			const controller = createIdleHintController({
-				getScrollY: () => scrollY,
-				isDesktop: () => true,
-				onShow,
-				onHide: vi.fn(),
-			});
+			const { controller, onShow, setScrollY } = setupHintController();
 
 			controller.start();
-			scrollY = 90;
+			setScrollY(90);
 			vi.advanceTimersByTime(4500);
 
 			expect(controller.isVisible()).toBe(false);

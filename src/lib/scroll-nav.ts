@@ -107,10 +107,10 @@ export function createIdleHintController(
 		}
 		timerId = setTimeout(() => {
 			timerId = null;
-			if (!dismissed && getScrollY() < threshold && isDesktop()) {
-				visible = true;
-				onShow();
-			}
+			if (dismissed || !isDesktop()) return;
+			if (getScrollY() >= threshold) return;
+			visible = true;
+			onShow();
 		}, delayMs);
 	};
 
