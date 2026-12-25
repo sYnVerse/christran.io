@@ -23,6 +23,20 @@ const SENSITIVE_SPAN_ATTR_KEY =
 const URL_DATA_KEY =
   /^(?:url|from|to|location|referer|referrer|http\.url|http\.target|url\.full|navigation\.to|navigation\.from)$/i;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object") return false;
+  return value !== null;
+}
+
+function isUrlString(key: string, value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  return URL_DATA_KEY.test(key);
+}
+
+function scrubStringField(value: string | undefined): string | undefined {
+  return typeof value === "string" ? stripUrlQueryAndHash(value) : value;
+}
+
 export function stripUrlQueryAndHash(raw: string): string {
   if (!raw) return raw;
   if (!/[?#]/.test(raw)) return raw;
@@ -37,65 +51,66 @@ export function stripUrlQueryAndHash(raw: string): string {
   }
 }
 
-function scrubRecord(record: Record<string, unknown>): Record<string, unknown> {
-  const cleaned: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(record)) {
-    if (SENSITIVE_DATA_KEY.test(key)) {
-      continue;
-    }
-    if (typeof value === "string" && URL_DATA_KEY.test(key)) {
-      cleaned[key] = stripUrlQueryAndHash(value);
-      continue;
-    }
-    cleaned[key] = value;
-  }
-  return cleaned;
+function scrubRecordEntry(
+  key: string,
+  value: unknown,
+  sensitivePattern: RegExp,
+): [string, unknown] | null {
+  if (sensitivePattern.test(key)) return null;
+  const cleaned = isUrlString(key, value) ? stripUrlQueryAndHash(value) : value;
+  return [key, cleaned];
 }
 
-function scrubRequest(request: NonNullable<ErrorEvent["request"]>): void {
+function scrubEntries(
+  record: Record<string, unknown>,
+  sensitivePattern: RegExp,
+): Record<string, unknown> {
+  const entries = Object.entries(record)
+    .map(([key, value]) => scrubRecordEntry(key, value, sensitivePattern))
+    .filter((entry): entry is [string, unknown] => entry !== null);
+  return Object.fromEntries(entries);
+}
+
+function scrubRecord(record: Record<string, unknown>): Record<string, unknown> {
+  return scrubEntries(record, SENSITIVE_DATA_KEY);
+}
+
+function scrubRequest(request: ErrorEvent["request"]): void {
+  if (!request) return;
   delete request.headers;
   delete request.cookies;
   delete request.data;
   delete request.query_string;
   delete request.env;
-  if (typeof request.url === "string") {
-    request.url = stripUrlQueryAndHash(request.url);
-  }
+  request.url = scrubStringField(request.url);
+}
+
+function scrubContextEntry(
+  name: string,
+  value: unknown,
+): [string, Record<string, unknown>] | null {
+  if (SENSITIVE_DATA_KEY.test(name)) return null;
+  if (!isRecord(value)) return null;
+  return [name, scrubRecord(value)];
 }
 
 function scrubContexts(
   contexts: NonNullable<ErrorEvent["contexts"]>,
 ): NonNullable<ErrorEvent["contexts"]> {
-  const cleaned: NonNullable<ErrorEvent["contexts"]> = {};
-  for (const [name, value] of Object.entries(contexts)) {
-    if (SENSITIVE_DATA_KEY.test(name)) {
-      continue;
-    }
-    if (value && typeof value === "object") {
-      cleaned[name] = scrubRecord(value);
-    }
-  }
-  return cleaned;
+  const entries = Object.entries(contexts)
+    .map(([name, value]) => scrubContextEntry(name, value))
+    .filter((entry): entry is [string, Record<string, unknown>] => entry !== null);
+  return Object.fromEntries(entries);
 }
 
 function scrubTags(
   tags: NonNullable<ErrorEvent["tags"]>,
 ): NonNullable<ErrorEvent["tags"]> {
-  const cleaned: NonNullable<ErrorEvent["tags"]> = {};
-  for (const [key, value] of Object.entries(tags)) {
-    if (SENSITIVE_DATA_KEY.test(key)) {
-      continue;
-    }
-    cleaned[key] =
-      typeof value === "string" && URL_DATA_KEY.test(key)
-        ? stripUrlQueryAndHash(value)
-        : value;
-  }
-  return cleaned;
+  return scrubRecord(tags) as NonNullable<ErrorEvent["tags"]>;
 }
 
 export function scrubBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb {
-  if (breadcrumb.data && typeof breadcrumb.data === "object") {
+  if (isRecord(breadcrumb.data)) {
     breadcrumb.data = scrubRecord(breadcrumb.data);
   }
   return breadcrumb;
@@ -104,45 +119,23 @@ export function scrubBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb {
 export function scrubEvent(event: ErrorEvent): ErrorEvent {
   delete event.user;
   delete event.extra;
+  scrubRequest(event.request);
 
-  if (event.request) {
-    scrubRequest(event.request);
-  }
-
-  if (event.contexts && typeof event.contexts === "object") {
+  if (isRecord(event.contexts)) {
     event.contexts = scrubContexts(event.contexts);
   }
-
-  if (event.tags && typeof event.tags === "object") {
+  if (isRecord(event.tags)) {
     event.tags = scrubTags(event.tags);
   }
-
-  if (Array.isArray(event.breadcrumbs)) {
-    event.breadcrumbs = event.breadcrumbs.map((crumb) => scrubBreadcrumb(crumb));
-  }
+  event.breadcrumbs = event.breadcrumbs?.map(scrubBreadcrumb);
 
   return event;
 }
 
 export function scrubSpan(span: StreamedSpanJSON): StreamedSpanJSON {
-  if (typeof span.name === "string") {
-    span.name = stripUrlQueryAndHash(span.name);
+  span.name = scrubStringField(span.name) ?? span.name;
+  if (isRecord(span.attributes)) {
+    span.attributes = scrubEntries(span.attributes, SENSITIVE_SPAN_ATTR_KEY);
   }
-
-  if (span.attributes && typeof span.attributes === "object") {
-    const cleaned: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(span.attributes)) {
-      if (SENSITIVE_SPAN_ATTR_KEY.test(key)) {
-        continue;
-      }
-      if (typeof value === "string" && URL_DATA_KEY.test(key)) {
-        cleaned[key] = stripUrlQueryAndHash(value);
-        continue;
-      }
-      cleaned[key] = value;
-    }
-    span.attributes = cleaned;
-  }
-
   return span;
 }
