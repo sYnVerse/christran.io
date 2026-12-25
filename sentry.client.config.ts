@@ -23,7 +23,7 @@ if (dsn) {
       }),
     ],
     tracesSampleRate: import.meta.env.DEV ? 1.0 : 0.1,
-    replaysSessionSampleRate: 0.1,
+    replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: 1.0,
     // Keep frameContextLines at its default (5).
     dataCollection: RESTRICTIVE_DATA_COLLECTION,
