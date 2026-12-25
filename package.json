@@ -19,6 +19,8 @@
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.5",
+    "@sentry/astro": "^11.29.0",
+    "@sentry/cloudflare": "^11.29.0",
     "astro": "^7.4.12",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
