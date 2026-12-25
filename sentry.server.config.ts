@@ -18,6 +18,7 @@ export default Sentry.withSentry<SentryEnv>(
     dsn: env.SENTRY_DSN,
     enabled: Boolean(env.SENTRY_DSN),
     environment: env.SENTRY_ENVIRONMENT,
+    release: env.CF_VERSION_METADATA?.id,
     tracesSampleRate: env.SENTRY_ENVIRONMENT === "development" ? 1.0 : 0.1,
     // Keep frameContextLines at its default (5).
     dataCollection: RESTRICTIVE_DATA_COLLECTION,

@@ -24,9 +24,8 @@ const URL_DATA_KEY =
   /^(?:url|from|to|location|referer|referrer|http\.url|http\.target|url\.full|navigation\.to|navigation\.from)$/i;
 
 export function stripUrlQueryAndHash(raw: string): string {
-  if (!raw || (!raw.includes("?") && !raw.includes("#"))) {
-    return raw;
-  }
+  if (!raw) return raw;
+  if (!/[?#]/.test(raw)) return raw;
 
   try {
     const parsed = new URL(raw);
@@ -38,7 +37,7 @@ export function stripUrlQueryAndHash(raw: string): string {
   }
 }
 
-function scrubDataRecord(record: Record<string, unknown>): Record<string, unknown> {
+function scrubRecord(record: Record<string, unknown>): Record<string, unknown> {
   const cleaned: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(record)) {
     if (SENSITIVE_DATA_KEY.test(key)) {
@@ -53,25 +52,69 @@ function scrubDataRecord(record: Record<string, unknown>): Record<string, unknow
   return cleaned;
 }
 
+function scrubRequest(request: NonNullable<ErrorEvent["request"]>): void {
+  delete request.headers;
+  delete request.cookies;
+  delete request.data;
+  delete request.query_string;
+  delete request.env;
+  if (typeof request.url === "string") {
+    request.url = stripUrlQueryAndHash(request.url);
+  }
+}
+
+function scrubContexts(
+  contexts: NonNullable<ErrorEvent["contexts"]>,
+): NonNullable<ErrorEvent["contexts"]> {
+  const cleaned: NonNullable<ErrorEvent["contexts"]> = {};
+  for (const [name, value] of Object.entries(contexts)) {
+    if (SENSITIVE_DATA_KEY.test(name)) {
+      continue;
+    }
+    if (value && typeof value === "object") {
+      cleaned[name] = scrubRecord(value);
+    }
+  }
+  return cleaned;
+}
+
+function scrubTags(
+  tags: NonNullable<ErrorEvent["tags"]>,
+): NonNullable<ErrorEvent["tags"]> {
+  const cleaned: NonNullable<ErrorEvent["tags"]> = {};
+  for (const [key, value] of Object.entries(tags)) {
+    if (SENSITIVE_DATA_KEY.test(key)) {
+      continue;
+    }
+    cleaned[key] =
+      typeof value === "string" && URL_DATA_KEY.test(key)
+        ? stripUrlQueryAndHash(value)
+        : value;
+  }
+  return cleaned;
+}
+
 export function scrubBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb {
   if (breadcrumb.data && typeof breadcrumb.data === "object") {
-    breadcrumb.data = scrubDataRecord(breadcrumb.data);
+    breadcrumb.data = scrubRecord(breadcrumb.data);
   }
   return breadcrumb;
 }
 
 export function scrubEvent(event: ErrorEvent): ErrorEvent {
   delete event.user;
+  delete event.extra;
 
   if (event.request) {
-    delete event.request.headers;
-    delete event.request.cookies;
-    delete event.request.data;
-    delete event.request.query_string;
-    delete event.request.env;
-    if (typeof event.request.url === "string") {
-      event.request.url = stripUrlQueryAndHash(event.request.url);
-    }
+    scrubRequest(event.request);
+  }
+
+  if (event.contexts && typeof event.contexts === "object") {
+    event.contexts = scrubContexts(event.contexts);
+  }
+
+  if (event.tags && typeof event.tags === "object") {
+    event.tags = scrubTags(event.tags);
   }
 
   if (Array.isArray(event.breadcrumbs)) {

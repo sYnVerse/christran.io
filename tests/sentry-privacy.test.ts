@@ -25,6 +25,10 @@ describe('sentry-privacy', () => {
   });
 
   it('strips URL query parameters and hash fragments', () => {
+    expect(stripUrlQueryAndHash('')).toBe('');
+    expect(stripUrlQueryAndHash('https://christran.io/posts')).toBe(
+      'https://christran.io/posts',
+    );
     expect(stripUrlQueryAndHash('https://christran.io/posts?token=abc#sec')).toBe(
       'https://christran.io/posts',
     );
@@ -32,7 +36,7 @@ describe('sentry-privacy', () => {
     expect(stripUrlQueryAndHash('GET /api/search?q=secret#frag')).toBe('GET /api/search');
   });
 
-  it('scrubs user, request PII, and breadcrumb data from events', () => {
+  it('scrubs user and request PII from events', () => {
     const event = scrubEvent({
       type: undefined,
       user: { id: '123', email: 'a@b.com', ip_address: '1.2.3.4' },
@@ -42,8 +46,24 @@ describe('sentry-privacy', () => {
         cookies: { sid: 'secret' },
         data: { message: 'private' },
         query_string: 'email=a@b.com',
+        env: { SECRET: 'value' },
         method: 'POST',
       },
+    });
+
+    expect(event.user).toBeUndefined();
+    expect(event.request?.url).toBe('https://christran.io/contact');
+    expect(event.request?.headers).toBeUndefined();
+    expect(event.request?.cookies).toBeUndefined();
+    expect(event.request?.data).toBeUndefined();
+    expect(event.request?.query_string).toBeUndefined();
+    expect(event.request?.env).toBeUndefined();
+    expect(event.request?.method).toBe('POST');
+  });
+
+  it('scrubs breadcrumb data from events', () => {
+    const event = scrubEvent({
+      type: undefined,
       breadcrumbs: [
         {
           category: 'fetch',
@@ -58,16 +78,41 @@ describe('sentry-privacy', () => {
       ],
     });
 
-    expect(event.user).toBeUndefined();
-    expect(event.request?.url).toBe('https://christran.io/contact');
-    expect(event.request?.headers).toBeUndefined();
-    expect(event.request?.cookies).toBeUndefined();
-    expect(event.request?.data).toBeUndefined();
-    expect(event.request?.query_string).toBeUndefined();
-    expect(event.request?.method).toBe('POST');
     expect(event.breadcrumbs?.[0]?.data).toEqual({
       url: 'https://christran.io/api',
       status_code: 200,
+    });
+  });
+
+  it('scrubs extra, contexts, and tags from events', () => {
+    const event = scrubEvent({
+      type: undefined,
+      extra: { secret: 'should-be-removed' },
+      contexts: {
+        auth: { token: 'drop-whole-context' },
+        app: {
+          name: 'christran.io',
+          url: 'https://christran.io/posts?token=abc#top',
+          headers: { cookie: 'sid=1' },
+        },
+      },
+      tags: {
+        route: 'blog',
+        authorization: 'Bearer xyz',
+        url: 'https://christran.io/contact?email=a@b.com#form',
+      },
+    });
+
+    expect(event.extra).toBeUndefined();
+    expect(event.contexts).toEqual({
+      app: {
+        name: 'christran.io',
+        url: 'https://christran.io/posts',
+      },
+    });
+    expect(event.tags).toEqual({
+      route: 'blog',
+      url: 'https://christran.io/contact',
     });
   });
 
