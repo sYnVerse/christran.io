@@ -232,7 +232,7 @@ describe('blog-reactions (#95)', () => {
 		expect(migration).not.toContain('\r\n');
 
 		const cfConfig = fs.readFileSync(path.resolve('cloudflare.config.ts'), 'utf-8');
-		expect(cfConfig).toContain('DB: bindings.d1({ name: "christran-site" })');
+		expect(cfConfig).toContain('DB: bindings.d1({ id: "1036c8cb-5763-48d0-ab9a-d4447001c79f" })');
 		expect(cfConfig).toContain('SESSION: bindings.kv');
 		expect(cfConfig).toContain('CF_VERSION_METADATA: bindings.versionMetadata()');
 		expect(cfConfig).toContain('SENTRY_ENVIRONMENT: bindings.text("production")');
