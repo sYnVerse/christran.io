@@ -43,8 +43,23 @@ const quickCommands = [
 		<script type="application/ld+json" is:inline>
 		{
 		  "@context": "https://schema.org",
-		  "@type": "Person",
-		  "name": "Chris Tran",
+		  "@graph": [
+		    {
+		      "@type": "WebSite",
+		      "@id": "https://christran.io/#website",
+		      "name": "sYnVerse",
+		      "alternateName": "Chris Tran",
+		      "url": "https://christran.io",
+		      "description": "Portfolio of Chris Tran, a San Francisco Bay Area Network Engineer specializing in IT infrastructure, network security, virtualization, and automation.",
+		      "author": {
+		        "@id": "https://christran.io/#person"
+		      }
+		    },
+		    {
+		      "@type": "Person",
+		      "@id": "https://christran.io/#person",
+		      "name": "Chris Tran",
+		      "alternateName": "Christopher Tran",
 		  "jobTitle": "Network Engineer",
 		  "worksFor": {
 		    "@type": "Organization",
@@ -183,6 +198,8 @@ const quickCommands = [
 		    "addressRegion": "CA",
 		    "addressCountry": "US"
 		  }
+		    }
+		  ]
 		}
 		</script>
 		<style>
