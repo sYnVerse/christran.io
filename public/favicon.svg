@@ -1,22 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 128 128">
-    <!-- C -->
-    <path d="M85 40c-5-8-14-12-24-12-22 0-36 17-36 36s14 36 36 36c10 0 19-4 24-12" 
-          stroke-width="12"
-          stroke-linecap="round"
-          class="initial" />
-    <!-- T -->
-    <path d="M40 28h48M64 28v72" 
-          stroke-width="12"
-          stroke-linecap="round"
-          class="initial" />
-    <style>
-        .initial {
-            stroke: #000;
-        }
-        @media (prefers-color-scheme: dark) {
-            .initial {
-                stroke: #FFF;
-            }
-        }
-    </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="sYnVerse">
+  <defs>
+    <linearGradient id="synverse-neon" x1="180" y1="116" x2="440" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#39FF14"/>
+      <stop offset="100%" stop-color="#00E676"/>
+    </linearGradient>
+    <radialGradient id="synverse-glow" cx="272" cy="276" r="224" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#39FF14" stop-opacity="0.16"/>
+      <stop offset="65%" stop-color="#00E676" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="synverse-star" x1="370" y1="86" x2="458" y2="174" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2FFE0"/>
+      <stop offset="45%" stop-color="#39FF14"/>
+      <stop offset="100%" stop-color="#00E676"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="#0F172A"/>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#synverse-glow)"/>
+  <rect x="4" y="4" width="504" height="504" rx="108" fill="none" stroke="#39FF14" stroke-opacity="0.42" stroke-width="8"/>
+  <!-- Ice-white monoline lowercase s -->
+  <path d="M 170 218 C 164 200 150 196 136 196 C 116 196 104 208 104 224 C 104 242 120 248 140 253 C 160 258 174 266 174 284 C 174 300 160 312 138 312 C 120 312 108 304 102 292" fill="none" stroke="#F8FAFC" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Prominent double-outlined neon-green Hero Y -->
+  <path d="M 178 124 L 214 124 L 250 198 L 286 124 L 322 124 L 268 232 L 268 326 L 232 326 L 232 232 Z" fill="#0F172A" stroke="url(#synverse-neon)" stroke-width="11" stroke-linejoin="round"/>
+  <!-- Ice-white monoline lowercase n -->
+  <path d="M 326 312 L 326 232 C 326 206 342 196 359 196 C 376 196 392 206 392 232 L 392 312" fill="none" stroke="#F8FAFC" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Tapered neon-green crescent orbital swoosh cradling underneath sYn -->
+  <path d="M 66 330 C 122 430 258 456 358 410 C 436 374 468 276 436 182 C 446 268 412 352 338 386 C 246 426 126 406 66 330 Z" fill="url(#synverse-neon)"/>
+  <!-- Sharp 4-point star at top-right -->
+  <path d="M 414 86 C 418 116 428 126 458 130 C 428 134 418 144 414 174 C 410 144 400 134 370 130 C 400 126 410 116 414 86 Z" fill="url(#synverse-star)"/>
 </svg>
