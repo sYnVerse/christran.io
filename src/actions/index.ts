@@ -1,4 +1,10 @@
 import { ActionError, defineAction } from 'astro:actions';
+import { getWorkerEnv } from '../lib/cf-env';
+import {
+	hashVoterIdentity,
+	reactInputSchema,
+	recordReaction,
+} from '../lib/blog-reactions';
 import {
 	createRateLimiter,
 	hashClientKey,
@@ -47,6 +53,31 @@ export const server = {
 		handler: async (input, context) => {
 			await enforceRateLimit(context.request);
 			return lookupAllowlistedDns(input.host);
+		},
+	}),
+	reactToPost: defineAction({
+		accept: 'form',
+		input: reactInputSchema,
+		handler: async (input, context) => {
+			const env = await getWorkerEnv();
+			const voterHash = await hashVoterIdentity(
+				context.request.headers.get('cf-connecting-ip'),
+				context.request.headers.get('user-agent'),
+			);
+			const result = await recordReaction(env.DB, {
+				postSlug: input.postSlug,
+				reactionType: input.reactionType,
+				voterHash,
+			});
+
+			if (result.status === 'rate_limited') {
+				throw new ActionError({
+					code: 'TOO_MANY_REQUESTS',
+					message: result.message,
+				});
+			}
+
+			return result;
 		},
 	}),
 };

@@ -1,6 +1,9 @@
 ---
+import '../../styles/blog-reactions.css';
 import { type CollectionEntry, getCollection } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import PostReactionsIsland from '../../components/blog/PostReactionsIsland.astro';
+import { REACTION_OPTIONS } from '../../lib/blog-reactions';
 import { render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -19,4 +22,122 @@ const hasMath = post.body ? post.body.includes('$$') : false;
 
 <BlogPost {...post.data} id={post.id} loadKatex={hasMath}>
 	<Content />
+	<PostReactionsIsland server:defer postSlug={post.id}>
+		<section
+			slot="fallback"
+			class="post-reactions"
+			id="post-reactions"
+			data-reactions-widget
+			data-post-slug={post.id}
+			aria-label="Post reactions"
+		>
+			<div class="reactions-header">
+				<h2 class="reactions-title">Was this post useful?</h2>
+				<span class="reactions-note">Privacy-friendly &middot; No cookies or trackers</span>
+			</div>
+			<div class="reactions-row">
+				{REACTION_OPTIONS.map((option) => (
+					<form method="POST" action="/api/reactions" class="reaction-form" data-reaction-form>
+						<input type="hidden" name="postSlug" value={post.id} />
+						<input type="hidden" name="reactionType" value={option.type} />
+						<button type="submit" class="reaction-btn" data-reaction-type={option.type}>
+							<span class="reaction-icon" aria-hidden="true">{option.icon}</span>
+							<span>{option.label}</span>
+							<span class="reaction-count" data-reaction-count={option.type}>—</span>
+						</button>
+					</form>
+				))}
+			</div>
+			<p class="reactions-feedback" data-reactions-feedback role="status" aria-live="polite"></p>
+		</section>
+	</PostReactionsIsland>
 </BlogPost>
+
+<script>
+	import { actions } from 'astro:actions';
+
+	function showFeedback(widget: Element, message: string, tone: 'ok' | 'warn') {
+		const feedback = widget.querySelector<HTMLElement>('[data-reactions-feedback]');
+		if (!feedback) return;
+		feedback.textContent = message;
+		feedback.classList.remove('is-ok', 'is-warn');
+		feedback.classList.add(tone === 'ok' ? 'is-ok' : 'is-warn');
+	}
+
+	function updateCounts(widget: Element, counts: Record<string, number>) {
+		for (const [key, value] of Object.entries(counts)) {
+			const el = widget.querySelector<HTMLElement>(`[data-reaction-count="${key}"]`);
+			if (el) el.textContent = String(value);
+		}
+	}
+
+	const REDIRECT_MESSAGES: Record<string, [string, 'ok' | 'warn']> = {
+		recorded: ['Thanks for the feedback!', 'ok'],
+		duplicate: ['You already left this reaction on this post today.', 'warn'],
+		rate_limited: ['Rate limit reached. Please wait a few minutes before reacting again.', 'warn'],
+		unavailable: ['Reactions storage is not configured in this environment.', 'warn'],
+		invalid: ['Invalid reaction request.', 'warn'],
+	};
+
+	function applyReactionResult(
+		widget: Element,
+		elements: { button: HTMLButtonElement | null; countEl: HTMLElement | null; prevText: string },
+		response: { data?: { ok?: boolean; message?: string; counts?: Record<string, number> }; error?: { message?: string } },
+	) {
+		if (response.error) {
+			if (elements.countEl) elements.countEl.textContent = elements.prevText;
+			showFeedback(widget, response.error.message || 'Unable to record reaction.', 'warn');
+			return;
+		}
+		if (response.data?.counts) updateCounts(widget, response.data.counts);
+		if (response.data?.ok) {
+			elements.button?.classList.add('is-active');
+			showFeedback(widget, response.data.message || 'Thanks for the feedback!', 'ok');
+			return;
+		}
+		if (elements.countEl && !response.data?.counts) elements.countEl.textContent = elements.prevText;
+		showFeedback(widget, response.data?.message || 'Reaction not recorded.', 'warn');
+	}
+
+	async function handleReactionSubmit(form: HTMLFormElement, widget: Element) {
+		const button = form.querySelector<HTMLButtonElement>('.reaction-btn');
+		const countEl = form.querySelector<HTMLElement>('[data-reaction-count]');
+		const prevText = countEl?.textContent ?? '0';
+		const formData = new FormData(form);
+
+		if (button) button.disabled = true;
+		if (countEl && /^\d+$/.test(prevText)) {
+			countEl.textContent = String(Number(prevText) + 1);
+		}
+
+		try {
+			const response = await actions.reactToPost(formData);
+			applyReactionResult(widget, { button, countEl, prevText }, response);
+		} catch {
+			if (countEl) countEl.textContent = prevText;
+			showFeedback(widget, 'Unable to reach server right now. Try again shortly.', 'warn');
+		} finally {
+			if (button) button.disabled = false;
+		}
+	}
+
+	function showRedirectFeedback() {
+		const status = new URLSearchParams(window.location.search).get('reaction');
+		const widget = document.querySelector('[data-reactions-widget]');
+		const entry = status ? REDIRECT_MESSAGES[status] : undefined;
+		if (widget && entry) showFeedback(widget, entry[0], entry[1]);
+	}
+
+	function initReactionEnhancement() {
+		document.addEventListener('submit', async (event) => {
+			const form = (event.target as Element | null)?.closest<HTMLFormElement>('[data-reaction-form]');
+			const widget = form?.closest('[data-reactions-widget]');
+			if (!form || !widget) return;
+			event.preventDefault();
+			await handleReactionSubmit(form, widget);
+		});
+		showRedirectFeedback();
+	}
+
+	initReactionEnhancement();
+</script>
