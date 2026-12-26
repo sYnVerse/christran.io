@@ -1,4 +1,4 @@
-import { parseSyntinelOutages, type SyntinelOutageEntry } from './home-helpers';
+import { parseSyntinelOutages, type SyntinelOutageEntry, type SyntinelSummary } from './home-helpers';
 
 export const SYNTINEL_API_URL = 'https://syntinel.christran.io/api/outages';
 export const SYNTINEL_CACHE_KEY_URL = 'https://christran.io/__edge-cache/syntinel-outages';
@@ -8,6 +8,7 @@ export const DEFAULT_TIMEOUT_MS = 4000;
 const SYNVERSE_SERVICE_PATTERN = /(?:^|[^a-z0-9])(syntinel|synx|synapse|syntools|christran)(?:$|[^a-z0-9])/i;
 const CLOUDFLARE_PATTERN = /(?:^|[^a-z0-9])cloudflare(?:$|[^a-z0-9])/i;
 const SEVERE_STATUSES = new Set(['down', 'outage', 'major', 'critical']);
+const OPERATIONAL_STATUSES = new Set(['up', 'operational', 'ok']);
 
 export interface CacheLike {
 	match(request: Request | string): Promise<Response | undefined>;
@@ -37,6 +38,31 @@ export interface FetchSyntinelOptions {
 	now?: () => number;
 }
 
+interface SnapshotBuildInput {
+	payload: unknown;
+	latencyMs: number | null;
+	cached: boolean;
+	fetchedAt: string;
+}
+
+interface SnapshotFormatContext {
+	summary: SyntinelSummary;
+	cached: boolean;
+	effectiveLatency: number | null;
+	suffix: string;
+	fetchedAt: string;
+}
+
+interface CacheWriteInput {
+	cache: CacheLike;
+	request: Request;
+	payload: unknown;
+	rttMs: number;
+	fetchedAt: string;
+	ttlSeconds: number;
+	waitUntil?: (promise: Promise<unknown>) => void;
+}
+
 function resolveDefaultCache(): CacheLike | null {
 	try {
 		const globalCaches = (globalThis as { caches?: { default?: CacheLike } }).caches;
@@ -46,13 +72,14 @@ function resolveDefaultCache(): CacheLike | null {
 	}
 }
 
-function isImpactedStatus(status: string): boolean {
+function isImpactedStatus(status: unknown): status is string {
+	if (typeof status !== 'string') return false;
 	const normalized = status.toLowerCase().trim();
-	if (!normalized) return false;
-	return normalized !== 'up' && normalized !== 'operational' && normalized !== 'ok';
+	return normalized.length > 0 && !OPERATIONAL_STATUSES.has(normalized);
 }
 
-function isSevereStatus(status: string): boolean {
+function isSevereStatus(status: unknown): boolean {
+	if (typeof status !== 'string') return false;
 	return SEVERE_STATUSES.has(status.toLowerCase().trim());
 }
 
@@ -62,7 +89,14 @@ function entryHaystack(entry: SyntinelOutageEntry): string {
 		.join(' ');
 }
 
-function isCoreStackImpact(entry: SyntinelOutageEntry, status: string): boolean {
+function entryDisplayTitle(entry: SyntinelOutageEntry): string {
+	if (typeof entry.title === 'string' && entry.title.trim()) {
+		return entry.title.trim();
+	}
+	return entry.service?.trim() ?? '';
+}
+
+function isCoreStackImpact(entry: SyntinelOutageEntry): boolean {
 	const haystack = entryHaystack(entry);
 	if (!haystack) return false;
 
@@ -73,92 +107,100 @@ function isCoreStackImpact(entry: SyntinelOutageEntry, status: string): boolean 
 
 	// Cloudflare's global Statuspage frequently reports minor/degraded for WARP or regional
 	// PoP maintenance while Workers HTTP serving remains healthy; only escalate severe outages.
-	if (CLOUDFLARE_PATTERN.test(haystack) && isSevereStatus(status)) {
-		return true;
-	}
-
-	return false;
+	return CLOUDFLARE_PATTERN.test(haystack) && isSevereStatus(entry.status);
 }
 
 function findImpactedCoreEntries(payload: unknown): SyntinelOutageEntry[] {
 	if (!Array.isArray(payload)) return [];
-	const impacted: SyntinelOutageEntry[] = [];
-	for (const raw of payload) {
-		if (!raw || typeof raw !== 'object') continue;
+	return payload.filter((raw): raw is SyntinelOutageEntry => {
+		if (!raw || typeof raw !== 'object') return false;
 		const entry = raw as SyntinelOutageEntry;
-		if (typeof entry.status !== 'string' || !isImpactedStatus(entry.status)) continue;
-		if (isCoreStackImpact(entry, entry.status)) {
-			impacted.push(entry);
-		}
-	}
-	return impacted;
+		return isImpactedStatus(entry.status) && isCoreStackImpact(entry);
+	});
 }
 
-function buildSnapshotFromPayload(
-	payload: unknown,
-	latencyMs: number | null,
-	cached: boolean,
-	fetchedAt: string,
-): SyntinelStatusSnapshot | null {
-	const summary = parseSyntinelOutages(payload);
-	if (!summary) return null;
+function buildDegradedSnapshot(
+	ctx: SnapshotFormatContext,
+	impactedCore: SyntinelOutageEntry[],
+): SyntinelStatusSnapshot {
+	const coreTitles = impactedCore.map(entryDisplayTitle).filter(Boolean);
+	const top = (coreTitles.length > 0 ? coreTitles : ctx.summary.incidentTitles).slice(0, 2).join(', ');
+	const otherCount = Math.max(0, ctx.summary.activeIncidents - impactedCore.length);
+	const otherSuffix = otherCount > 0 ? ` (+${otherCount} global)` : '';
 
-	const effectiveLatency = summary.avgLatencyMs ?? latencyMs;
-	const latencySuffix = effectiveLatency !== null ? ` · ${effectiveLatency} ms` : '';
-	const cacheSuffix = cached ? ' (edge cached)' : '';
+	return {
+		state: 'degraded',
+		badgeLabel: 'Degraded',
+		stackHealthy: false,
+		cached: ctx.cached,
+		totalServices: ctx.summary.totalServices,
+		operationalCount: ctx.summary.operationalCount,
+		activeIncidents: ctx.summary.activeIncidents,
+		avgLatencyMs: ctx.effectiveLatency,
+		statusNote: `Core stack impact: ${top || 'hosting service'}${otherSuffix}${ctx.suffix}`,
+		fetchedAt: ctx.fetchedAt,
+	};
+}
 
-	if (summary.activeIncidents > 0) {
-		const impactedCore = findImpactedCoreEntries(payload);
+function buildAdvisoriesSnapshot(ctx: SnapshotFormatContext): SyntinelStatusSnapshot {
+	const count = ctx.summary.activeIncidents;
+	const top = ctx.summary.incidentTitles.slice(0, 2).join(', ');
+	const advisoryWord = count === 1 ? 'advisory' : 'advisories';
 
-		if (impactedCore.length > 0) {
-			const coreTitles = impactedCore
-				.map((entry) => (typeof entry.title === 'string' && entry.title.trim() ? entry.title.trim() : entry.service?.trim() ?? ''))
-				.filter(Boolean);
-			const top = (coreTitles.length > 0 ? coreTitles : summary.incidentTitles).slice(0, 2).join(', ');
-			const otherCount = Math.max(0, summary.activeIncidents - impactedCore.length);
-			const otherSuffix = otherCount > 0 ? ` (+${otherCount} global)` : '';
-			return {
-				state: 'degraded',
-				badgeLabel: 'Degraded',
-				stackHealthy: false,
-				cached,
-				totalServices: summary.totalServices,
-				operationalCount: summary.operationalCount,
-				activeIncidents: summary.activeIncidents,
-				avgLatencyMs: effectiveLatency,
-				statusNote: `Core stack impact: ${top || 'hosting service'}${otherSuffix}${latencySuffix}${cacheSuffix}`,
-				fetchedAt,
-			};
-		}
+	return {
+		state: 'advisories',
+		badgeLabel: count === 1 ? '1 Advisory' : `${count} Advisories`,
+		stackHealthy: true,
+		cached: ctx.cached,
+		totalServices: ctx.summary.totalServices,
+		operationalCount: ctx.summary.operationalCount,
+		activeIncidents: count,
+		avgLatencyMs: ctx.effectiveLatency,
+		statusNote: `sYnVerse stack operational · ${count} global ${advisoryWord} tracked${top ? ` (${top})` : ''}${ctx.suffix}`,
+		fetchedAt: ctx.fetchedAt,
+	};
+}
 
-		const top = summary.incidentTitles.slice(0, 2).join(', ');
-		const advisoryWord = summary.activeIncidents === 1 ? 'advisory' : 'advisories';
-		return {
-			state: 'advisories',
-			badgeLabel: summary.activeIncidents === 1 ? '1 Advisory' : `${summary.activeIncidents} Advisories`,
-			stackHealthy: true,
-			cached,
-			totalServices: summary.totalServices,
-			operationalCount: summary.operationalCount,
-			activeIncidents: summary.activeIncidents,
-			avgLatencyMs: effectiveLatency,
-			statusNote: `sYnVerse stack operational · ${summary.activeIncidents} global ${advisoryWord} tracked${top ? ` (${top})` : ''}${latencySuffix}${cacheSuffix}`,
-			fetchedAt,
-		};
-	}
-
+function buildHealthySnapshot(ctx: SnapshotFormatContext): SyntinelStatusSnapshot {
 	return {
 		state: 'healthy',
 		badgeLabel: 'Live Feed',
 		stackHealthy: true,
-		cached,
-		totalServices: summary.totalServices,
-		operationalCount: summary.operationalCount,
+		cached: ctx.cached,
+		totalServices: ctx.summary.totalServices,
+		operationalCount: ctx.summary.operationalCount,
 		activeIncidents: 0,
-		avgLatencyMs: effectiveLatency,
-		statusNote: `All ${summary.totalServices} tracked global providers operational${latencySuffix}${cacheSuffix}`,
-		fetchedAt,
+		avgLatencyMs: ctx.effectiveLatency,
+		statusNote: `All ${ctx.summary.totalServices} tracked global providers operational${ctx.suffix}`,
+		fetchedAt: ctx.fetchedAt,
 	};
+}
+
+function buildSnapshotFromPayload(input: SnapshotBuildInput): SyntinelStatusSnapshot | null {
+	const summary = parseSyntinelOutages(input.payload);
+	if (!summary) return null;
+
+	const effectiveLatency = summary.avgLatencyMs ?? input.latencyMs;
+	const latencySuffix = effectiveLatency !== null ? ` · ${effectiveLatency} ms` : '';
+	const cacheSuffix = input.cached ? ' (edge cached)' : '';
+	const ctx: SnapshotFormatContext = {
+		summary,
+		cached: input.cached,
+		effectiveLatency,
+		suffix: `${latencySuffix}${cacheSuffix}`,
+		fetchedAt: input.fetchedAt,
+	};
+
+	if (summary.activeIncidents === 0) {
+		return buildHealthySnapshot(ctx);
+	}
+
+	const impactedCore = findImpactedCoreEntries(input.payload);
+	if (impactedCore.length > 0) {
+		return buildDegradedSnapshot(ctx, impactedCore);
+	}
+
+	return buildAdvisoriesSnapshot(ctx);
 }
 
 function buildUnavailableSnapshot(reason: string, fetchedAt: string): SyntinelStatusSnapshot {
@@ -174,6 +216,59 @@ function buildUnavailableSnapshot(reason: string, fetchedAt: string): SyntinelSt
 		statusNote: `${reason} Core apps hosted on Cloudflare Workers.`,
 		fetchedAt,
 	};
+}
+
+function parseLatencyHeader(headers: Headers): number | null {
+	const value = headers.get('x-syntinel-rtt-ms');
+	return value !== null && /^\d+$/.test(value) ? Number(value) : null;
+}
+
+async function readCachedSnapshot(
+	cache: CacheLike | null,
+	request: Request,
+	fallbackFetchedAt: string,
+): Promise<SyntinelStatusSnapshot | null> {
+	if (!cache) return null;
+	try {
+		const cachedRes = await cache.match(request);
+		if (!cachedRes?.ok) return null;
+		const payload = await cachedRes.json();
+		return buildSnapshotFromPayload({
+			payload,
+			latencyMs: parseLatencyHeader(cachedRes.headers),
+			cached: true,
+			fetchedAt: cachedRes.headers.get('x-syntinel-fetched-at') ?? fallbackFetchedAt,
+		});
+	} catch {
+		// Ignore cache read failures and fall through to origin fetch
+		return null;
+	}
+}
+
+async function writeCachedSnapshot(input: CacheWriteInput): Promise<void> {
+	if (input.ttlSeconds <= 0) return;
+	const cacheResponse = new Response(JSON.stringify(input.payload), {
+		status: 200,
+		headers: {
+			'Content-Type': 'application/json; charset=utf-8',
+			'Cache-Control': `public, max-age=${input.ttlSeconds}`,
+			'x-syntinel-rtt-ms': String(input.rttMs),
+			'x-syntinel-fetched-at': input.fetchedAt,
+		},
+	});
+	const putPromise = input.cache.put(input.request, cacheResponse).catch(() => {});
+	if (input.waitUntil) {
+		input.waitUntil(putPromise);
+	} else {
+		await putPromise;
+	}
+}
+
+function unavailableReasonForError(error: unknown): string {
+	const isTimeout = error instanceof Error && error.name === 'AbortError';
+	return isTimeout
+		? 'sYntinel status check timed out.'
+		: 'sYntinel live feed is temporarily unreachable.';
 }
 
 /**
@@ -192,26 +287,9 @@ export async function fetchSyntinelStatus(
 	const fetchedAt = new Date(now()).toISOString();
 	const cacheRequest = new Request(SYNTINEL_CACHE_KEY_URL, { method: 'GET' });
 
-	// 1. Check short-lived edge cache first
-	if (cache) {
-		try {
-			const cachedRes = await cache.match(cacheRequest);
-			if (cachedRes && cachedRes.ok) {
-				const cachedPayload = await cachedRes.json();
-				const cachedLatencyHeader = cachedRes.headers.get('x-syntinel-rtt-ms');
-				const cachedLatency = cachedLatencyHeader !== null && /^\d+$/.test(cachedLatencyHeader)
-					? Number(cachedLatencyHeader)
-					: null;
-				const cachedAt = cachedRes.headers.get('x-syntinel-fetched-at') ?? fetchedAt;
-				const snapshot = buildSnapshotFromPayload(cachedPayload, cachedLatency, true, cachedAt);
-				if (snapshot) return snapshot;
-			}
-		} catch {
-			// Ignore cache read failures and fall through to origin fetch
-		}
-	}
+	const cachedSnapshot = await readCachedSnapshot(cache, cacheRequest, fetchedAt);
+	if (cachedSnapshot) return cachedSnapshot;
 
-	// 2. Fetch upstream with timeout
 	const controller = new AbortController();
 	const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 	const started = now();
@@ -229,38 +307,27 @@ export async function fetchSyntinelStatus(
 
 		const payload = await res.json();
 		const rttMs = Math.max(1, Math.round(now() - started));
-		const snapshot = buildSnapshotFromPayload(payload, rttMs, false, fetchedAt);
+		const snapshot = buildSnapshotFromPayload({ payload, latencyMs: rttMs, cached: false, fetchedAt });
 
 		if (!snapshot) {
 			return buildUnavailableSnapshot('sYntinel returned an unexpected payload.', fetchedAt);
 		}
 
-		// 3. Populate short-lived edge cache (non-blocking if waitUntil provided)
-		if (cache && cacheTtlSeconds > 0) {
-			const cacheResponse = new Response(JSON.stringify(payload), {
-				status: 200,
-				headers: {
-					'Content-Type': 'application/json; charset=utf-8',
-					'Cache-Control': `public, max-age=${cacheTtlSeconds}`,
-					'x-syntinel-rtt-ms': String(rttMs),
-					'x-syntinel-fetched-at': fetchedAt,
-				},
+		if (cache) {
+			await writeCachedSnapshot({
+				cache,
+				request: cacheRequest,
+				payload,
+				rttMs,
+				fetchedAt,
+				ttlSeconds: cacheTtlSeconds,
+				waitUntil: options.waitUntil,
 			});
-			const putPromise = cache.put(cacheRequest, cacheResponse).catch(() => {});
-			if (options.waitUntil) {
-				options.waitUntil(putPromise);
-			} else {
-				await putPromise;
-			}
 		}
 
 		return snapshot;
 	} catch (error) {
-		const isTimeout = error instanceof Error && error.name === 'AbortError';
-		const reason = isTimeout
-			? 'sYntinel status check timed out.'
-			: 'sYntinel live feed is temporarily unreachable.';
-		return buildUnavailableSnapshot(reason, fetchedAt);
+		return buildUnavailableSnapshot(unavailableReasonForError(error), fetchedAt);
 	} finally {
 		clearTimeout(timeoutId);
 	}
