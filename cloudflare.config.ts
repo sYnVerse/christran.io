@@ -14,6 +14,8 @@ export default defineConfig({
     },
     env: {
       CF_VERSION_METADATA: bindings.versionMetadata(),
+      SENTRY_ENVIRONMENT: bindings.text("production"),
+      SESSION: bindings.kv({ id: "397d9c376cb94bff8e14c260cf11d9fa" }),
     },
     observability: {
       enabled: true,
