@@ -19,6 +19,7 @@
 - [sYntinel](https://syntinel.christran.io): Real-time 3D WebGL globe visualization of global service outages and infrastructure health telemetry (Angular, Three.js, globe.gl, Cloudflare Workers). [Details](https://christran.io/portfolio/syntinel) · [Source](https://github.com/sYnVerse/sYntinel)
 - [sYnID](https://auth.christran.io): Universal single sign-on (SSO) authentication server powering multi-provider login (Email, Google, GitHub, Microsoft) and session sharing across sYnVerse apps (OpenAuth.js, Cloudflare Workers, D1, KV, Turnstile). [Details](https://christran.io/portfolio/synid)
 - [sYnTools](https://tools.christran.io): Self-hosted collection of developer and IT utilities (branded fork of it-tools with privacy-focused defaults and crypto hardening). [Details](https://christran.io/portfolio/syntools) · [Source](https://github.com/sYnVerse/sYnTools)
+- [sYnaxis](https://synaxis.christran.io): Ephemeral, decentralized real-time chat hub with multi-room WebSocket communication (Cloudflare Workers, Durable Objects, WebSockets). [Details](https://christran.io/portfolio/synaxis)
 
 ## Contact & Profiles
 

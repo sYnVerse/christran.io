@@ -25,9 +25,12 @@ describe('SEO, Discovery, A11y & Perf Polish', () => {
 		expect(llms).toContain('Chris Tran');
 		expect(llms).toContain('https://christran.io/portfolio');
 		expect(llms).toContain('https://christran.io/blog');
-		for (const app of ['sYnX', 'sYnFi', 'sYnapse', 'sYntinel', 'sYnID', 'sYnTools']) {
+		for (const app of ['sYnX', 'sYnFi', 'sYnapse', 'sYntinel', 'sYnID', 'sYnTools', 'sYnaxis']) {
 			expect(llms).toContain(app);
 		}
+		expect(llms).toContain('https://synaxis.christran.io');
+		expect(llms).toContain('https://christran.io/portfolio/synaxis');
+		expect(llms).not.toContain('llm.christran.io');
 	});
 
 	it('ships a valid manifest.webmanifest, app icons, and branded OG image under 100 KB', () => {

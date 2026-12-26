@@ -1,17 +1,17 @@
 ---
-title: "Chat"
-description: "Real-time chat application for seamless communication and collaboration. Built with modern web technologies, featuring instant messaging, user authentication, and responsive design for desktop and mobile."
+title: "sYnaxis"
+description: "Ephemeral, decentralized real-time chat hub built on Cloudflare Workers, Durable Objects, and WebSockets for instant, multi-room communication."
 category: "app"
 tags: ["Real-time Chat", "Communication", "WebSocket"]
 techStack: ["Cloudflare Workers", "Durable Objects", "WebSocket"]
-image: "/img/projects/chat.webp"
-liveUrl: "https://chat.christran.io"
+image: "/img/projects/synaxis.webp"
+liveUrl: "https://synaxis.christran.io"
 featured: false
-order: 11
+order: 10
 ---
 
 <p>
-	<strong>Chat</strong> is a real-time, multi-room WebSocket communication application. Built on Cloudflare Workers and utilizing Durable Objects, it supports persistent, synchronized, and low-latency chat sessions between multiple concurrent users within custom-defined rooms.
+	<strong>sYnaxis</strong> is an ephemeral, decentralized real-time chat hub built on Cloudflare Workers, Durable Objects, and WebSockets. It supports low-latency, synchronized, multi-room messaging between concurrent users routed to dedicated single-instance rooms at the edge.
 </p>
 
 <h2>Technical Stack</h2>
@@ -55,7 +55,7 @@ order: 11
 <div class="lab-note">
 	<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
 	<span>
-		<strong>Durable SQL Storage API:</strong> Instead of holding chat history entirely in RAM or making slow external database roundtrips, the chat room's Durable Object writes directly to its own local, high-speed SQLite database file using Cloudflare's SQL Storage API.
+		<strong>Durable SQL Storage API:</strong> Instead of holding chat history entirely in RAM or making slow external database roundtrips, each sYnaxis room's Durable Object writes directly to its own local, high-speed SQLite database file using Cloudflare's SQL Storage API.
 	</span>
 </div>
 
