@@ -19,6 +19,8 @@ export default defineConfig({
       // Shared D1 database (Free tier: 100k row writes/day, 5M row reads/day)
       // reused by blog reactions (#95) and homelab cluster telemetry (#109).
       DB: bindings.d1({ name: "christran-site" }),
+      // Secret Bearer token for authenticated POST /api/homelab/heartbeat ingest (#109).
+      HOMELAB_HEARTBEAT_SECRET: bindings.secret(),
     },
     observability: {
       enabled: true,
