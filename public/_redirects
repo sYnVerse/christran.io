@@ -9,8 +9,10 @@
 /trade https://synapse.christran.io 301
 /f1 https://f1-wiki.christran.io 301
 /auth https://auth.christran.io 301
-/llm https://llm.christran.io 301
-/chat https://chat.christran.io 301
+/chat https://synaxis.christran.io 301
+/synaxis https://synaxis.christran.io 301
+/portfolio/ai-chat /portfolio 301
+/portfolio/chat /portfolio/synaxis 301
 /launcher https://christran.cloudflareaccess.com 301
 /syntinel https://syntinel.christran.io 301
 /lucent https://syntinel.christran.io 301

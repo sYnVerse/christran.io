@@ -44,5 +44,24 @@ describe('Redirects and Sitemap Configuration', () => {
       expect(url.startsWith('https://christran.io/')).toBe(true);
       expect(url).not.toContain('/sitemap.xml');
     }
+    expect(redirectUrls).not.toContain('https://christran.io/llm');
+    expect(redirectUrls).toContain('https://christran.io/synaxis');
+    expect(redirectUrls).toContain('https://christran.io/chat');
+  });
+
+  it('retires llm.christran.io and redirects legacy chat and ai-chat routes to sYnaxis and portfolio', () => {
+    const content = fs.readFileSync(redirectsPath, 'utf-8');
+    const lines = content
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l && !l.startsWith('#'));
+
+    expect(content).not.toContain('llm.christran.io');
+    expect(content).not.toContain('chat.christran.io');
+    expect(lines).not.toContain('/llm https://llm.christran.io 301');
+    expect(lines).toContain('/chat https://synaxis.christran.io 301');
+    expect(lines).toContain('/synaxis https://synaxis.christran.io 301');
+    expect(lines).toContain('/portfolio/ai-chat /portfolio 301');
+    expect(lines).toContain('/portfolio/chat /portfolio/synaxis 301');
   });
 });
