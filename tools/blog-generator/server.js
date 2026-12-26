@@ -5,12 +5,25 @@ import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { Resend } from 'resend';
 import cron from 'node-cron';
 import { exec } from 'child_process';
 import { promisify } from 'util';
-import sharp from 'sharp';
+import {
+  appendIdeasToFile,
+  buildIdeasEmailHtml,
+  buildIdeasPrompt,
+  cleanJsonFence,
+  cleanMarkdownFence,
+  fetchFallbackStockImageBuffer,
+  generateAIImageBufferWithFallback,
+  generateGeminiTextWithFallback,
+  getExistingPostsContext as readExistingPostsContext,
+  parseFrontmatterContent,
+  retryCall,
+  saveWebpBuffer,
+  slugifyTitle,
+} from './lib/helpers.js';
 
 const execPromise = promisify(exec);
 
@@ -64,112 +77,27 @@ console.log(`- Resend API Key: ${hasResendKey ? 'Present' : 'MISSING'}`);
 console.log(`- User Email: ${userEmail || 'MISSING'}`);
 console.log(`- Sender Email: ${senderEmail}`);
 
-const TEXT_MODEL_CHAIN = [
-  'gemini-3.5-flash',
-  'gemini-3-flash-preview',
-  'gemini-2.5-flash',
-  'gemini-2.0-flash',
-  'gemini-3.1-flash-lite',
-  'gemini-2.5-flash-lite',
-  'gemini-2.0-flash-lite',
-];
+const AUTHOR_PROFILE_SERVER =
+  'Chris is a tech enthusiast, software engineer, and system builder who writes about technical topics, hardware, automation, software engineering, and clean code.';
 
-const IMAGE_MODEL_CHAIN = [
-  'gemini-3.1-flash-image',
-  'gemini-3-pro-image',
-  'gemini-2.5-flash-image',
-];
-
-function isRateLimitError(error) {
-  const message = (error?.message || String(error)).toLowerCase();
-  const status = error?.status || error?.statusCode || error?.cause?.status;
-  if (status === 429) return true;
-  return message.includes('resource_exhausted') ||
-    message.includes('resource has been exhausted') ||
-    message.includes('too many requests') ||
-    message.includes(' 429 ') ||
-    message.includes(': 429');
+function buildHeroImagePrompt(title, description = '') {
+  return `A professional, high-quality modern blog header illustration. Title: "${title}". Description: "${description}". Sleek vector graphic, minimalist digital art style, dark background with vibrant glowing accents of neon purple and deep cyan. No text, no words, no letters, no typography, no logos.`;
 }
 
-async function generateGeminiText(prompt, isJson = false) {
-  if (!process.env.GEMINI_API_KEY) {
-    throw new Error('GEMINI_API_KEY is not set in environment variables.');
-  }
-
-  let lastError;
-  for (let i = 0; i < TEXT_MODEL_CHAIN.length; i++) {
-    const modelName = TEXT_MODEL_CHAIN[i];
-    try {
-      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-      const generationConfig = isJson ? { responseMimeType: 'application/json' } : {};
-      const model = genAI.getGenerativeModel({ model: modelName, generationConfig });
-      const result = await model.generateContent(prompt);
-      console.log(`Text generated successfully using model: ${modelName}`);
-      return result;
-    } catch (error) {
-      lastError = error;
-      if (isRateLimitError(error) && i < TEXT_MODEL_CHAIN.length - 1) {
-        console.warn(`Rate limit hit on ${modelName}, stepping down to ${TEXT_MODEL_CHAIN[i + 1]}...`);
-        continue;
-      }
-      throw error;
-    }
-  }
-  throw lastError;
+function generateGeminiText(prompt, isJson = false) {
+  return generateGeminiTextWithFallback({
+    apiKey: process.env.GEMINI_API_KEY,
+    prompt,
+    isJson,
+  });
 }
 
 async function generateAIImageBuffer(promptText) {
-  if (!process.env.GEMINI_API_KEY) {
-    throw new Error('GEMINI_API_KEY is not set in environment variables.');
-  }
-
-  let lastError;
-  for (let i = 0; i < IMAGE_MODEL_CHAIN.length; i++) {
-    const modelName = IMAGE_MODEL_CHAIN[i];
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${process.env.GEMINI_API_KEY}`;
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }],
-          generationConfig: {
-            responseModalities: ['IMAGE'],
-            imageConfig: { aspectRatio: '16:9' },
-          },
-        }),
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        const error = new Error(`Gemini Image API error (${modelName}): ${response.status} ${response.statusText} - ${errorText}`);
-        error.status = response.status;
-        if (isRateLimitError(error) && i < IMAGE_MODEL_CHAIN.length - 1) {
-          console.warn(`Rate limit hit on ${modelName}, stepping down to ${IMAGE_MODEL_CHAIN[i + 1]}...`);
-          continue;
-        }
-        throw error;
-      }
-
-      const data = await response.json();
-      const parts = data.candidates?.[0]?.content?.parts || [];
-      for (const part of parts) {
-        if (part.inlineData?.data) {
-          console.log(`Image generated successfully using model: ${modelName}`);
-          return Buffer.from(part.inlineData.data, 'base64');
-        }
-      }
-      throw new Error(`No image data in response from ${modelName}`);
-    } catch (error) {
-      lastError = error;
-      if (isRateLimitError(error) && i < IMAGE_MODEL_CHAIN.length - 1) {
-        console.warn(`Rate limit hit on ${modelName}, stepping down to ${IMAGE_MODEL_CHAIN[i + 1]}...`);
-        continue;
-      }
-      throw error;
-    }
-  }
-  throw lastError;
+  const { buffer } = await generateAIImageBufferWithFallback({
+    apiKey: process.env.GEMINI_API_KEY,
+    promptText,
+  });
+  return buffer;
 }
 
 // Helper to get Gemini Client (wrapper with rate-limit fallback)
@@ -185,7 +113,6 @@ function getGeminiTextModel() {
   };
 }
 
-
 // Helper to get Resend Client
 function getResend() {
   if (!process.env.RESEND_API_KEY) {
@@ -194,132 +121,24 @@ function getResend() {
   return new Resend(process.env.RESEND_API_KEY);
 }
 
-// Helper to retry async operations (like API requests) with exponential backoff
-async function retryCall(fn, retries = 10, delayMs = 60000) {
-  try {
-    return await fn();
-  } catch (error) {
-    if (retries <= 0) {
-      throw error;
-    }
-    console.warn(`API call failed (503/429/FetchError). Retrying in ${delayMs}ms... (Remaining retries: ${retries}). Error: ${error.message}`);
-    await new Promise(resolve => setTimeout(resolve, delayMs));
-    return retryCall(fn, retries - 1, delayMs * 2);
-  }
-}
-
 // Read existing blog posts metadata for context
 async function getExistingPostsContext() {
-
-  try {
-    if (!fs.existsSync(BLOG_CONTENT_PATH)) {
-      return [];
-    }
-    const files = fs.readdirSync(BLOG_CONTENT_PATH).filter(f => f.endsWith('.md') || f.endsWith('.mdx'));
-    const posts = [];
-
-    for (const file of files) {
-      const filepath = path.join(BLOG_CONTENT_PATH, file);
-      const content = fs.readFileSync(filepath, 'utf-8');
-
-      // Simple frontmatter parser
-      const match = content.match(/^---\r?\n([\s\S]+?)\r?\n---/);
-      if (match) {
-        const fm = match[1];
-        const titleMatch = fm.match(/title:\s*"([^"]+)"|title:\s*'([^']+)'|title:\s*(.+)/);
-        const descMatch = fm.match(/description:\s*"([^"]+)"|description:\s*'([^']+)'|description:\s*(.+)/);
-        const tagsMatch = fm.match(/tags:\s*\[([^\]]+)\]/);
-
-        posts.push({
-          title: titleMatch ? (titleMatch[1] || titleMatch[2] || titleMatch[3]) : file,
-          description: descMatch ? (descMatch[1] || descMatch[2] || descMatch[3]) : '',
-          tags: tagsMatch ? tagsMatch[1].split(',').map(t => t.trim().replace(/['"]/g, '')) : []
-        });
-      }
-    }
-    return posts.slice(0, 10); // Return up to 10 posts for context
-  } catch (error) {
-    console.error('Error reading existing posts:', error);
-    return [];
-  }
+  return readExistingPostsContext(BLOG_CONTENT_PATH, 10);
 }
 
 // Generate blog ideas logic
 async function generateBlogIdeas(keywords = '') {
   const existingPosts = await getExistingPostsContext();
   const model = getGeminiModel();
-
-  const contextText = existingPosts.length > 0
-    ? `Here are some of the existing blog posts on the site for reference:\n${existingPosts.map(p => `- Title: "${p.title}"\n  Description: "${p.description}"\n  Tags: ${JSON.stringify(p.tags)}`).join('\n')}`
-    : 'The blog is new and does not have any posts yet.';
-
-  let keywordInstruction = '';
-  if (keywords && keywords.trim()) {
-    keywordInstruction = `\nCRITICAL: You MUST brainstorm and generate ideas specifically based on or closely related to these custom keywords/themes: "${keywords.trim()}". Align these ideas with Chris's writing style and context.`;
-  }
-
-  const prompt = `You are a blog post idea generator for Chris Tran's personal website and blog (christran.io). 
-  Chris is a tech enthusiast, software engineer, and system builder who writes about technical topics, hardware, automation, software engineering, and clean code.
-  
-  ${contextText}
-  ${keywordInstruction}
-  
-  Generate exactly 3 fresh, interesting, and highly engaging blog post ideas that fit his style. For each idea, provide:
-  - A short, catchy title
-  - A description/hook (1-2 sentences summarizing the angle of the post)
-  - A brief outline (3 bullet points showing the logical flow)
-  - Suggested tags (3-5 tags)
-  
-  Return the output as a valid JSON object matching this structure:
-  {
-    "ideas": [
-      {
-        "title": "Title of the post",
-        "description": "Short description of the blog post.",
-        "outline": [
-          "Point 1 to cover",
-          "Point 2 to cover",
-          "Point 3 to cover"
-        ],
-        "tags": ["Tag1", "Tag2", "Tag3"]
-      }
-    ]
-  }
-  Do not return any other text, markdown formatting, or HTML wrap outside the JSON object itself. Make sure the JSON is perfectly valid.`;
+  const prompt = buildIdeasPrompt({
+    existingPosts,
+    keywords,
+    authorProfile: AUTHOR_PROFILE_SERVER,
+  });
 
   const result = await retryCall(() => model.generateContent(prompt));
-  const text = result.response.text();
-
-
-  // Clean JSON response (in case Gemini wraps it in ```json ... ```)
-  const cleanJsonText = text.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
-  const parsedData = JSON.parse(cleanJsonText);
-
-  // Save generated ideas to data/ideas.json
-  const ideasWithIds = parsedData.ideas.map((idea, index) => ({
-    id: `idea_${Date.now()}_${index}`,
-    ...idea,
-    generatedAt: new Date().toISOString()
-  }));
-
-  const filepath = path.join(DATA_DIR, 'ideas.json');
-  let existingIdeas = [];
-  if (fs.existsSync(filepath)) {
-    try {
-      existingIdeas = JSON.parse(fs.readFileSync(filepath, 'utf-8'));
-      if (!Array.isArray(existingIdeas)) {
-        existingIdeas = [];
-      }
-    } catch (e) {
-      existingIdeas = [];
-    }
-  }
-
-  const allIdeas = [...ideasWithIds, ...existingIdeas];
-  const limitedIdeas = allIdeas.slice(0, 50);
-  fs.writeFileSync(filepath, JSON.stringify(limitedIdeas, null, 2));
-
-  return ideasWithIds;
+  const parsedData = JSON.parse(cleanJsonFence(result.response.text()));
+  return appendIdeasToFile(DATA_DIR, parsedData.ideas, 50);
 }
 
 // Send ideas via email
@@ -328,45 +147,14 @@ async function sendIdeasEmail(ideas) {
     throw new Error('USER_EMAIL environment variable is not configured.');
   }
   const resend = getResend();
-
-  const ideasHtml = ideas.map((idea, idx) => `
-    <div style="margin-bottom: 24px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #f8fafc;">
-      <h3 style="margin-top: 0; color: #1e293b; font-size: 18px;">${idx + 1}. ${idea.title}</h3>
-      <p style="color: #475569; font-style: italic; margin-bottom: 12px;">"${idea.description}"</p>
-      <strong style="color: #64748b; font-size: 14px; display: block; margin-bottom: 4px;">Proposed Outline:</strong>
-      <ul style="margin-top: 0; padding-left: 20px; color: #334155;">
-        ${idea.outline.map(pt => `<li>${pt}</li>`).join('')}
-      </ul>
-      <div style="margin-top: 12px;">
-        ${idea.tags.map(tag => `<span style="display: inline-block; background-color: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-right: 6px;">#${tag}</span>`).join('')}
-      </div>
-    </div>
-  `).join('');
-
   const dashboardUrl = process.env.DASHBOARD_URL || 'http://localhost:5000';
-
-
-  const htmlContent = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #334155;">
-      <h2 style="color: #6366f1; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 20px;">💡 Daily Blog Post Ideas</h2>
-      <p style="font-size: 16px; line-height: 1.5;">Hi Chris, here are your blog ideas generated for today, <strong>${new Date().toLocaleDateString()}</strong>:</p>
-      
-      ${ideasHtml}
-      
-      <div style="margin-top: 30px; text-align: center;">
-        <a href="${dashboardUrl}" style="background-color: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Open Dashboard to Write & Publish</a>
-      </div>
-      <p style="font-size: 12px; color: #94a3b8; text-align: center; margin-top: 40px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
-        Sent automatically by Christran.io Blog Post Generator Tool.
-      </p>
-    </div>
-  `;
+  const htmlContent = buildIdeasEmailHtml({ ideas, dashboardUrl });
 
   await resend.emails.send({
     from: senderEmail,
     to: userEmail,
     subject: `💡 Blog Post Ideas for ${new Date().toLocaleDateString()}`,
-    html: htmlContent
+    html: htmlContent,
   });
 }
 
@@ -374,52 +162,37 @@ async function sendIdeasEmail(ideas) {
 async function generateImagenHeroImage(title, description, slug) {
   if (!process.env.GEMINI_API_KEY) {
     console.warn('Skipping image generation: GEMINI_API_KEY missing.');
-    return '/img/google-antigravity.png'; // fallback to existing image
+    return '/img/google-antigravity.png';
   }
 
-  const promptText = `A professional, high-quality modern blog header illustration. Title: "${title}". Description: "${description}". Sleek vector graphic, minimalist digital art style, dark background with vibrant glowing accents of neon purple and deep cyan. No text, no words, no letters, no typography, no logos.`;
+  const promptText = buildHeroImagePrompt(title, description);
+  const filename = `${slug}.webp`;
+  const outputPath = path.join(ASSETS_IMG_PATH, filename);
 
   console.log(`Generating AI Hero Image for slug: ${slug}...`);
   try {
     const buffer = await retryCall(() => generateAIImageBuffer(promptText));
-    const filename = `${slug}.webp`;
-    const outputPath = path.join(ASSETS_IMG_PATH, filename);
-
     console.log(`Converting generated image to optimized WebP at: ${outputPath}`);
-    await sharp(buffer)
-      .webp({ quality: 85 })
-      .toFile(outputPath);
-
+    await saveWebpBuffer(buffer, outputPath);
     console.log(`✅ AI Hero Image successfully generated and saved: /img/${filename}`);
     return `/img/${filename}`;
   } catch (error) {
     console.error('❌ Gemini image generation failed:', error.message);
     console.log('🔄 Falling back to free high-quality stock photo via LoremFlickr...');
-    try {
-      const fallbackUrl = 'https://loremflickr.com/1024/576/technology,coding,hardware,minimalist';
+    return saveFallbackHeroImage(filename, outputPath);
+  }
+}
 
-      const response = await fetch(fallbackUrl);
-      if (!response.ok) {
-        throw new Error(`LoremFlickr API failed: ${response.status} ${response.statusText}`);
-      }
-
-      const arrayBuffer = await response.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
-      const filename = `${slug}.webp`;
-      const outputPath = path.join(ASSETS_IMG_PATH, filename);
-
-      console.log(`Converting fetched image to optimized WebP at: ${outputPath}`);
-      await sharp(buffer)
-        .webp({ quality: 85 })
-        .toFile(outputPath);
-
-      console.log(`✅ Fallback Hero Image successfully saved: /img/${filename}`);
-      return `/img/${filename}`;
-    } catch (fallbackError) {
-      console.error('❌ Failed to generate fallback Hero Image:', fallbackError);
-      // Fall back to a default image in the assets/img/ folder
-      return '/img/google-antigravity.png';
-    }
+async function saveFallbackHeroImage(filename, outputPath) {
+  try {
+    const buffer = await fetchFallbackStockImageBuffer();
+    console.log(`Converting fetched image to optimized WebP at: ${outputPath}`);
+    await saveWebpBuffer(buffer, outputPath);
+    console.log(`✅ Fallback Hero Image successfully saved: /img/${filename}`);
+    return `/img/${filename}`;
+  } catch (fallbackError) {
+    console.error('❌ Failed to generate fallback Hero Image:', fallbackError);
+    return '/img/google-antigravity.png';
   }
 }
 
@@ -430,7 +203,7 @@ async function generateDraft(idea) {
   const model = getGeminiTextModel();
 
   // Generate default slug for the image filename
-  const slug = idea.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const slug = slugifyTitle(idea.title);
 
   // Generate the AI hero image first
   const heroImageUrl = await generateImagenHeroImage(idea.title, idea.description, slug);
@@ -465,16 +238,7 @@ async function generateDraft(idea) {
   Return only the complete Markdown content, including the YAML frontmatter. Do not wrap the entire output in a markdown block (e.g. do not wrap the frontmatter and content in \`\`\`markdown ... \`\`\`). Just output raw markdown text.`;
 
   const result = await retryCall(() => model.generateContent(prompt));
-  const draftText = result.response.text();
-
-
-  // Clean draft text (remove leading/trailing markdown blocks if the LLM added them)
-  let cleanDraft = draftText.trim();
-  if (cleanDraft.startsWith('```markdown')) {
-    cleanDraft = cleanDraft.replace(/^```markdown\s*/i, '').replace(/```\s*$/, '').trim();
-  } else if (cleanDraft.startsWith('```')) {
-    cleanDraft = cleanDraft.replace(/^```\s*/, '').replace(/```\s*$/, '').trim();
-  }
+  const cleanDraft = cleanMarkdownFence(result.response.text());
 
   // Save active draft to server
   const activeDraft = {
@@ -535,15 +299,7 @@ async function refineDraft(currentDraft, suggestion) {
   Return only the complete updated Markdown content. Do not wrap the output in a markdown block (e.g. do not wrap the frontmatter and content in \`\`\`markdown ... \`\`\`). Just output raw markdown text.`;
 
   const result = await retryCall(() => model.generateContent(prompt));
-  const refinedText = result.response.text();
-
-
-  let cleanRefined = refinedText.trim();
-  if (cleanRefined.startsWith('```markdown')) {
-    cleanRefined = cleanRefined.replace(/^```markdown\s*/i, '').replace(/```\s*$/, '').trim();
-  } else if (cleanRefined.startsWith('```')) {
-    cleanRefined = cleanRefined.replace(/^```\s*/, '').replace(/```\s*$/, '').trim();
-  }
+  const cleanRefined = cleanMarkdownFence(result.response.text());
 
   // Update saved active draft
   let activeDraft = {};
@@ -562,31 +318,6 @@ async function refineDraft(currentDraft, suggestion) {
 
 // --- Helpers for Hero Image Manager ---
 
-function parseFrontmatterContent(content) {
-  const match = content.match(/^---\r?\n([\s\S]+?)\r?\n---/);
-  if (!match) return {};
-  const fmText = match[1];
-  const result = {};
-  fmText.split('\n').forEach(line => {
-    const idx = line.indexOf(':');
-    if (idx !== -1) {
-      const key = line.slice(0, idx).trim();
-      const val = line.slice(idx + 1).trim().replace(/^['"]|['"]$/g, '');
-      if (key === 'tags') {
-        const tagMatch = val.match(/\[(.*)\]/);
-        if (tagMatch) {
-          result[key] = tagMatch[1].split(',').map(t => t.trim().replace(/['"]/g, ''));
-        } else {
-          result[key] = [];
-        }
-      } else {
-        result[key] = val;
-      }
-    }
-  });
-  return result;
-}
-
 function parseMarkdownFile(filepath) {
   const content = fs.readFileSync(filepath, 'utf-8');
   const slug = path.basename(filepath, path.extname(filepath));
@@ -597,62 +328,92 @@ function parseMarkdownFile(filepath) {
     heroImage: fm.heroImage || '',
     description: fm.description || '',
     tags: fm.tags || [],
-    filename: path.basename(filepath)
+    filename: path.basename(filepath),
   };
 }
 
 function updateFrontmatterHeroImage(content, heroImagePath) {
   const match = content.match(/^---\r?\n([\s\S]+?)\r?\n---/);
-  if (match) {
-    const isCrlf = content.includes('\r\n');
-    const newline = isCrlf ? '\r\n' : '\n';
-    let fm = match[1];
-    if (fm.match(/heroImage:\s*.+/)) {
-      fm = fm.replace(/heroImage:\s*.+/, `heroImage: "${heroImagePath}"`);
-    } else {
-      fm = fm.trim() + `${newline}heroImage: "${heroImagePath}"`;
-    }
-    return content.replace(/^---\r?\n([\s\S]+?)\r?\n---/, `---${newline}${fm}${newline}---`);
+  if (!match) {
+    return `---\nheroImage: "${heroImagePath}"\n---\n${content}`;
   }
-  return `---\nheroImage: "${heroImagePath}"\n---\n${content}`;
+  const newline = content.includes('\r\n') ? '\r\n' : '\n';
+  const fm = match[1];
+  const updatedFm = /heroImage:\s*.+/.test(fm)
+    ? fm.replace(/heroImage:\s*.+/, `heroImage: "${heroImagePath}"`)
+    : `${fm.trim()}${newline}heroImage: "${heroImagePath}"`;
+  return content.replace(/^---\r?\n([\s\S]+?)\r?\n---/, `---${newline}${updatedFm}${newline}---`);
+}
+
+function getDraftSlug(draft) {
+  return draft?.idea?.title ? slugifyTitle(draft.idea.title) : '';
+}
+
+function updateActiveDraftHeroImage(slug, heroImagePath) {
+  const draftFile = path.join(DATA_DIR, 'active-draft.json');
+  if (!fs.existsSync(draftFile)) return;
+  try {
+    const draft = JSON.parse(fs.readFileSync(draftFile, 'utf-8'));
+    if (getDraftSlug(draft) !== slug && slug !== 'active-draft') return;
+    draft.content = updateFrontmatterHeroImage(draft.content, heroImagePath);
+    fs.writeFileSync(draftFile, JSON.stringify(draft, null, 2));
+    console.log(`Updated heroImage in active-draft.json to ${heroImagePath}`);
+  } catch (e) {
+    console.error('Error updating active draft image frontmatter:', e);
+  }
+}
+
+function updateSavedPostHeroImage(slug, heroImagePath) {
+  for (const ext of ['.md', '.mdx']) {
+    const filename = `${slug}${ext}`;
+    const postPath = path.join(BLOG_CONTENT_PATH, filename);
+    if (!fs.existsSync(postPath)) continue;
+    const updated = updateFrontmatterHeroImage(fs.readFileSync(postPath, 'utf-8'), heroImagePath);
+    fs.writeFileSync(postPath, updated, 'utf-8');
+    console.log(`Updated heroImage in ${filename} to ${heroImagePath}`);
+    return;
+  }
 }
 
 function updatePostHeroImage(slug, heroImagePath) {
-  // 1. Check active draft
+  updateActiveDraftHeroImage(slug, heroImagePath);
+  updateSavedPostHeroImage(slug, heroImagePath);
+}
+
+function buildActiveDraftInfo(draft) {
+  const fm = parseFrontmatterContent(draft.content);
+  const idea = draft.idea || {};
+  return {
+    title: fm.title || idea.title || 'Active Draft',
+    slug: getDraftSlug(draft) || 'active-draft',
+    heroImage: fm.heroImage || '',
+    tags: fm.tags || idea.tags || [],
+    isDraft: true,
+  };
+}
+
+function readActiveDraftInfo() {
   const draftFile = path.join(DATA_DIR, 'active-draft.json');
-  if (fs.existsSync(draftFile)) {
-    try {
-      const draft = JSON.parse(fs.readFileSync(draftFile, 'utf-8'));
-      const draftSlug = draft.idea && draft.idea.title
-        ? draft.idea.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
-        : '';
-      if (draftSlug === slug || slug === 'active-draft') {
-        draft.content = updateFrontmatterHeroImage(draft.content, heroImagePath);
-        fs.writeFileSync(draftFile, JSON.stringify(draft, null, 2));
-        console.log(`Updated heroImage in active-draft.json to ${heroImagePath}`);
-      }
-    } catch (e) {
-      console.error('Error updating active draft image frontmatter:', e);
-    }
+  if (!fs.existsSync(draftFile)) return null;
+  try {
+    const draft = JSON.parse(fs.readFileSync(draftFile, 'utf-8'));
+    if (!draft?.content) return null;
+    return buildActiveDraftInfo(draft);
+  } catch (e) {
+    console.error('Error reading active draft:', e);
+    return null;
   }
+}
 
-  // 2. Check saved markdown files
-  const filename = `${slug}.md`;
-  const mdxFilename = `${slug}.mdx`;
-  const mdPath = path.join(BLOG_CONTENT_PATH, filename);
-  const mdxPath = path.join(BLOG_CONTENT_PATH, mdxFilename);
-
-  if (fs.existsSync(mdPath)) {
-    const content = fs.readFileSync(mdPath, 'utf-8');
-    const updated = updateFrontmatterHeroImage(content, heroImagePath);
-    fs.writeFileSync(mdPath, updated, 'utf-8');
-    console.log(`Updated heroImage in ${filename} to ${heroImagePath}`);
-  } else if (fs.existsSync(mdxPath)) {
-    const content = fs.readFileSync(mdxPath, 'utf-8');
-    const updated = updateFrontmatterHeroImage(content, heroImagePath);
-    fs.writeFileSync(mdxPath, updated, 'utf-8');
-    console.log(`Updated heroImage in ${mdxFilename} to ${heroImagePath}`);
-  }
+function readSavedPostsList() {
+  if (!fs.existsSync(BLOG_CONTENT_PATH)) return [];
+  const files = fs
+    .readdirSync(BLOG_CONTENT_PATH)
+    .filter((f) => f.endsWith('.md') || f.endsWith('.mdx'));
+  return files.map((file) => ({
+    ...parseMarkdownFile(path.join(BLOG_CONTENT_PATH, file)),
+    isDraft: false,
+  }));
 }
 
 // --- Endpoints ---
@@ -660,48 +421,9 @@ function updatePostHeroImage(slug, heroImagePath) {
 // Get active draft and all saved blog posts
 app.get('/api/posts', (req, res) => {
   try {
-    const posts = [];
-
-    // Check if there is an active draft
-    const draftFile = path.join(DATA_DIR, 'active-draft.json');
-    let activeDraftInfo = null;
-    if (fs.existsSync(draftFile)) {
-      try {
-        const draft = JSON.parse(fs.readFileSync(draftFile, 'utf-8'));
-        if (draft && draft.content) {
-          const fm = parseFrontmatterContent(draft.content);
-          const slug = draft.idea && draft.idea.title
-            ? draft.idea.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
-            : 'active-draft';
-          activeDraftInfo = {
-            title: fm.title || (draft.idea ? draft.idea.title : 'Active Draft'),
-            slug: slug,
-            heroImage: fm.heroImage || '',
-            tags: fm.tags || (draft.idea ? draft.idea.tags : []),
-            isDraft: true
-          };
-        }
-      } catch (e) {
-        console.error('Error reading active draft:', e);
-      }
-    }
-
-    // Read saved posts from blog path
-    if (fs.existsSync(BLOG_CONTENT_PATH)) {
-      const files = fs.readdirSync(BLOG_CONTENT_PATH).filter(f => f.endsWith('.md') || f.endsWith('.mdx'));
-      for (const file of files) {
-        const filepath = path.join(BLOG_CONTENT_PATH, file);
-        const post = parseMarkdownFile(filepath);
-        posts.push({
-          ...post,
-          isDraft: false
-        });
-      }
-    }
-
     res.json({
-      activeDraft: activeDraftInfo,
-      posts: posts
+      activeDraft: readActiveDraftInfo(),
+      posts: readSavedPostsList(),
     });
   } catch (error) {
     console.error('Error fetching posts list:', error);
@@ -873,7 +595,7 @@ app.post('/api/images/generate-imagen', async (req, res) => {
       return res.status(400).json({ success: false, error: 'GEMINI_API_KEY is not set in environment variables.' });
     }
 
-    const promptText = `A professional, high-quality modern blog header illustration. Title: "${title}". Description: "${description || ''}". Sleek vector graphic, minimalist digital art style, dark background with vibrant glowing accents of neon purple and deep cyan. No text, no words, no letters, no typography, no logos.`;
+    const promptText = buildHeroImagePrompt(title, description);
 
     console.log(`Generating AI Hero Image for slug: ${slug}...`);
     const buffer = await retryCall(() => generateAIImageBuffer(promptText));
@@ -881,9 +603,7 @@ app.post('/api/images/generate-imagen', async (req, res) => {
     const tempFilename = `temp-${slug}-${Date.now()}.webp`;
     const tempOutputPath = path.join(DATA_DIR, tempFilename);
 
-    await sharp(buffer)
-      .webp({ quality: 85 })
-      .toFile(tempOutputPath);
+    await saveWebpBuffer(buffer, tempOutputPath);
 
     console.log(`✅ Gemini temporary image saved: ${tempOutputPath}`);
 
@@ -898,6 +618,40 @@ app.post('/api/images/generate-imagen', async (req, res) => {
   }
 });
 
+const AI_IMAGE_SOURCES = new Set(['Imagen 4', 'Gemini Image']);
+
+function copyTempImageToAssets(tempName, finalOutputPath) {
+  const fullTempPath = path.join(DATA_DIR, tempName);
+  if (!fs.existsSync(fullTempPath)) {
+    throw new Error(`Temporary image file not found at: ${fullTempPath}`);
+  }
+  fs.copyFileSync(fullTempPath, finalOutputPath);
+  console.log(`✅ Copied temp image to ${finalOutputPath}`);
+}
+
+async function downloadImageToAssets(imageUrl, finalOutputPath) {
+  console.log(`Downloading remote image URL: ${imageUrl}`);
+  const response = await fetch(imageUrl);
+  if (!response.ok) {
+    throw new Error(`Failed to download remote image: ${response.status} ${response.statusText}`);
+  }
+  const buffer = Buffer.from(await response.arrayBuffer());
+  await saveWebpBuffer(buffer, finalOutputPath);
+  console.log(`✅ Saved and WebP-optimized remote image to: ${finalOutputPath}`);
+}
+
+async function persistSelectedHeroImage({ imageUrl, source, tempPath, finalOutputPath }) {
+  if (AI_IMAGE_SOURCES.has(source) && tempPath) {
+    copyTempImageToAssets(tempPath, finalOutputPath);
+    return;
+  }
+  if (imageUrl.startsWith('/api/temp-images/')) {
+    copyTempImageToAssets(imageUrl.replace('/api/temp-images/', ''), finalOutputPath);
+    return;
+  }
+  await downloadImageToAssets(imageUrl, finalOutputPath);
+}
+
 // Save selected image (remote stock URL or local temp file) to the blog assets path
 app.post('/api/images/select', async (req, res) => {
   try {
@@ -908,51 +662,14 @@ app.post('/api/images/select', async (req, res) => {
 
     const filename = `${slug}.webp`;
     const finalOutputPath = path.join(ASSETS_IMG_PATH, filename);
-
     console.log(`Saving selected hero image from source: "${source}" for slug: "${slug}"`);
 
-    if ((source === 'Imagen 4' || source === 'Gemini Image') && tempPath) {
-      const fullTempPath = path.join(DATA_DIR, tempPath);
-      if (fs.existsSync(fullTempPath)) {
-        fs.copyFileSync(fullTempPath, finalOutputPath);
-        console.log(`✅ Copied temp image to ${finalOutputPath}`);
-      } else {
-        throw new Error(`Temporary image file not found at: ${fullTempPath}`);
-      }
-    } else {
-      if (imageUrl.startsWith('/api/temp-images/')) {
-        const localTempName = imageUrl.replace('/api/temp-images/', '');
-        const fullTempPath = path.join(DATA_DIR, localTempName);
-        if (fs.existsSync(fullTempPath)) {
-          fs.copyFileSync(fullTempPath, finalOutputPath);
-          console.log(`✅ Copied relative temp image to ${finalOutputPath}`);
-        } else {
-          throw new Error(`Temporary image file not found: ${localTempName}`);
-        }
-      } else {
-        console.log(`Downloading remote image URL: ${imageUrl}`);
-        const response = await fetch(imageUrl);
-        if (!response.ok) {
-          throw new Error(`Failed to download remote image: ${response.status} ${response.statusText}`);
-        }
-        const arrayBuffer = await response.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
-
-        await sharp(buffer)
-          .webp({ quality: 85 })
-          .toFile(finalOutputPath);
-
-        console.log(`✅ Saved and WebP-optimized remote image to: ${finalOutputPath}`);
-      }
-    }
+    await persistSelectedHeroImage({ imageUrl, source, tempPath, finalOutputPath });
 
     const heroImageFrontmatterPath = `/img/${filename}`;
     updatePostHeroImage(slug, heroImageFrontmatterPath);
 
-    res.json({
-      success: true,
-      heroImage: heroImageFrontmatterPath
-    });
+    res.json({ success: true, heroImage: heroImageFrontmatterPath });
   } catch (error) {
     console.error('Error selecting image:', error);
     res.status(500).json({ success: false, error: error.message });
@@ -968,15 +685,13 @@ app.post('/api/images/upload', async (req, res) => {
     }
 
     console.log(`Processing uploaded image for slug: ${slug}...`);
-    const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, "");
+    const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '');
     const buffer = Buffer.from(base64Data, 'base64');
 
     const filename = `${slug}.webp`;
     const outputPath = path.join(ASSETS_IMG_PATH, filename);
 
-    await sharp(buffer)
-      .webp({ quality: 85 })
-      .toFile(outputPath);
+    await saveWebpBuffer(buffer, outputPath);
 
     console.log(`✅ Successfully saved uploaded WebP image: ${outputPath}`);
 
@@ -1053,6 +768,24 @@ app.get('/api/draft', (req, res) => {
   res.json({ content: '' });
 });
 
+function removeIdeaFromStore(ideaId) {
+  const filepath = path.join(DATA_DIR, 'ideas.json');
+  if (!fs.existsSync(filepath)) return;
+  try {
+    const ideas = JSON.parse(fs.readFileSync(filepath, 'utf-8'));
+    if (!Array.isArray(ideas)) return;
+    const updatedIdeas = ideas.filter((i) => i.id !== ideaId);
+    fs.writeFileSync(filepath, JSON.stringify(updatedIdeas, null, 2));
+  } catch (err) {
+    console.error('Failed to update ideas list after draft generation:', err);
+  }
+}
+
+function notifyDraftEmail(title, draft) {
+  if (!hasResendKey || !userEmail) return;
+  sendDraftEmail(title, draft).catch((err) => console.error('Failed to email draft:', err));
+}
+
 // Generate draft from a topic
 app.post('/api/draft/generate', async (req, res) => {
   try {
@@ -1062,25 +795,8 @@ app.post('/api/draft/generate', async (req, res) => {
     }
 
     const draft = await generateDraft(idea);
-
-    // Remove the selected idea from ideas.json
-    const filepath = path.join(DATA_DIR, 'ideas.json');
-    if (fs.existsSync(filepath)) {
-      try {
-        const ideas = JSON.parse(fs.readFileSync(filepath, 'utf-8'));
-        if (Array.isArray(ideas)) {
-          const updatedIdeas = ideas.filter(i => i.id !== idea.id);
-          fs.writeFileSync(filepath, JSON.stringify(updatedIdeas, null, 2));
-        }
-      } catch (err) {
-        console.error('Failed to update ideas list after draft generation:', err);
-      }
-    }
-
-    // Attempt to send email in background (don't block dashboard generation)
-    if (hasResendKey && userEmail) {
-      sendDraftEmail(idea.title, draft).catch(err => console.error('Failed to email draft:', err));
-    }
+    removeIdeaFromStore(idea.id);
+    notifyDraftEmail(idea.title, draft);
 
     res.json({ success: true, content: draft });
   } catch (error) {
@@ -1196,13 +912,16 @@ app.post('/api/git/commit', async (req, res) => {
 });
 
 
+function isDailyCronReady() {
+  return Boolean(hasGeminiKey && hasResendKey && userEmail);
+}
+
 // Daily Cron Job (Runs every day at 8:00 AM)
 // Schedule syntax: minute hour day-of-month month day-of-week
 cron.schedule('0 8 * * *', async () => {
-
   console.log('Cron Job Triggered: Generating daily blog ideas...');
   try {
-    if (!hasGeminiKey || !hasResendKey || !userEmail) {
+    if (!isDailyCronReady()) {
       console.warn('Cron skipped: Missing API keys or email config.');
       return;
     }

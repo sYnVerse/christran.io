@@ -128,6 +128,79 @@ export interface PingProbeOutput {
 	message: string;
 }
 
+interface FailedPingInput {
+	target: PingTarget;
+	host: string;
+	errorKind: NonNullable<PingProbeOutput['errorKind']>;
+	message: string;
+	rttMs?: number | null;
+	httpStatus?: number | null;
+}
+
+function buildFailedPingOutput(input: FailedPingInput): PingProbeOutput {
+	return {
+		ok: false,
+		target: input.target,
+		host: input.host,
+		rttMs: input.rttMs ?? null,
+		httpStatus: input.httpStatus ?? null,
+		totalServices: null,
+		operationalCount: null,
+		degradedCount: null,
+		downCount: null,
+		activeIncidents: null,
+		errorKind: input.errorKind,
+		message: input.message,
+	};
+}
+
+async function parseSyntinelProbeResponse(
+	res: Response,
+	target: PingTarget,
+	host: string,
+	rttMs: number,
+): Promise<PingProbeOutput> {
+	if (!res.ok) {
+		return buildFailedPingOutput({
+			target,
+			host,
+			rttMs,
+			httpStatus: res.status,
+			errorKind: 'http',
+			message: `Upstream returned HTTP ${res.status}`,
+		});
+	}
+
+	const summary = parseSyntinelOutages(await res.json());
+	if (!summary) {
+		return buildFailedPingOutput({
+			target,
+			host,
+			rttMs,
+			httpStatus: res.status,
+			errorKind: 'payload',
+			message: 'Upstream returned an unexpected payload format',
+		});
+	}
+
+	return {
+		ok: true,
+		target,
+		host,
+		rttMs,
+		httpStatus: res.status,
+		totalServices: summary.totalServices,
+		operationalCount: summary.operationalCount,
+		degradedCount: summary.degradedCount,
+		downCount: summary.downCount,
+		activeIncidents: summary.activeIncidents,
+		message:
+			summary.activeIncidents > 0
+				? `${summary.activeIncidents} active incident(s) detected`
+				: 'All tracked providers operational',
+	};
+}
+
 export async function probeSyntinelTarget(
 	target: PingTarget,
 	options: { fetchImpl?: typeof fetch; timeoutMs?: number; now?: () => number } = {},
@@ -135,7 +208,6 @@ export async function probeSyntinelTarget(
 	const fetchImpl = options.fetchImpl ?? fetch;
 	const timeoutMs = options.timeoutMs ?? 4000;
 	const now = options.now ?? (() => Date.now());
-	const url = PING_TARGET_URLS[target];
 	const host = 'syntinel.christran.io';
 
 	const controller = new AbortController();
@@ -143,80 +215,21 @@ export async function probeSyntinelTarget(
 	const started = now();
 
 	try {
-		const res = await fetchImpl(url, {
+		const res = await fetchImpl(PING_TARGET_URLS[target], {
 			method: 'GET',
 			headers: { Accept: 'application/json' },
 			signal: controller.signal,
 		});
 		const rttMs = Math.max(1, Math.round(now() - started));
-
-		if (!res.ok) {
-			return {
-				ok: false,
-				target,
-				host,
-				rttMs,
-				httpStatus: res.status,
-				totalServices: null,
-				operationalCount: null,
-				degradedCount: null,
-				downCount: null,
-				activeIncidents: null,
-				errorKind: 'http',
-				message: `Upstream returned HTTP ${res.status}`,
-			};
-		}
-
-		const data = await res.json();
-		const summary = parseSyntinelOutages(data);
-		if (!summary) {
-			return {
-				ok: false,
-				target,
-				host,
-				rttMs,
-				httpStatus: res.status,
-				totalServices: null,
-				operationalCount: null,
-				degradedCount: null,
-				downCount: null,
-				activeIncidents: null,
-				errorKind: 'payload',
-				message: 'Upstream returned an unexpected payload format',
-			};
-		}
-
-		return {
-			ok: true,
-			target,
-			host,
-			rttMs,
-			httpStatus: res.status,
-			totalServices: summary.totalServices,
-			operationalCount: summary.operationalCount,
-			degradedCount: summary.degradedCount,
-			downCount: summary.downCount,
-			activeIncidents: summary.activeIncidents,
-			message: summary.activeIncidents > 0
-				? `${summary.activeIncidents} active incident(s) detected`
-				: 'All tracked providers operational',
-		};
+		return await parseSyntinelProbeResponse(res, target, host, rttMs);
 	} catch (error) {
 		const isTimeout = error instanceof Error && error.name === 'AbortError';
-		return {
-			ok: false,
+		return buildFailedPingOutput({
 			target,
 			host,
-			rttMs: null,
-			httpStatus: null,
-			totalServices: null,
-			operationalCount: null,
-			degradedCount: null,
-			downCount: null,
-			activeIncidents: null,
 			errorKind: isTimeout ? 'timeout' : 'network',
 			message: isTimeout ? `Request timed out after ${timeoutMs} ms` : 'Upstream unreachable from edge worker',
-		};
+		});
 	} finally {
 		clearTimeout(timer);
 	}
@@ -250,32 +263,46 @@ function cleanText(value: unknown, maxLen = 64): string | null {
 	return trimmed ? trimmed.slice(0, maxLen) : null;
 }
 
+function formatAsn(rawAsn: unknown): string | null {
+	return typeof rawAsn === 'number' && Number.isInteger(rawAsn) && rawAsn > 0
+		? `AS${rawAsn}`
+		: null;
+}
+
+function hasAnyNetworkSignal(info: Omit<VisitorNetInfo, 'available' | 'note'>): boolean {
+	return Object.values(info).some((val) => val !== null);
+}
+
+function readUpperText(value: unknown, maxLen: number): string | null {
+	return cleanText(value, maxLen)?.toUpperCase() ?? null;
+}
+
+function extractNetworkFields(
+	cf: CfMetadataLike | null,
+	headers?: { get(name: string): string | null } | null,
+): Omit<VisitorNetInfo, 'available' | 'note'> {
+	return {
+		colo: readUpperText(cf?.colo, 12),
+		country: readUpperText(cf?.country, 8),
+		asn: formatAsn(cf?.asn),
+		isp: cleanText(cf?.asOrganization, 80),
+		httpProtocol: cleanText(cf?.httpProtocol, 24),
+		tlsVersion: cleanText(cf?.tlsVersion, 24),
+		ipVersion: classifyIp(headers?.get('cf-connecting-ip')),
+	};
+}
+
 export function inspectVisitorNetwork(
 	cf: CfMetadataLike | null | undefined,
 	headers?: { get(name: string): string | null } | null,
 ): VisitorNetInfo {
 	const rawCf = cf && typeof cf === 'object' ? cf : null;
-	const colo = cleanText(rawCf?.colo, 12)?.toUpperCase() ?? null;
-	const country = cleanText(rawCf?.country, 8)?.toUpperCase() ?? null;
-	const asn =
-		typeof rawCf?.asn === 'number' && Number.isInteger(rawCf.asn) && rawCf.asn > 0
-			? `AS${rawCf.asn}`
-			: null;
-	const isp = cleanText(rawCf?.asOrganization, 80);
-	const httpProtocol = cleanText(rawCf?.httpProtocol, 24);
-	const tlsVersion = cleanText(rawCf?.tlsVersion, 24);
-	const ipVersion = classifyIp(headers?.get('cf-connecting-ip'));
+	const fields = extractNetworkFields(rawCf, headers);
+	const available = hasAnyNetworkSignal(fields);
 
-	const available = Boolean(colo || asn || isp || httpProtocol || tlsVersion || ipVersion);
 	return {
 		available,
-		colo,
-		country,
-		asn,
-		isp,
-		httpProtocol,
-		tlsVersion,
-		ipVersion,
+		...fields,
 		note: available
 			? 'Inspecting request.cf edge metadata in memory (no raw IP logged or stored).'
 			: 'Cloudflare request.cf metadata unavailable in local/preview runtime.',
@@ -303,6 +330,74 @@ const DNS_TYPE_NAMES: Record<number, string> = {
 	28: 'AAAA',
 };
 
+interface RawDnsAnswer {
+	name?: unknown;
+	type?: unknown;
+	TTL?: unknown;
+	data?: unknown;
+}
+
+function isValidDnsAnswer(item: RawDnsAnswer | null | undefined): boolean {
+	return Boolean(
+		item &&
+		typeof item.name === 'string' &&
+		typeof item.data === 'string' &&
+		typeof item.type === 'number',
+	);
+}
+
+function normalizeDnsTtl(rawTtl: unknown): number {
+	return typeof rawTtl === 'number' && Number.isFinite(rawTtl)
+		? Math.max(0, Math.round(rawTtl))
+		: 0;
+}
+
+function extractDnsRecords(payload: { Answer?: RawDnsAnswer[] }): DnsAnswerRecord[] {
+	if (!Array.isArray(payload.Answer)) return [];
+	return payload.Answer.filter(isValidDnsAnswer)
+		.slice(0, 6)
+		.map((item) => ({
+			name: String(item.name).replace(/\.$/, ''),
+			type: DNS_TYPE_NAMES[Number(item.type)] ?? `TYPE${Number(item.type)}`,
+			ttl: normalizeDnsTtl(item.TTL),
+			data: String(item.data),
+		}));
+}
+
+async function parseDnsResponse(res: Response, host: AllowlistedDnsHost): Promise<DnsLookupOutput> {
+	if (!res.ok) {
+		return {
+			ok: false,
+			host,
+			records: [],
+			errorKind: 'http',
+			message: `DNS resolver returned HTTP ${res.status}`,
+		};
+	}
+
+	const payload = (await res.json()) as { Answer?: RawDnsAnswer[] };
+	if (!payload || typeof payload !== 'object') {
+		return {
+			ok: false,
+			host,
+			records: [],
+			errorKind: 'payload',
+			message: 'Unexpected DNS resolver payload',
+		};
+	}
+
+	const records = extractDnsRecords(payload);
+	return {
+		ok: true,
+		host,
+		records,
+		message:
+			records.length > 0
+				? `Resolved ${records.length} record(s) via Cloudflare DoH`
+				: 'No A/CNAME records returned',
+	};
+}
+
 export async function lookupAllowlistedDns(
 	host: AllowlistedDnsHost,
 	options: { fetchImpl?: typeof fetch; timeoutMs?: number } = {},
@@ -319,53 +414,7 @@ export async function lookupAllowlistedDns(
 			headers: { Accept: 'application/dns-json' },
 			signal: controller.signal,
 		});
-
-		if (!res.ok) {
-			return {
-				ok: false,
-				host,
-				records: [],
-				errorKind: 'http',
-				message: `DNS resolver returned HTTP ${res.status}`,
-			};
-		}
-
-		const payload = (await res.json()) as {
-			Answer?: Array<{ name?: unknown; type?: unknown; TTL?: unknown; data?: unknown }>;
-		};
-		if (!payload || typeof payload !== 'object') {
-			return {
-				ok: false,
-				host,
-				records: [],
-				errorKind: 'payload',
-				message: 'Unexpected DNS resolver payload',
-			};
-		}
-
-		const records: DnsAnswerRecord[] = Array.isArray(payload.Answer)
-			? payload.Answer.filter(
-					(item) =>
-						item &&
-						typeof item.name === 'string' &&
-						typeof item.data === 'string' &&
-						typeof item.type === 'number',
-				)
-					.slice(0, 6)
-					.map((item) => ({
-						name: String(item.name).replace(/\.$/, ''),
-						type: DNS_TYPE_NAMES[Number(item.type)] ?? `TYPE${Number(item.type)}`,
-						ttl: typeof item.TTL === 'number' && Number.isFinite(item.TTL) ? Math.max(0, Math.round(item.TTL)) : 0,
-						data: String(item.data),
-					}))
-			: [];
-
-		return {
-			ok: true,
-			host,
-			records,
-			message: records.length > 0 ? `Resolved ${records.length} record(s) via Cloudflare DoH` : 'No A/CNAME records returned',
-		};
+		return await parseDnsResponse(res, host);
 	} catch (error) {
 		const isTimeout = error instanceof Error && error.name === 'AbortError';
 		return {

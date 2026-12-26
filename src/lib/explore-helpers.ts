@@ -67,17 +67,44 @@ export function getLinkEndpointId(endpoint: LinkEndpoint): string {
   return endpoint;
 }
 
+const DOCUMENT_TYPES = new Set(['document', 'paper']);
+
+function resolveDocumentKind(url?: string): GraphNodeKind {
+  if (!url) return 'concept';
+  if (url.includes('/blog/')) return 'blog';
+  if (url.includes('/portfolio/')) return 'project';
+  return 'concept';
+}
+
 export function getNodeKind(node: ExploreNode): GraphNodeKind {
   if (node.kind) return node.kind;
   if (node.isSystem) return 'system';
   if (node.isTool) return 'tool';
   if (node.file_type === 'image') return 'image';
   if (node.file_type === 'code') return 'code';
-  if (node.file_type === 'document' || node.file_type === 'paper') {
-    if (node.url && node.url.includes('/blog/')) return 'blog';
-    if (node.url && node.url.includes('/portfolio/')) return 'project';
+  if (DOCUMENT_TYPES.has(node.file_type ?? '')) {
+    return resolveDocumentKind(node.url);
   }
   return 'concept';
+}
+
+function getDistinctEndpoints(link: ExploreLink | null | undefined): [string, string] | null {
+  if (!link) return null;
+  const s = getLinkEndpointId(link.source);
+  if (!s) return null;
+  const t = getLinkEndpointId(link.target);
+  if (!t) return null;
+  if (s === t) return null;
+  return [s, t];
+}
+
+function addNeighbor(neighbors: Map<string, Set<string>>, from: string, to: string): void {
+  let set = neighbors.get(from);
+  if (!set) {
+    set = new Set<string>();
+    neighbors.set(from, set);
+  }
+  set.add(to);
 }
 
 /**
@@ -88,24 +115,10 @@ export function getNeighborMap(links: readonly ExploreLink[]): Map<string, Set<s
   const neighbors = new Map<string, Set<string>>();
 
   for (const link of links) {
-    if (!link) continue;
-    const s = getLinkEndpointId(link.source);
-    const t = getLinkEndpointId(link.target);
-    if (!s || !t || s === t) continue;
-
-    let sSet = neighbors.get(s);
-    if (!sSet) {
-      sSet = new Set<string>();
-      neighbors.set(s, sSet);
-    }
-    sSet.add(t);
-
-    let tSet = neighbors.get(t);
-    if (!tSet) {
-      tSet = new Set<string>();
-      neighbors.set(t, tSet);
-    }
-    tSet.add(s);
+    const pair = getDistinctEndpoints(link);
+    if (!pair) continue;
+    addNeighbor(neighbors, pair[0], pair[1]);
+    addNeighbor(neighbors, pair[1], pair[0]);
   }
 
   return neighbors;
@@ -224,7 +237,8 @@ export function resolveInitialNodeId(
   nodes: readonly ExploreNode[],
 ): string | null {
   const query = searchParams.get('node')?.trim();
-  if (!query || !Array.isArray(nodes) || nodes.length === 0) return null;
+  if (!query) return null;
+  if (!Array.isArray(nodes) || nodes.length === 0) return null;
 
   const exactMatch = nodes.find((node) => node.id === query);
   if (exactMatch) return exactMatch.id;

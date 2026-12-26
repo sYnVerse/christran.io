@@ -4,7 +4,11 @@ import { fileURLToPath } from 'url';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { Resend } from 'resend';
 import fs from 'fs';
-import sharp from 'sharp';
+import {
+  fetchFallbackStockImageBuffer,
+  generateAIImageBufferWithFallback,
+  saveWebpBuffer,
+} from '../lib/helpers.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,132 +48,50 @@ async function testGemini() {
   }
 }
 
+function getTestImageOutputPath() {
+  const dataFolder = path.join(__dirname, '../data');
+  if (!fs.existsSync(dataFolder)) {
+    fs.mkdirSync(dataFolder, { recursive: true });
+  }
+  return path.join(dataFolder, 'test-image.webp');
+}
+
+async function testImagenFallback() {
+  console.log('🔄 Falling back to free high-quality stock photo via LoremFlickr...');
+  try {
+    const buffer = await fetchFallbackStockImageBuffer();
+    const testOutputPath = getTestImageOutputPath();
+    await saveWebpBuffer(buffer, testOutputPath);
+    console.log(`✅ Free Hero Image successfully fetched and saved test WebP to: ${testOutputPath}`);
+    return true;
+  } catch (fallbackError) {
+    console.error('❌ Fallback Image API Error:', fallbackError.message);
+    return false;
+  }
+}
+
 async function testImagen() {
   if (!geminiKey) {
     console.error('❌ Skipping image generation test (API key missing).');
     return false;
   }
 
-  const IMAGE_MODEL_CHAIN = [
-    'gemini-3.1-flash-image',
-    'gemini-3-pro-image',
-    'gemini-2.5-flash-image',
-  ];
-
-  function isRateLimitError(error) {
-    const message = (error?.message || String(error)).toLowerCase();
-    const status = error?.status || error?.statusCode || error?.cause?.status;
-    if (status === 429) return true;
-    return message.includes('resource_exhausted') ||
-      message.includes('resource has been exhausted') ||
-      message.includes('too many requests') ||
-      message.includes(' 429 ') ||
-      message.includes(': 429');
-  }
-
   try {
     console.log('🎨 Testing Gemini Image Generation API (gemini-3.1-flash-image)...');
     const promptText = 'A simple stylized yellow banana on a clean purple background, digital art vector style';
+    const { buffer, modelName } = await generateAIImageBufferWithFallback({
+      apiKey: geminiKey,
+      promptText,
+    });
 
-    let buffer;
-    let usedModel;
-    for (let i = 0; i < IMAGE_MODEL_CHAIN.length; i++) {
-      const modelName = IMAGE_MODEL_CHAIN[i];
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiKey}`;
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: {
-              responseModalities: ['IMAGE'],
-              imageConfig: { aspectRatio: '16:9' },
-            },
-          }),
-        });
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          const error = new Error(`Gemini Image API error (${modelName}): ${response.status} ${response.statusText} - ${errorText}`);
-          error.status = response.status;
-          if (isRateLimitError(error) && i < IMAGE_MODEL_CHAIN.length - 1) {
-            console.warn(`Rate limit hit on ${modelName}, stepping down to ${IMAGE_MODEL_CHAIN[i + 1]}...`);
-            continue;
-          }
-          throw error;
-        }
-
-        const data = await response.json();
-        const parts = data.candidates?.[0]?.content?.parts || [];
-        for (const part of parts) {
-          if (part.inlineData?.data) {
-            buffer = Buffer.from(part.inlineData.data, 'base64');
-            usedModel = modelName;
-            break;
-          }
-        }
-        if (buffer) break;
-        throw new Error(`No image data in response from ${modelName}`);
-      } catch (error) {
-        if (isRateLimitError(error) && i < IMAGE_MODEL_CHAIN.length - 1) {
-          console.warn(`Rate limit hit on ${modelName}, stepping down to ${IMAGE_MODEL_CHAIN[i + 1]}...`);
-          continue;
-        }
-        throw error;
-      }
-    }
-
-    if (!buffer) {
-      throw new Error('All image models failed to return image data.');
-    }
-
-    const dataFolder = path.join(__dirname, '../data');
-    if (!fs.existsSync(dataFolder)) {
-      fs.mkdirSync(dataFolder, { recursive: true });
-    }
-
-    const testOutputPath = path.join(dataFolder, 'test-image.webp');
-
-    await sharp(buffer)
-      .webp({ quality: 85 })
-      .toFile(testOutputPath);
-
-    console.log(`✅ ${usedModel} successfully generated and saved test WebP image to: ${testOutputPath}`);
-
+    const testOutputPath = getTestImageOutputPath();
+    await saveWebpBuffer(buffer, testOutputPath);
+    console.log(`✅ ${modelName} successfully generated and saved test WebP image to: ${testOutputPath}`);
     return true;
   } catch (error) {
-    console.error(`❌ Gemini Image API Error:`, error.message);
-    console.log('🔄 Falling back to free high-quality stock photo via LoremFlickr...');
-    try {
-      const fallbackUrl = 'https://loremflickr.com/1024/576/technology,coding,hardware,minimalist';
-      
-      const response = await fetch(fallbackUrl);
-      if (!response.ok) {
-        throw new Error(`LoremFlickr API failed: ${response.status} ${response.statusText}`);
-      }
-      
-      const arrayBuffer = await response.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
-      
-      const dataFolder = path.join(__dirname, '../data');
-      if (!fs.existsSync(dataFolder)) {
-        fs.mkdirSync(dataFolder, { recursive: true });
-      }
-      const testOutputPath = path.join(dataFolder, 'test-image.webp');
-      
-      await sharp(buffer)
-        .webp({ quality: 85 })
-        .toFile(testOutputPath);
-        
-      console.log(`✅ Free Hero Image successfully fetched and saved test WebP to: ${testOutputPath}`);
-      return true;
-    } catch (fallbackError) {
-      console.error(`❌ Fallback Image API Error:`, fallbackError.message);
-      return false;
-    }
+    console.error('❌ Gemini Image API Error:', error.message);
+    return testImagenFallback();
   }
-
 }
 
 
@@ -221,7 +143,8 @@ async function runTests() {
   const resendOk = await testResend();
   console.log('---------------------------------------------------');
   
-  if (geminiOk && imagenOk && resendOk) {
+  const allPassed = [geminiOk, imagenOk, resendOk].every(Boolean);
+  if (allPassed) {
     console.log('🎉 SUCCESS: All integrations verified and working!');
   } else {
     console.log('⚠️ WARNING: Some integrations failed. Check the error logs above.');

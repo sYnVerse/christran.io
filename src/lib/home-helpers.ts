@@ -17,6 +17,56 @@ export interface SyntinelSummary {
 	incidentTitles: string[];
 }
 
+const OPERATIONAL_STATUSES = new Set(['up', 'operational', 'ok']);
+const DEGRADED_STATUSES = new Set(['degraded', 'partial', 'warning']);
+const DOWN_STATUSES = new Set(['down', 'outage', 'major', 'critical']);
+
+type OutageBucket = 'operational' | 'degraded' | 'down' | 'empty';
+
+function classifyOutageStatus(rawStatus: unknown): OutageBucket {
+	const status = typeof rawStatus === 'string' ? rawStatus.toLowerCase().trim() : '';
+	if (!status) return 'empty';
+	if (OPERATIONAL_STATUSES.has(status)) return 'operational';
+	if (DEGRADED_STATUSES.has(status)) return 'degraded';
+	if (DOWN_STATUSES.has(status)) return 'down';
+	// Treat unknown non-empty statuses conservatively as degraded
+	return 'degraded';
+}
+
+function getTrimmedTitle(entry: SyntinelOutageEntry): string | null {
+	if (typeof entry.title !== 'string') return null;
+	const trimmed = entry.title.trim();
+	return trimmed || null;
+}
+
+function isValidLatency(value: unknown): value is number {
+	return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}
+
+interface OutageAccumulator {
+	counts: Record<Exclude<OutageBucket, 'empty'>, number>;
+	latencySum: number;
+	latencyCount: number;
+	incidentTitles: string[];
+}
+
+function recordOutageEntry(raw: unknown, acc: OutageAccumulator): void {
+	if (!raw || typeof raw !== 'object') return;
+	const entry = raw as SyntinelOutageEntry;
+	const bucket = classifyOutageStatus(entry.status);
+
+	if (bucket !== 'empty') {
+		acc.counts[bucket] += 1;
+		const title = bucket === 'operational' ? null : getTrimmedTitle(entry);
+		if (title) acc.incidentTitles.push(title);
+	}
+
+	if (isValidLatency(entry.latencyMs)) {
+		acc.latencySum += entry.latencyMs;
+		acc.latencyCount += 1;
+	}
+}
+
 /**
  * Parses the JSON payload returned by https://syntinel.christran.io/api/outages.
  * Returns null if the payload is not an array.
@@ -26,56 +76,29 @@ export function parseSyntinelOutages(payload: unknown): SyntinelSummary | null {
 		return null;
 	}
 
-	let operationalCount = 0;
-	let degradedCount = 0;
-	let downCount = 0;
-	let latencySum = 0;
-	let latencyCount = 0;
-	const incidentTitles: string[] = [];
+	const acc: OutageAccumulator = {
+		counts: { operational: 0, degraded: 0, down: 0 },
+		latencySum: 0,
+		latencyCount: 0,
+		incidentTitles: [],
+	};
 
 	for (const raw of payload) {
-		if (!raw || typeof raw !== 'object') continue;
-		const entry = raw as SyntinelOutageEntry;
-		const status = typeof entry.status === 'string' ? entry.status.toLowerCase().trim() : '';
-
-		if (status === 'up' || status === 'operational' || status === 'ok') {
-			operationalCount += 1;
-		} else if (status === 'degraded' || status === 'partial' || status === 'warning') {
-			degradedCount += 1;
-			if (typeof entry.title === 'string' && entry.title.trim()) {
-				incidentTitles.push(entry.title.trim());
-			}
-		} else if (status === 'down' || status === 'outage' || status === 'major' || status === 'critical') {
-			downCount += 1;
-			if (typeof entry.title === 'string' && entry.title.trim()) {
-				incidentTitles.push(entry.title.trim());
-			}
-		} else if (status !== '') {
-			// Treat unknown non-empty statuses conservatively as degraded
-			degradedCount += 1;
-			if (typeof entry.title === 'string' && entry.title.trim()) {
-				incidentTitles.push(entry.title.trim());
-			}
-		}
-
-		if (typeof entry.latencyMs === 'number' && Number.isFinite(entry.latencyMs) && entry.latencyMs >= 0) {
-			latencySum += entry.latencyMs;
-			latencyCount += 1;
-		}
+		recordOutageEntry(raw, acc);
 	}
 
-	const totalServices = operationalCount + degradedCount + downCount;
-	const activeIncidents = degradedCount + downCount;
-	const avgLatencyMs = latencyCount > 0 ? Math.round(latencySum / latencyCount) : null;
+	const totalServices = acc.counts.operational + acc.counts.degraded + acc.counts.down;
+	const activeIncidents = acc.counts.degraded + acc.counts.down;
+	const avgLatencyMs = acc.latencyCount > 0 ? Math.round(acc.latencySum / acc.latencyCount) : null;
 
 	return {
 		totalServices,
-		operationalCount,
-		degradedCount,
-		downCount,
+		operationalCount: acc.counts.operational,
+		degradedCount: acc.counts.degraded,
+		downCount: acc.counts.down,
 		activeIncidents,
 		avgLatencyMs,
-		incidentTitles: incidentTitles.slice(0, 4),
+		incidentTitles: acc.incidentTitles.slice(0, 4),
 	};
 }
 
@@ -173,78 +196,104 @@ export interface MiniGraphCluster {
 	totalLinks: number;
 }
 
-/**
- * Extracts a compact, well-connected preview cluster of posts, projects, and concepts
- * from /graph-data.json for the homepage teaser canvas.
- */
-export function buildMiniGraphCluster(payload: GraphPayloadRaw, maxNodes = 26): MiniGraphCluster {
-	const safeNodes = Array.isArray(payload?.nodes) ? payload.nodes : [];
-	const safeLinks = Array.isArray(payload?.links) ? payload.links : [];
+type MiniGraphKind = 'blog' | 'project' | 'concept';
 
-	const eligible = safeNodes.filter((n) => n && !n.isSystem && !n.isTool && typeof n.id === 'string');
-	const eligibleIds = new Set(eligible.map((n) => n.id));
+function classifyGraphNode(node: GraphNodeRaw): MiniGraphKind {
+	const url = node.url ?? '';
+	const src = node.source_file ?? '';
+	if (url.startsWith('/blog/') || src.startsWith('src/content/blog/')) return 'blog';
+	if (url.startsWith('/portfolio/') || src.startsWith('src/content/portfolio/')) return 'project';
+	return 'concept';
+}
 
+function isEligibleNode(node: GraphNodeRaw): boolean {
+	return Boolean(node && !node.isSystem && !node.isTool && typeof node.id === 'string');
+}
+
+function isEligibleLink(link: GraphLinkRaw, validIds: Set<string>): boolean {
+	return Boolean(link && validIds.has(link.source) && validIds.has(link.target));
+}
+
+function computeNodeDegrees(
+	links: GraphLinkRaw[],
+	eligibleIds: Set<string>,
+): Map<string, number> {
 	const degreeMap = new Map<string, number>();
-	for (const link of safeLinks) {
-		if (!link || !eligibleIds.has(link.source) || !eligibleIds.has(link.target)) continue;
+	for (const link of links) {
+		if (!isEligibleLink(link, eligibleIds)) continue;
 		degreeMap.set(link.source, (degreeMap.get(link.source) ?? 0) + 1);
 		degreeMap.set(link.target, (degreeMap.get(link.target) ?? 0) + 1);
 	}
+	return degreeMap;
+}
 
-	const classify = (node: GraphNodeRaw): 'blog' | 'project' | 'concept' => {
-		const url = node.url ?? '';
-		const src = node.source_file ?? '';
-		if (url.startsWith('/blog/') || src.startsWith('src/content/blog/')) return 'blog';
-		if (url.startsWith('/portfolio/') || src.startsWith('src/content/portfolio/')) return 'project';
-		return 'concept';
-	};
+function scoreGraphNode(node: GraphNodeRaw, degreeMap: Map<string, number>): number {
+	const kind = classifyGraphNode(node);
+	const deg = degreeMap.get(node.id) ?? 0;
+	const kindBonus = kind === 'project' ? 10 : kind === 'blog' ? 8 : 0;
+	return deg + kindBonus;
+}
 
-	const scoreNode = (node: GraphNodeRaw) => {
-		const kind = classify(node);
-		const deg = degreeMap.get(node.id) ?? 0;
-		const kindBonus = kind === 'project' ? 10 : kind === 'blog' ? 8 : 0;
-		return deg + kindBonus;
-	};
-
-	const limit = Math.max(0, maxNodes);
-	const scoreMap = new Map<string, number>();
-	for (const node of eligible) {
-		scoreMap.set(node.id, scoreNode(node));
-	}
-
-	const sorted = [...eligible].sort((a, b) => (scoreMap.get(b.id) ?? 0) - (scoreMap.get(a.id) ?? 0));
-
-	// Prioritize a balanced mix of projects, blogs, and high-degree concepts
-	const projects = sorted.filter((n) => classify(n) === 'project').slice(0, Math.ceil(limit * 0.3));
-	const blogs = sorted.filter((n) => classify(n) === 'blog').slice(0, Math.ceil(limit * 0.35));
+function selectBalancedClusterNodes(
+	sorted: GraphNodeRaw[],
+	limit: number,
+): GraphNodeRaw[] {
+	const projects = sorted.filter((n) => classifyGraphNode(n) === 'project').slice(0, Math.ceil(limit * 0.3));
+	const blogs = sorted.filter((n) => classifyGraphNode(n) === 'blog').slice(0, Math.ceil(limit * 0.35));
 	const pickedIds = new Set<string>();
 	const selected: GraphNodeRaw[] = [];
 
 	for (const node of [...projects, ...blogs, ...sorted]) {
 		if (selected.length >= limit) break;
-		if (!pickedIds.has(node.id)) {
-			pickedIds.add(node.id);
-			selected.push(node);
-		}
+		if (pickedIds.has(node.id)) continue;
+		pickedIds.add(node.id);
+		selected.push(node);
 	}
+	return selected;
+}
 
-	const capped = selected.slice(0, limit);
+function toArray<T>(value: unknown): T[] {
+	return Array.isArray(value) ? (value as T[]) : [];
+}
+
+function toMiniClusterNode(node: GraphNodeRaw, degreeMap: Map<string, number>) {
+	return {
+		id: node.id,
+		label: node.label || node.id,
+		kind: classifyGraphNode(node),
+		url: node.url || '/explore',
+		degree: degreeMap.get(node.id) ?? 0,
+		community: typeof node.community === 'number' ? node.community : 0,
+	};
+}
+
+function toMiniClusterLinks(links: GraphLinkRaw[], validIds: Set<string>) {
+	return links
+		.filter((l) => isEligibleLink(l, validIds) && l.source !== l.target)
+		.map((l) => ({ source: l.source, target: l.target }));
+}
+
+/**
+ * Extracts a compact, well-connected preview cluster of posts, projects, and concepts
+ * from /graph-data.json for the homepage teaser canvas.
+ */
+export function buildMiniGraphCluster(payload: GraphPayloadRaw, maxNodes = 26): MiniGraphCluster {
+	const safeNodes = toArray<GraphNodeRaw>(payload?.nodes);
+	const safeLinks = toArray<GraphLinkRaw>(payload?.links);
+
+	const eligible = safeNodes.filter(isEligibleNode);
+	const eligibleIds = new Set(eligible.map((n) => n.id));
+	const degreeMap = computeNodeDegrees(safeLinks, eligibleIds);
+
+	const scoreMap = new Map(eligible.map((node) => [node.id, scoreGraphNode(node, degreeMap)]));
+	const sorted = [...eligible].sort((a, b) => (scoreMap.get(b.id) ?? 0) - (scoreMap.get(a.id) ?? 0));
+
+	const capped = selectBalancedClusterNodes(sorted, Math.max(0, maxNodes));
 	const cappedIds = new Set(capped.map((n) => n.id));
 
-	const links = safeLinks
-		.filter((l) => l && cappedIds.has(l.source) && cappedIds.has(l.target) && l.source !== l.target)
-		.map((l) => ({ source: l.source, target: l.target }));
-
 	return {
-		nodes: capped.map((node) => ({
-			id: node.id,
-			label: node.label || node.id,
-			kind: classify(node),
-			url: node.url || '/explore',
-			degree: degreeMap.get(node.id) ?? 0,
-			community: typeof node.community === 'number' ? node.community : 0,
-		})),
-		links,
+		nodes: capped.map((node) => toMiniClusterNode(node, degreeMap)),
+		links: toMiniClusterLinks(safeLinks, cappedIds),
 		totalNodes: safeNodes.length,
 		totalLinks: safeLinks.length,
 	};

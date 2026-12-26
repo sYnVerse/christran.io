@@ -40,18 +40,23 @@ function showToast(message, type = 'info') {
   }, 4000);
 }
 
+const ALERT_TYPE_KEYWORDS = [
+  { type: 'error', keywords: ['fail', 'error', 'could not', 'invalid', 'too large', 'missing'] },
+  { type: 'warning', keywords: ['warning', 'caution'] },
+  { type: 'success', keywords: ['success', 'saved', 'updated', 'emailed', 'complete', 'ready'] },
+];
+
+function inferAlertType(message) {
+  const msgLower = String(message).toLowerCase();
+  const match = ALERT_TYPE_KEYWORDS.find((entry) =>
+    entry.keywords.some((kw) => msgLower.includes(kw))
+  );
+  return match ? match.type : 'info';
+}
+
 // Override default window.alert to use the premium toast system
 window.alert = function (message) {
-  let type = 'info';
-  const msgLower = message.toLowerCase();
-  if (msgLower.includes('fail') || msgLower.includes('error') || msgLower.includes('could not') || msgLower.includes('invalid') || msgLower.includes('too large') || msgLower.includes('missing')) {
-    type = 'error';
-  } else if (msgLower.includes('warning') || msgLower.includes('caution')) {
-    type = 'warning';
-  } else if (msgLower.includes('success') || msgLower.includes('saved') || msgLower.includes('updated') || msgLower.includes('emailed') || msgLower.includes('complete') || msgLower.includes('ready')) {
-    type = 'success';
-  }
-  showToast(message, type);
+  showToast(message, inferAlertType(message));
 };
 
 // State
@@ -252,6 +257,10 @@ function renderIdeas(ideas) {
   updateIcons();
 }
 
+function canEmailDraft() {
+  return Boolean(appConfig?.hasResendKey && appConfig?.userEmail);
+}
+
 // Generate Blog Post Draft
 async function generateDraftForIdea(idea) {
   // Disable all select buttons while generating
@@ -275,12 +284,10 @@ async function generateDraftForIdea(idea) {
       loadDraftContent(result.content, idea.title);
       navigateToTab('editor-tab');
 
-      // Notify user draft was also emailed
-      if (appConfig && appConfig.hasResendKey && appConfig.userEmail) {
-        alert(`Draft generated successfully and emailed to ${appConfig.userEmail}!`);
-      } else {
-        alert('Draft generated successfully! Load complete in local editor.');
-      }
+      const message = canEmailDraft()
+        ? `Draft generated successfully and emailed to ${appConfig.userEmail}!`
+        : 'Draft generated successfully! Load complete in local editor.';
+      alert(message);
     } else {
       alert(`Generation failed: ${result.error}`);
     }
@@ -655,6 +662,39 @@ async function initImageManagerTab() {
   await fetchPostsAndPopulateSelector(draftSlug);
 }
 
+function appendSelectOption(selectElem, value, label) {
+  const option = document.createElement('option');
+  option.value = value;
+  option.textContent = label;
+  selectElem.appendChild(option);
+}
+
+function populatePostSelector({ selectElem, placeholder, data, draftValue, postValue }) {
+  selectElem.innerHTML = `<option value="">${placeholder}</option>`;
+  if (data.activeDraft) {
+    appendSelectOption(selectElem, draftValue(data.activeDraft), `📝 Active Draft: ${data.activeDraft.title}`);
+  }
+  const posts = Array.isArray(data.posts) ? data.posts : [];
+  for (const post of posts) {
+    appendSelectOption(selectElem, postValue(post), `📄 Saved Post: ${post.title}`);
+  }
+}
+
+function matchesActiveDraft(activeDraftInfo, targetSlug) {
+  if (!activeDraftInfo) return false;
+  if (targetSlug === 'active-draft') return true;
+  return activeDraftInfo.slug === targetSlug;
+}
+
+function resolveImageSelectorValue(data, targetSlug) {
+  if (!targetSlug) return '';
+  if (matchesActiveDraft(data.activeDraft, targetSlug)) {
+    return 'active-draft';
+  }
+  const posts = Array.isArray(data.posts) ? data.posts : [];
+  return posts.some((p) => p.slug === targetSlug) ? targetSlug : '';
+}
+
 // Fetch posts and populate selector dropdown
 async function fetchPostsAndPopulateSelector(selectSlugAfterLoad = null) {
   try {
@@ -662,38 +702,19 @@ async function fetchPostsAndPopulateSelector(selectSlugAfterLoad = null) {
     const data = await res.json();
     loadedPosts = data;
 
-    // Clear and populate selector
-    imagePostSelector.innerHTML = '<option value="">-- Select a post --</option>';
+    populatePostSelector({
+      selectElem: imagePostSelector,
+      placeholder: '-- Select a post --',
+      data,
+      draftValue: () => 'active-draft',
+      postValue: (post) => post.slug,
+    });
 
-    if (data.activeDraft) {
-      const option = document.createElement('option');
-      option.value = 'active-draft';
-      option.textContent = `📝 Active Draft: ${data.activeDraft.title}`;
-      imagePostSelector.appendChild(option);
+    const resolvedValue = resolveImageSelectorValue(data, selectSlugAfterLoad);
+    if (resolvedValue) {
+      imagePostSelector.value = resolvedValue;
     }
 
-    if (data.posts && data.posts.length > 0) {
-      data.posts.forEach(post => {
-        const option = document.createElement('option');
-        option.value = post.slug;
-        option.textContent = `📄 Saved Post: ${post.title}`;
-        imagePostSelector.appendChild(option);
-      });
-    }
-
-    // Set selection if requested
-    if (selectSlugAfterLoad) {
-      if (data.activeDraft && (selectSlugAfterLoad === 'active-draft' || data.activeDraft.slug === selectSlugAfterLoad)) {
-        imagePostSelector.value = 'active-draft';
-      } else {
-        const hasPost = data.posts.some(p => p.slug === selectSlugAfterLoad);
-        if (hasPost) {
-          imagePostSelector.value = selectSlugAfterLoad;
-        }
-      }
-    }
-
-    // Trigger selector change event to render details
     imagePostSelector.dispatchEvent(new Event('change'));
   } catch (error) {
     console.error('Error fetching posts selector:', error);
@@ -821,6 +842,62 @@ async function searchImageSuggestions() {
   }
 }
 
+function isSuggestionSelected(item) {
+  const currentHero = selectedPost.heroImage;
+  if (!currentHero) return false;
+  if (currentHero === item.url) return true;
+  return Boolean(
+    currentHero.includes(selectedPost.slug) &&
+    item.source === 'Imagen 4' &&
+    !item.requires_generation
+  );
+}
+
+function createSuggestionCard(item) {
+  const card = document.createElement('div');
+  card.className = 'image-card-suggest';
+  if (isSuggestionSelected(item)) {
+    card.classList.add('selected');
+  }
+
+  if (item.requires_generation) {
+    card.classList.add('requires-generation');
+    card.innerHTML = `
+      <div class="generation-overlay">
+        <i data-lucide="sparkles" style="color:var(--primary); width:28px; height:28px;"></i>
+        <p>Generate high-quality vector art via Gemini Imagen 4</p>
+        <button class="btn btn-primary btn-sm" id="btn-gen-imagen" style="padding:6px 12px; font-size:11px;">
+          <i data-lucide="play" style="width:12px; height:12px;"></i> Generate Image
+        </button>
+      </div>
+      <div class="suggest-img-wrapper">
+        <img src="${item.url}" alt="Imagen 4 Placeholder">
+      </div>
+      <div class="suggest-img-details">
+        <span class="suggest-img-source">${item.source}</span>
+        <span class="suggest-img-author">${item.photographer}</span>
+      </div>
+    `;
+    card.querySelector('#btn-gen-imagen').addEventListener('click', (e) => {
+      e.stopPropagation();
+      generateImagen4(card);
+    });
+    return card;
+  }
+
+  card.innerHTML = `
+    <div class="suggest-img-wrapper">
+      <img src="${item.url}" alt="Stock suggestion" crossorigin="anonymous">
+    </div>
+    <div class="suggest-img-details">
+      <span class="suggest-img-source">${item.source}</span>
+      <span class="suggest-img-author" title="${item.photographer}">${item.photographer}</span>
+    </div>
+  `;
+  card.addEventListener('click', () => selectImage(item.url, item.source));
+  return card;
+}
+
 // Render stock suggestions grid cards
 function renderSuggestions(suggestions) {
   imageSuggestionsGrid.innerHTML = '';
@@ -830,59 +907,9 @@ function renderSuggestions(suggestions) {
     return;
   }
 
-  suggestions.forEach(item => {
-    const card = document.createElement('div');
-    card.className = 'image-card-suggest';
-
-    // Check if currently active
-    const isCurrentActive = selectedPost.heroImage && (selectedPost.heroImage === item.url || (selectedPost.heroImage.includes(selectedPost.slug) && item.source === 'Imagen 4' && !item.requires_generation));
-    if (isCurrentActive) {
-      card.classList.add('selected');
-    }
-
-    if (item.requires_generation) {
-      card.classList.add('requires-generation');
-      card.innerHTML = `
-        <div class="generation-overlay">
-          <i data-lucide="sparkles" style="color:var(--primary); width:28px; height:28px;"></i>
-          <p>Generate high-quality vector art via Gemini Imagen 4</p>
-          <button class="btn btn-primary btn-sm" id="btn-gen-imagen" style="padding:6px 12px; font-size:11px;">
-            <i data-lucide="play" style="width:12px; height:12px;"></i> Generate Image
-          </button>
-        </div>
-        <div class="suggest-img-wrapper">
-          <img src="${item.url}" alt="Imagen 4 Placeholder">
-        </div>
-        <div class="suggest-img-details">
-          <span class="suggest-img-source">${item.source}</span>
-          <span class="suggest-img-author">${item.photographer}</span>
-        </div>
-      `;
-
-      // Bind explicit Imagen 4 trigger
-      card.querySelector('#btn-gen-imagen').addEventListener('click', (e) => {
-        e.stopPropagation();
-        generateImagen4(card);
-      });
-    } else {
-      card.innerHTML = `
-        <div class="suggest-img-wrapper">
-          <img src="${item.url}" alt="Stock suggestion" crossorigin="anonymous">
-        </div>
-        <div class="suggest-img-details">
-          <span class="suggest-img-source">${item.source}</span>
-          <span class="suggest-img-author" title="${item.photographer}">${item.photographer}</span>
-        </div>
-      `;
-
-      // Bind selection click
-      card.addEventListener('click', () => {
-        selectImage(item.url, item.source);
-      });
-    }
-
-    imageSuggestionsGrid.appendChild(card);
-  });
+  for (const item of suggestions) {
+    imageSuggestionsGrid.appendChild(createSuggestionCard(item));
+  }
 
   updateIcons();
 }
@@ -1128,37 +1155,44 @@ btnSubmitUpload.addEventListener('click', async () => {
   }
 });
 
+function isMatchingEditorSlug(slug) {
+  const editorSlug = slugInfo.getAttribute('data-slug');
+  if (editorSlug === slug || slug === 'active-draft') return true;
+  return Boolean(loadedPosts.activeDraft && loadedPosts.activeDraft.slug === slug);
+}
+
+function replaceHeroImageInFrontmatter(fm, heroImagePath) {
+  if (/heroImage:\s*.+/.test(fm)) {
+    return fm.replace(/heroImage:\s*.+/, `heroImage: "${heroImagePath}"`);
+  }
+  return `${fm.trim()}\nheroImage: "${heroImagePath}"\n`;
+}
+
 // Update editor text when a new hero image is selected
 function updateEditorHeroImageIfActive(slug, heroImagePath) {
-  if (activeDraft) {
-    const editorSlug = slugInfo.getAttribute('data-slug');
-    const isMatchingSlug = editorSlug === slug || slug === 'active-draft' ||
-      (loadedPosts.activeDraft && loadedPosts.activeDraft.slug === slug);
+  if (!activeDraft || !isMatchingEditorSlug(slug)) return;
+  const match = activeDraft.match(/^---\r?\n([\s\S]+?)\r?\n---/);
+  if (!match) return;
 
-    if (isMatchingSlug) {
-      const match = activeDraft.match(/^---\r?\n([\s\S]+?)\r?\n---/);
-      if (match) {
-        let fm = match[1];
-        if (fm.match(/heroImage:\s*.+/)) {
-          fm = fm.replace(/heroImage:\s*.+/, `heroImage: "${heroImagePath}"`);
-        } else {
-          fm = fm.trim() + `\nheroImage: "${heroImagePath}"\n`;
-        }
-        const newContent = activeDraft.replace(/^---\r?\n([\s\S]+?)\r?\n---/, `---\n${fm}---`);
+  const updatedFm = replaceHeroImageInFrontmatter(match[1], heroImagePath);
+  const newContent = activeDraft.replace(/^---\r?\n([\s\S]+?)\r?\n---/, `---\n${updatedFm}---`);
 
-        // Update state and textarea
-        activeDraft = newContent;
-        markdownEditor.value = newContent;
-        updatePreview(newContent);
-        console.log("Synchronized hero image frontmatter with Markdown Editor.");
-      }
-    }
-  }
+  activeDraft = newContent;
+  markdownEditor.value = newContent;
+  updatePreview(newContent);
+  console.log('Synchronized hero image frontmatter with Markdown Editor.');
 }
 
 /* =================================================== */
 /* GIT PUBLISHER TAB FRONTEND LOGIC */
 /* =================================================== */
+
+function resolveDefaultPublishFile(data) {
+  if (savedFilename) return savedFilename;
+  if (selectedPost) return `${selectedPost.slug}.md`;
+  if (data.activeDraft) return `${data.activeDraft.slug}.md`;
+  return '';
+}
 
 async function initGitPublisherTab() {
   try {
@@ -1166,45 +1200,20 @@ async function initGitPublisherTab() {
     const data = await res.json();
     loadedPosts = data;
 
-    // Clear and populate selector
-    commitFilenameSelect.innerHTML = '<option value="">-- Select a post to publish --</option>';
+    populatePostSelector({
+      selectElem: commitFilenameSelect,
+      placeholder: '-- Select a post to publish --',
+      data,
+      draftValue: (draft) => `${draft.slug}.md`,
+      postValue: (post) => post.filename,
+    });
 
-    if (data.activeDraft) {
-      const option = document.createElement('option');
-      option.value = `${data.activeDraft.slug}.md`;
-      option.textContent = `📝 Active Draft: ${data.activeDraft.title}`;
-      commitFilenameSelect.appendChild(option);
+    const defaultFile = resolveDefaultPublishFile(data);
+    if (defaultFile) {
+      const hasOption = Array.from(commitFilenameSelect.options).some((o) => o.value === defaultFile);
+      if (hasOption) commitFilenameSelect.value = defaultFile;
     }
 
-    if (data.posts && data.posts.length > 0) {
-      data.posts.forEach(post => {
-        const option = document.createElement('option');
-        option.value = post.filename;
-        option.textContent = `📄 Saved Post: ${post.title}`;
-        commitFilenameSelect.appendChild(option);
-      });
-    }
-
-    // Determine default selection
-    let defaultFileSelection = '';
-
-    if (savedFilename) {
-      defaultFileSelection = savedFilename;
-    } else if (selectedPost) {
-      defaultFileSelection = `${selectedPost.slug}.md`;
-    } else if (data.activeDraft) {
-      defaultFileSelection = `${data.activeDraft.slug}.md`;
-    }
-
-    // Check if the calculated selection exists in the options
-    if (defaultFileSelection) {
-      const hasOption = Array.from(commitFilenameSelect.options).some(o => o.value === defaultFileSelection);
-      if (hasOption) {
-        commitFilenameSelect.value = defaultFileSelection;
-      }
-    }
-
-    // Trigger selector change event
     commitFilenameSelect.dispatchEvent(new Event('change'));
   } catch (error) {
     console.error('Error fetching git publisher posts:', error);
