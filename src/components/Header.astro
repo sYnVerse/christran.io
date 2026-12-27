@@ -60,7 +60,6 @@ import SearchModal from './SearchModal.astro';
 			</div>
 		</div>
 	</nav>
-	<SearchModal />
 	<noscript>
 		<style>
 			/* Disable hamburger button since it won't toggle anything */
@@ -92,6 +91,7 @@ import SearchModal from './SearchModal.astro';
 		</style>
 	</noscript>
 </header>
+<SearchModal />
 
 <script>
 	const btn = document.getElementById('hamburger-btn');
@@ -132,9 +132,15 @@ import SearchModal from './SearchModal.astro';
 
 <style>
 	header {
+		position: sticky;
+		top: 0;
+		z-index: 20;
 		margin: 0;
 		padding: 0 1em;
-		background: transparent;
+		background: rgba(11, 16, 33, 0.72);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 	}
 	h2 {
 		margin: 0;
@@ -228,11 +234,8 @@ import SearchModal from './SearchModal.astro';
 		transform: translateY(-6px) rotate(90deg);
 	}
 
-	/* Desktop: solid header and inline nav menu */
+	/* Desktop: inline nav menu */
 	@media (min-width: 721px) {
-		header {
-			background: var(--background);
-		}
 		.nav-menu {
 			visibility: visible !important;
 		}
@@ -312,6 +315,8 @@ import SearchModal from './SearchModal.astro';
 			grid-template-rows: 1fr;
 			pointer-events: auto;
 			visibility: visible;
+			max-height: calc(100dvh - var(--site-header-height, 63px) - 1rem);
+			overflow-y: auto;
 			transition: grid-template-rows 0.35s ease-out, visibility 0.35s step-start;
 			/* Dark panel to match site theme */
 			background: var(--background);
@@ -368,6 +373,7 @@ import SearchModal from './SearchModal.astro';
 		.nav-menu--open .search-trigger-btn {
 			opacity: 1;
 			transform: translateY(0);
+		}
 		.search-trigger-text {
 			display: inline;
 			font-weight: 500;
