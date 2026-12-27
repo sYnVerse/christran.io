@@ -31,7 +31,8 @@ describe('blog-topics', () => {
 			expect(classifyBlogTopic(['  SpaceX ', 'IPO'])).toBe('markets-tech');
 			expect(classifyBlogTopic(['SELF-HOSTED', 'Cloudflare'])).toBe('infrastructure');
 			expect(classifyBlogTopic(['  ai coding ', 'Cursor'])).toBe('ai-engineering');
-			expect(classifyBlogTopic(['FORMULA 1', 'Aerodynamics'])).toBe('motorsport-career');
+			expect(classifyBlogTopic(['FORMULA 1', 'Aerodynamics'])).toBe('formula-1');
+			expect(classifyBlogTopic(['WGU', 'Education'])).toBe('infrastructure');
 		});
 
 		it('enforces topic precedence order so SpaceX enterprise posts stay in markets-tech', () => {
@@ -76,7 +77,7 @@ describe('blog-topics', () => {
 				{ id: 'f1-post', data: { pubDate: new Date('2026-01-28'), tags: ['Formula 1'] } },
 			]);
 
-			expect(sections.map((section) => section.id)).toEqual(['motorsport-career', 'general']);
+			expect(sections.map((section) => section.id)).toEqual(['formula-1', 'general']);
 			expect(sections[1].heading).toBe('More Articles');
 			expect(sections[1].pill).toBe('ARCHIVE');
 		});
@@ -100,9 +101,17 @@ describe('blog-topics', () => {
 				'zero-ports-open-securing-home-lab-entry-points-with-cloudflare-tunnels-and-access',
 			);
 			expect(byId.get('infrastructure')).toContain('hosting-private-llms-on-your-home-lab');
+			expect(byId.get('infrastructure')).toContain('WGU');
 			expect(byId.get('ai-engineering')).toContain('graphify');
-			expect(byId.get('motorsport-career')).toContain('WGU');
+			expect(byId.get('formula-1')).toContain('f1-2026-changes');
+			expect(byId.get('formula-1')).toContain('monaco-GP');
 			expect(byId.get('general')).toBeUndefined();
+			expect(sections.map((section) => [section.id, section.posts.length])).toEqual([
+				['infrastructure', 6],
+				['ai-engineering', 3],
+				['markets-tech', 6],
+				['formula-1', 3],
+			]);
 		});
 	});
 

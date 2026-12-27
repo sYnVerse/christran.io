@@ -2,7 +2,7 @@ export type BlogTopicId =
 	| 'markets-tech'
 	| 'infrastructure'
 	| 'ai-engineering'
-	| 'motorsport-career'
+	| 'formula-1'
 	| 'general';
 
 export interface BlogTopicDefinition {
@@ -29,7 +29,7 @@ const BLOG_TOPIC_MAP: Record<BlogTopicId, BlogTopicDefinition> = {
 		id: 'markets-tech',
 		navLabel: 'Markets & Tech',
 		pill: 'MARKETS & TECH',
-		heading: 'SpaceX, Tesla & Markets',
+		heading: 'Markets & Tech',
 		keywords: new Set([
 			'spacex',
 			'ipo',
@@ -46,9 +46,9 @@ const BLOG_TOPIC_MAP: Record<BlogTopicId, BlogTopicDefinition> = {
 	},
 	infrastructure: {
 		id: 'infrastructure',
-		navLabel: 'Infrastructure',
-		pill: 'INFRASTRUCTURE',
-		heading: 'Home Lab & Infrastructure',
+		navLabel: 'Infrastructure & IT',
+		pill: 'INFRASTRUCTURE & IT',
+		heading: 'Infrastructure & IT',
 		keywords: new Set([
 			'home lab',
 			'self-hosted',
@@ -63,12 +63,16 @@ const BLOG_TOPIC_MAP: Record<BlogTopicId, BlogTopicDefinition> = {
 			'linux',
 			'security',
 			'ollama',
+			'wgu',
+			'education',
+			'accelerated degree',
+			'it',
 		]),
 	},
 	'ai-engineering': {
 		id: 'ai-engineering',
-		navLabel: 'AI & Code',
-		pill: 'AI & CODE',
+		navLabel: 'AI & Engineering',
+		pill: 'AI & ENGINEERING',
 		heading: 'AI & Software Engineering',
 		keywords: new Set([
 			'ai coding',
@@ -83,21 +87,17 @@ const BLOG_TOPIC_MAP: Record<BlogTopicId, BlogTopicDefinition> = {
 			'developer productivity',
 		]),
 	},
-	'motorsport-career': {
-		id: 'motorsport-career',
-		navLabel: 'F1 & Career',
-		pill: 'F1 & CAREER',
-		heading: 'Formula 1 & Career',
+	'formula-1': {
+		id: 'formula-1',
+		navLabel: 'Formula 1',
+		pill: 'FORMULA 1',
+		heading: 'Formula 1',
 		keywords: new Set([
 			'formula 1',
 			'f1 2026',
 			'f1 analysis',
 			'monaco grand prix',
 			'aerodynamics',
-			'wgu',
-			'education',
-			'accelerated degree',
-			'it',
 		]),
 	},
 	general: {
@@ -113,14 +113,14 @@ export const BLOG_TOPIC_PRECEDENCE: ReadonlyArray<BlogTopicId> = [
 	'markets-tech',
 	'infrastructure',
 	'ai-engineering',
-	'motorsport-career',
+	'formula-1',
 ];
 
 export const BLOG_TOPIC_DISPLAY_ORDER: ReadonlyArray<BlogTopicId> = [
 	'infrastructure',
 	'ai-engineering',
 	'markets-tech',
-	'motorsport-career',
+	'formula-1',
 	'general',
 ];
 
