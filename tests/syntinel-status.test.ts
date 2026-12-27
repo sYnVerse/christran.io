@@ -1,7 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fetchSyntinelStatus, type CacheLike } from '../src/lib/syntinel-status';
+import {
+	DEFAULT_CACHE_TTL_SECONDS,
+	DEFAULT_STALE_TTL_SECONDS,
+	DEFAULT_TIMEOUT_MS,
+	SYNTINEL_CACHE_KEY_URL,
+	fetchSyntinelStatus,
+	type CacheLike,
+} from '../src/lib/syntinel-status';
 
 function createMockCache(): CacheLike & { store: Map<string, Response> } {
 	const store = new Map<string, Response>();
@@ -19,7 +26,15 @@ function createMockCache(): CacheLike & { store: Map<string, Response> } {
 }
 
 describe('syntinel-status (#93)', () => {
+	it('defaults timeout to 6000ms and stale cache max-age to 600s', () => {
+		expect(DEFAULT_TIMEOUT_MS).toBe(6000);
+		expect(DEFAULT_CACHE_TTL_SECONDS).toBe(45);
+		expect(DEFAULT_STALE_TTL_SECONDS).toBe(600);
+	});
+
 	it('returns healthy snapshot and populates edge cache on miss', async () => {
+		let currentTime = Date.parse('2026-12-27T08:00:00.000Z');
+		const now = () => currentTime;
 		const cache = createMockCache();
 		const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
 			new Response(
@@ -31,7 +46,7 @@ describe('syntinel-status (#93)', () => {
 			),
 		);
 
-		const first = await fetchSyntinelStatus({ cache, fetchImpl, cacheTtlSeconds: 45 });
+		const first = await fetchSyntinelStatus({ cache, fetchImpl, cacheTtlSeconds: 45, now });
 		expect(first.state).toBe('healthy');
 		expect(first.badgeLabel).toBe('Live Feed');
 		expect(first.stackHealthy).toBe(true);
@@ -44,15 +59,193 @@ describe('syntinel-status (#93)', () => {
 		expect(cache.store.size).toBe(1);
 
 		const cachedEntry = [...cache.store.values()][0];
-		expect(cachedEntry.headers.get('Cache-Control')).toBe('public, max-age=45');
+		expect(cachedEntry.headers.get('Cache-Control')).toBe('public, max-age=600');
 
-		// Second call hits edge cache without calling fetch again
-		const second = await fetchSyntinelStatus({ cache, fetchImpl, cacheTtlSeconds: 45 });
+		// Second call at exactly 45s hits fresh edge cache without calling fetch again
+		currentTime += 45_000;
+		const second = await fetchSyntinelStatus({ cache, fetchImpl, cacheTtlSeconds: 45, now });
 		expect(second.state).toBe('healthy');
 		expect(second.stackHealthy).toBe(true);
 		expect(second.cached).toBe(true);
 		expect(second.statusNote).toContain('edge cached');
 		expect(fetchImpl).toHaveBeenCalledTimes(1);
+	});
+
+	it('serves stale cache immediately and refreshes in background when waitUntil is provided', async () => {
+		let currentTime = Date.parse('2026-12-27T08:00:00.000Z');
+		const now = () => currentTime;
+		const cache = createMockCache();
+		const pending: Promise<unknown>[] = [];
+		const waitUntil = vi.fn((promise: Promise<unknown>) => {
+			pending.push(promise);
+		});
+
+		const initialPayload = [
+			{ id: '1', title: 'Cloudflare', status: 'up', latencyMs: 40 },
+		];
+		await cache.put(
+			SYNTINEL_CACHE_KEY_URL,
+			new Response(JSON.stringify(initialPayload), {
+				status: 200,
+				headers: {
+					'Content-Type': 'application/json',
+					'Cache-Control': 'public, max-age=600',
+					'x-syntinel-rtt-ms': '40',
+					'x-syntinel-fetched-at': new Date(currentTime).toISOString(),
+				},
+			}),
+		);
+
+		currentTime += 46_000;
+		const refreshedPayload = [
+			{ id: '1', title: 'Cloudflare', status: 'up', latencyMs: 25 },
+			{ id: '2', title: 'GitHub', status: 'operational', latencyMs: 35 },
+		];
+		const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(JSON.stringify(refreshedPayload), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+
+		const result = await fetchSyntinelStatus({
+			cache,
+			fetchImpl,
+			cacheTtlSeconds: 45,
+			waitUntil,
+			now,
+		});
+
+		// Returns stale cached snapshot immediately
+		expect(result.state).toBe('healthy');
+		expect(result.cached).toBe(true);
+		expect(result.totalServices).toBe(1);
+		expect(waitUntil).toHaveBeenCalledTimes(1);
+
+		await Promise.all(pending);
+		expect(fetchImpl).toHaveBeenCalledTimes(1);
+
+		// Subsequent read sees the freshly updated cache entry
+		const afterRefresh = await fetchSyntinelStatus({
+			cache,
+			fetchImpl,
+			cacheTtlSeconds: 45,
+			now,
+		});
+		expect(afterRefresh.cached).toBe(true);
+		expect(afterRefresh.totalServices).toBe(2);
+		expect(afterRefresh.avgLatencyMs).toBe(30);
+		expect(fetchImpl).toHaveBeenCalledTimes(1);
+	});
+
+	it('swallows background refresh errors when serving stale cache with waitUntil', async () => {
+		let currentTime = Date.parse('2026-12-27T08:00:00.000Z');
+		const now = () => currentTime;
+		const cache = createMockCache();
+		const pending: Promise<unknown>[] = [];
+		const waitUntil = (promise: Promise<unknown>) => {
+			pending.push(promise);
+		};
+
+		const initialFetchedAt = new Date(currentTime).toISOString();
+		await cache.put(
+			SYNTINEL_CACHE_KEY_URL,
+			new Response(JSON.stringify([{ id: '1', title: 'Cloudflare', status: 'up', latencyMs: 40 }]), {
+				status: 200,
+				headers: {
+					'Content-Type': 'application/json',
+					'x-syntinel-fetched-at': String(currentTime),
+				},
+			}),
+		);
+
+		currentTime += 60_000;
+		const fetchImpl = vi.fn<typeof fetch>().mockRejectedValue(new Error('network down'));
+
+		const result = await fetchSyntinelStatus({
+			cache,
+			fetchImpl,
+			cacheTtlSeconds: 45,
+			waitUntil,
+			now,
+		});
+
+		expect(result.state).toBe('healthy');
+		expect(result.cached).toBe(true);
+		expect(result.fetchedAt).toBe(initialFetchedAt);
+		await expect(Promise.all(pending)).resolves.toBeDefined();
+		expect(fetchImpl).toHaveBeenCalledTimes(1);
+		const cachedAfter = await cache.match(SYNTINEL_CACHE_KEY_URL);
+		expect(cachedAfter?.headers.get('x-syntinel-fetched-at')).toBe(String(Date.parse(initialFetchedAt)));
+	});
+
+	it('falls back to stale cached snapshot without waitUntil when origin times out or returns 500', async () => {
+		const initialTime = Date.parse('2026-12-27T08:00:00.000Z');
+		const staleNow = () => initialTime + 90_000;
+		const cache = createMockCache();
+
+		await cache.put(
+			SYNTINEL_CACHE_KEY_URL,
+			new Response(
+				JSON.stringify([{ id: '1', title: 'Cloudflare', status: 'up', latencyMs: 42 }]),
+				{
+					status: 200,
+					headers: {
+						'Content-Type': 'application/json',
+						'Cache-Control': 'public, max-age=600',
+						'x-syntinel-rtt-ms': '42',
+						'x-syntinel-fetched-at': new Date(initialTime).toISOString(),
+					},
+				},
+			),
+		);
+
+		const abortErr = new Error('The operation was aborted.');
+		abortErr.name = 'AbortError';
+		const timeoutFetch = vi.fn<typeof fetch>().mockRejectedValue(abortErr);
+
+		const timeoutResult = await fetchSyntinelStatus({
+			cache,
+			fetchImpl: timeoutFetch,
+			cacheTtlSeconds: 45,
+			now: staleNow,
+		});
+		expect(timeoutResult.state).toBe('healthy');
+		expect(timeoutResult.badgeLabel).toBe('Live Feed');
+		expect(timeoutResult.cached).toBe(true);
+		expect(timeoutResult.totalServices).toBe(1);
+		expect(timeoutFetch).toHaveBeenCalledTimes(1);
+
+		const serverErrorFetch = vi
+			.fn<typeof fetch>()
+			.mockResolvedValue(new Response('Internal Server Error', { status: 500 }));
+
+		const errorResult = await fetchSyntinelStatus({
+			cache,
+			fetchImpl: serverErrorFetch,
+			cacheTtlSeconds: 45,
+			now: staleNow,
+		});
+		expect(errorResult.state).toBe('healthy');
+		expect(errorResult.badgeLabel).toBe('Live Feed');
+		expect(errorResult.cached).toBe(true);
+		expect(errorResult.totalServices).toBe(1);
+		expect(serverErrorFetch).toHaveBeenCalledTimes(1);
+
+		// Unexpected payload on stale refresh also falls back to stale cached snapshot
+		const badPayloadFetch = vi
+			.fn<typeof fetch>()
+			.mockResolvedValue(new Response(JSON.stringify({ ok: false }), { status: 200 }));
+
+		const badPayloadResult = await fetchSyntinelStatus({
+			cache,
+			fetchImpl: badPayloadFetch,
+			cacheTtlSeconds: 45,
+			now: staleNow,
+		});
+		expect(badPayloadResult.state).toBe('healthy');
+		expect(badPayloadResult.cached).toBe(true);
+		expect(badPayloadFetch).toHaveBeenCalledTimes(1);
 	});
 
 	it('returns advisories state (stack healthy) when only external/IODA incidents are active', async () => {
@@ -175,8 +368,9 @@ describe('syntinel-status (#93)', () => {
 		abortErr.name = 'AbortError';
 		const fetchImpl = vi.fn<typeof fetch>().mockRejectedValue(abortErr);
 
-		const result = await fetchSyntinelStatus({ cache: null, fetchImpl, timeoutMs: 200 });
+		const result = await fetchSyntinelStatus({ cache: createMockCache(), fetchImpl, timeoutMs: 200 });
 		expect(result.state).toBe('unavailable');
+		expect(result.badgeLabel).toBe('Static Snapshot');
 		expect(result.stackHealthy).toBeNull();
 		expect(result.statusNote).toContain('timed out');
 	});
