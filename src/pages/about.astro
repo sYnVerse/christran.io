@@ -1507,7 +1507,7 @@ const toolkitDomains = [
 				gap: 1.75rem;
 			}
 			.jump-section {
-				scroll-margin-top: 5.5rem;
+				scroll-margin-top: calc(var(--site-header-height, 79px) + 4.5rem);
 			}
 
 			/* Progressive enhancement reveal animations */
@@ -1589,7 +1589,7 @@ const toolkitDomains = [
 			/* Sticky Section Jump-Nav Bar */
 			.section-jump-nav {
 				position: sticky;
-				top: 0.75rem;
+				top: calc(var(--site-header-height, 79px) + 0.5rem);
 				z-index: 15;
 				margin-top: -0.75rem;
 				display: flex;
@@ -3169,10 +3169,10 @@ const toolkitDomains = [
 					padding: 1rem 0.75rem 3rem 0.75rem;
 				}
 				.jump-section {
-					scroll-margin-top: 4.5rem;
+					scroll-margin-top: calc(var(--site-header-height, 63px) + 4rem);
 				}
 				.section-jump-nav {
-					top: 0.5rem;
+					top: calc(var(--site-header-height, 63px) + 0.5rem);
 					justify-content: flex-start;
 				}
 				.jump-nav-track {
