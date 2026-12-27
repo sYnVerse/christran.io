@@ -10,6 +10,7 @@ const SYNVERSE_SERVICE_PATTERN = /(?:^|[^a-z0-9])(syntinel|synx|synapse|syntools
 const CLOUDFLARE_PATTERN = /(?:^|[^a-z0-9])cloudflare(?:$|[^a-z0-9])/i;
 const SEVERE_STATUSES = new Set(['down', 'outage', 'major', 'critical']);
 const OPERATIONAL_STATUSES = new Set(['up', 'operational', 'ok']);
+const inFlightRefreshes = new Map<string, Promise<void>>();
 
 export interface CacheLike {
 	match(request: Request | string): Promise<Response | undefined>;
@@ -266,8 +267,9 @@ function parseFetchedAt(headerValue: string | null, fallbackFetchedAt: string): 
 
 	if (/^\d+$/.test(trimmed)) {
 		const ms = Number(trimmed);
-		if (Number.isFinite(ms)) {
-			return { ms, iso: new Date(ms).toISOString() };
+		const date = new Date(ms);
+		if (Number.isFinite(date.getTime())) {
+			return { ms, iso: date.toISOString() };
 		}
 		return { ms: null, iso: fallbackFetchedAt };
 	}
@@ -400,21 +402,42 @@ interface ResolvedFetchConfig {
 
 function resolveFetchConfig(options: FetchSyntinelOptions): ResolvedFetchConfig {
 	const cacheTtlSeconds = options.cacheTtlSeconds ?? DEFAULT_CACHE_TTL_SECONDS;
+	const cacheDisabled = cacheTtlSeconds <= 0;
+	const resolvedCache = options.cache === undefined ? resolveDefaultCache() : options.cache;
 	const now = options.now ?? (() => Date.now());
 	const nowMs = now();
 	return {
 		url: options.url ?? SYNTINEL_API_URL,
 		timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
 		cacheTtlSeconds,
-		cacheMaxAgeSeconds:
-			cacheTtlSeconds <= 0 ? 0 : Math.max(cacheTtlSeconds, DEFAULT_STALE_TTL_SECONDS),
+		cacheMaxAgeSeconds: cacheDisabled ? 0 : Math.max(cacheTtlSeconds, DEFAULT_STALE_TTL_SECONDS),
 		fetchImpl: options.fetchImpl ?? fetch,
-		cache: options.cache === undefined ? resolveDefaultCache() : options.cache,
+		cache: cacheDisabled ? null : resolvedCache,
 		now,
 		nowMs,
 		fetchedAt: new Date(nowMs).toISOString(),
 		cacheRequest: new Request(SYNTINEL_CACHE_KEY_URL, { method: 'GET' }),
 	};
+}
+
+function scheduleBackgroundRefresh(
+	url: string,
+	fetchInput: OriginFetchInput,
+	waitUntil: (promise: Promise<unknown>) => void,
+): void {
+	const existing = inFlightRefreshes.get(url);
+	if (existing) {
+		waitUntil(existing);
+		return;
+	}
+
+	const refreshPromise = performOriginFetch(fetchInput)
+		.then(() => undefined, () => undefined)
+		.finally(() => {
+			inFlightRefreshes.delete(url);
+		});
+	inFlightRefreshes.set(url, refreshPromise);
+	waitUntil(refreshPromise);
 }
 
 /**
@@ -447,8 +470,7 @@ export async function fetchSyntinelStatus(
 	};
 
 	if (cachedResult && options.waitUntil) {
-		const refreshPromise = performOriginFetch(baseFetchInput).catch(() => {});
-		options.waitUntil(refreshPromise);
+		scheduleBackgroundRefresh(config.url, baseFetchInput, options.waitUntil);
 		return cachedResult.snapshot;
 	}
 
