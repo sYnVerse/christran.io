@@ -103,12 +103,13 @@ describe('blog-topics', () => {
 			expect(byId.get('infrastructure')).toContain('hosting-private-llms-on-your-home-lab');
 			expect(byId.get('infrastructure')).toContain('WGU');
 			expect(byId.get('ai-engineering')).toContain('graphify');
+			expect(byId.get('ai-engineering')).toContain('why-i-removed-graphify-in-favor-of-agents-md');
 			expect(byId.get('formula-1')).toContain('f1-2026-changes');
 			expect(byId.get('formula-1')).toContain('monaco-GP');
 			expect(byId.get('general')).toBeUndefined();
 			expect(sections.map((section) => [section.id, section.posts.length])).toEqual([
 				['infrastructure', 6],
-				['ai-engineering', 3],
+				['ai-engineering', 4],
 				['markets-tech', 6],
 				['formula-1', 3],
 			]);
