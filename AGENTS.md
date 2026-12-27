@@ -8,7 +8,7 @@ Deployed to Cloudflare Workers via the `cf` CLI (`cloudflare.config.ts`, worker 
 Root scripts (`package.json`):
 - `npm run dev` — Start local Astro dev server (`astro dev`).
 - `npm run typecheck` — Generate Astro types and type-check (`astro sync && tsc --noEmit`).
-- `npm run lint` — ESLint across the repo (`eslint .`; ignores `dist/`, `.astro/`, `.cloudflare/`, `public/`, `tools/`, `worker-configuration.d.ts`).
+- `npm run lint` — ESLint across the repo (`eslint .`; ignores `dist/`, `.astro/`, `.cloudflare/`, `node_modules/`, `public/`, `tools/`, `graphify-out/`, `.system_generated/`, `worker-configuration.d.ts`).
 - `npm run test` / `npm run test:watch` — Run Vitest unit/static tests in Node (`vitest run` / `vitest`).
 - `npm run build` — Production build (`astro build`).
 - `npm run preview` — Preview the built site locally (`astro preview`).
