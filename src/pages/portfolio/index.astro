@@ -14,12 +14,61 @@ const sortedProjects = projects
 	}))
 	.sort((a, b) => a.order - b.order);
 
-const categories = ['all', 'app', 'infrastructure', 'community'] as const;
-const categoryLabels: Record<string, string> = {
-	all: 'All',
-	app: 'Apps',
-	infrastructure: 'Infrastructure',
-	community: 'Community',
+const categoryDefinitions = [
+	{
+		category: 'app' as const,
+		id: 'apps',
+		navLabel: 'Apps',
+		pill: 'ECOSYSTEM',
+		heading: 'sYnVerse Apps',
+		telemetryKey: 'APPS',
+		telemetrySuffix: 'ACTIVE',
+		telemetryTone: 'v-emerald',
+	},
+	{
+		category: 'infrastructure' as const,
+		id: 'infrastructure',
+		navLabel: 'Infrastructure',
+		pill: 'SYSTEMS',
+		heading: 'Infrastructure',
+		telemetryKey: 'SYSTEMS',
+		telemetrySuffix: 'INFRA',
+		telemetryTone: 'v-accent',
+	},
+	{
+		category: 'community' as const,
+		id: 'community',
+		navLabel: 'Community',
+		pill: 'COMMUNITY',
+		heading: 'Community',
+		telemetryKey: 'COMMUNITY',
+		telemetrySuffix: 'ACTIVE',
+		telemetryTone: 'v',
+	},
+];
+
+const categorySections = categoryDefinitions
+	.map((def) => ({
+		...def,
+		projects: sortedProjects.filter((project) => project.category === def.category),
+	}))
+	.filter((section) => section.projects.length > 0);
+
+const sectionNavItems = [
+	...categorySections.map((section) => ({
+		id: section.id,
+		label: section.navLabel,
+		count: section.projects.length,
+	})),
+	{ id: 'github', label: 'GitHub', count: null },
+];
+
+const totalProjects = sortedProjects.length;
+const formatProjectCount = (count: number) => `${count} ${count === 1 ? 'Project' : 'Projects'}`;
+const getGridModifier = (count: number) => {
+	if (count === 1) return 'projects-grid--single';
+	if (count === 2) return 'projects-grid--pair';
+	return null;
 };
 ---
 
@@ -30,68 +79,193 @@ const categoryLabels: Record<string, string> = {
 			title="Portfolio | Chris Tran"
 			description="Projects and apps I've built — from AI-powered tools to enterprise infrastructure."
 		/>
-		<noscript>
-			<style>
-				.filter-bar {
-					display: none !important;
-				}
-			</style>
-		</noscript>
 	</head>
 	<body>
 		<Header />
 		<main class="portfolio-page">
 			<div class="portfolio-container">
+				<header class="portfolio-telemetry-bar" aria-label="Portfolio summary telemetry">
+					<div class="telemetry-node">
+						<span class="status-ping" aria-hidden="true">
+							<span class="status-ping-ring"></span>
+							<span class="status-ping-dot"></span>
+						</span>
+						<span class="telemetry-label">INDEX:</span>
+						<span class="telemetry-val">PORTFOLIO-CATALOG</span>
+					</div>
+					<div class="telemetry-tags">
+						<span class="telemetry-item">
+							<span class="k">TOTAL:</span>{' '}
+							<strong class="v">{totalProjects} {totalProjects === 1 ? 'PROJECT' : 'PROJECTS'}</strong>
+						</span>
+						{categorySections.map((section) => (
+							<span class="telemetry-item">
+								<span class="k">{section.telemetryKey}:</span>{' '}
+								<strong class={section.telemetryTone}>
+									{section.projects.length} {section.telemetrySuffix}
+								</strong>
+							</span>
+						))}
+					</div>
+				</header>
+
 				<div class="portfolio-header">
 					<h1>Portfolio</h1>
-					<p class="portfolio-subtitle">Projects and apps I've worked on</p>
+					<p class="portfolio-subtitle">Apps, infrastructure, and community projects I've built and maintain.</p>
 				</div>
 
-				<div class="filter-bar" role="tablist" aria-label="Filter projects by category">
-					{categories.map((cat) => (
-						<button
-							class:list={['filter-btn', { active: cat === 'all' }]}
-							data-filter={cat}
-							role="tab"
-							aria-selected={cat === 'all' ? 'true' : 'false'}
-							id={`filter-${cat}`}
-						>
-							{categoryLabels[cat]}
-						</button>
-					))}
-				</div>
-
-				<div class="projects-grid" id="projects-grid" role="tabpanel">
-					{sortedProjects.map((project) => (
-						<div class="project-item" data-category={project.category}>
-							<ProjectCard project={project} />
-						</div>
-					))}
-				</div>
-
-				<div class="empty-state" id="empty-state" style="display: none;">
-					<p>No projects in this category yet. Check back soon!</p>
-				</div>
-
-				<div class="github-cta">
-					<div class="cta-icon">
-						<svg viewBox="0 0 16 16" width="32" height="32" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+				<nav class="section-jump-nav" aria-label="Jump to portfolio section">
+					<div class="jump-nav-track">
+						{sectionNavItems.map((item, i) => (
+							<a
+								href={`#${item.id}`}
+								class:list={['jump-nav-pill', { 'is-active': i === 0 }]}
+								data-jump-link={item.id}
+								aria-current={i === 0 ? 'location' : undefined}
+							>
+								<span>{item.label}</span>
+								{item.count !== null && (
+									<span class="jump-nav-count" aria-hidden="true">{item.count}</span>
+								)}
+							</a>
+						))}
 					</div>
-					<h2>Explore More on GitHub</h2>
-					<p>Check out my repositories for more projects, experiments, and open-source contributions.</p>
-					<a href="https://github.com/sYnVerse" target="_blank" rel="noopener noreferrer" class="cta-link">
-						Visit GitHub Profile
-						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
-					</a>
+				</nav>
+
+				<div class="portfolio-sections">
+					{categorySections.map((section) => (
+						<section
+							id={section.id}
+							class="portfolio-section jump-section"
+							aria-labelledby={`${section.id}-heading`}
+						>
+							<div class="section-title-wrap">
+								<div class="title-with-pill">
+									<span class="section-pill">{section.pill}</span>
+									<h2 id={`${section.id}-heading`} class="section-heading">{section.heading}</h2>
+								</div>
+								<span class="section-count-badge">{formatProjectCount(section.projects.length)}</span>
+							</div>
+
+							<div class:list={['projects-grid', getGridModifier(section.projects.length)]}>
+								{section.projects.map((project) => (
+									<div class="project-item">
+										<ProjectCard project={project} />
+									</div>
+								))}
+							</div>
+						</section>
+					))}
+
+					<section
+						id="github"
+						class="portfolio-section jump-section"
+						aria-labelledby="github-heading"
+					>
+						<div class="section-title-wrap">
+							<div class="title-with-pill">
+								<span class="section-pill">OPEN SOURCE</span>
+								<h2 id="github-heading" class="section-heading">Explore More on GitHub</h2>
+							</div>
+						</div>
+
+						<div class="github-cta">
+							<div class="cta-icon">
+								<svg viewBox="0 0 16 16" width="32" height="32" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+							</div>
+							<p>Check out my repositories for more projects, experiments, and open-source contributions.</p>
+							<a href="https://github.com/sYnVerse" target="_blank" rel="noopener noreferrer" class="cta-link">
+								Visit GitHub Profile
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+							</a>
+						</div>
+					</section>
 				</div>
 			</div>
 		</main>
 		<Footer />
 
+		<script is:inline>
+			document.addEventListener('DOMContentLoaded', function () {
+				const jumpLinks = Array.from(document.querySelectorAll('[data-jump-link]'));
+				const jumpSections = jumpLinks
+					.map(function (link) {
+						const id = link.getAttribute('data-jump-link');
+						return id ? document.getElementById(id) : null;
+					})
+					.filter(Boolean);
+
+				if (jumpSections.length === 0) return;
+
+				function setActiveJump(activeId) {
+					jumpLinks.forEach(function (link) {
+						const isActive = link.getAttribute('data-jump-link') === activeId;
+						link.classList.toggle('is-active', isActive);
+						if (isActive) link.setAttribute('aria-current', 'location');
+						else link.removeAttribute('aria-current');
+					});
+				}
+
+				const initialHash = window.location.hash ? window.location.hash.slice(1) : '';
+				if (initialHash && jumpSections.some(function (sec) { return sec.id === initialHash; })) {
+					setActiveJump(initialHash);
+				}
+
+				jumpLinks.forEach(function (link) {
+					link.addEventListener('click', function () {
+						const id = link.getAttribute('data-jump-link');
+						if (id) setActiveJump(id);
+					});
+				});
+
+				if ('IntersectionObserver' in window) {
+					const visibleSectionIds = new Set();
+					const spyObserver = new IntersectionObserver(function (entries) {
+						entries.forEach(function (entry) {
+							if (entry.isIntersecting) visibleSectionIds.add(entry.target.id);
+							else visibleSectionIds.delete(entry.target.id);
+						});
+						const activeSection = jumpSections.find(function (sec) {
+							return visibleSectionIds.has(sec.id);
+						});
+						if (activeSection) {
+							setActiveJump(activeSection.id);
+						}
+					}, {
+						rootMargin: '-18% 0px -65% 0px',
+						threshold: 0,
+					});
+					jumpSections.forEach(function (sec) { spyObserver.observe(sec); });
+				}
+
+				// Keep the final section pill active when scrolled to the bottom of the page
+				const lastSection = jumpSections[jumpSections.length - 1];
+				let bottomCheckPending = false;
+				window.addEventListener('scroll', function () {
+					if (bottomCheckPending) return;
+					bottomCheckPending = true;
+					window.requestAnimationFrame(function () {
+						bottomCheckPending = false;
+						const scrollBottom = window.scrollY + window.innerHeight;
+						const maxScroll = document.documentElement.scrollHeight;
+						if (maxScroll - scrollBottom <= 24) {
+							setActiveJump(lastSection.id);
+						}
+					});
+				}, { passive: true });
+			});
+		</script>
+
 		<style>
+			@media (prefers-reduced-motion: no-preference) {
+				:global(html) {
+					scroll-behavior: smooth;
+				}
+			}
+
 			.portfolio-page {
 				min-height: calc(100vh - 200px);
-				padding: 1rem;
+				padding: 1.5rem 1rem 4rem 1rem;
 				box-sizing: border-box;
 				width: 100%;
 				max-width: 100%;
@@ -102,11 +276,104 @@ const categoryLabels: Record<string, string> = {
 				margin: 0 auto;
 				width: 100%;
 				box-sizing: border-box;
+				display: flex;
+				flex-direction: column;
+				gap: 1.75rem;
 			}
 
+			/* Telemetry Summary Bar */
+			.portfolio-telemetry-bar {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				flex-wrap: wrap;
+				gap: 0.75rem;
+				padding: 0.65rem 1.25rem;
+				background: rgba(15, 23, 42, 0.85);
+				backdrop-filter: blur(12px);
+				-webkit-backdrop-filter: blur(12px);
+				border: 1px solid rgba(56, 189, 248, 0.25);
+				border-radius: 10px;
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.78rem;
+				box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+			}
+
+			.telemetry-node {
+				display: flex;
+				align-items: center;
+				gap: 0.55rem;
+			}
+
+			.status-ping {
+				position: relative;
+				display: inline-flex;
+				width: 10px;
+				height: 10px;
+			}
+
+			.status-ping-ring {
+				position: absolute;
+				display: inline-flex;
+				width: 100%;
+				height: 100%;
+				border-radius: 9999px;
+				background-color: #34d399;
+				opacity: 0.75;
+				animation: ping-pulse 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+			}
+
+			.status-ping-dot {
+				position: relative;
+				display: inline-flex;
+				border-radius: 9999px;
+				width: 10px;
+				height: 10px;
+				background-color: #10b981;
+			}
+
+			@keyframes ping-pulse {
+				75%, 100% {
+					transform: scale(2.2);
+					opacity: 0;
+				}
+			}
+
+			.telemetry-label {
+				color: rgb(var(--gray));
+			}
+
+			.telemetry-val {
+				color: #38bdf8;
+				font-weight: 700;
+			}
+
+			.telemetry-tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 1.25rem;
+			}
+
+			.telemetry-item .k {
+				color: rgb(var(--gray));
+			}
+
+			.telemetry-item .v {
+				color: #ffffff;
+			}
+
+			.telemetry-item .v-accent {
+				color: #38bdf8;
+			}
+
+			.telemetry-item .v-emerald {
+				color: #34d399;
+			}
+
+			/* Compact Page Header */
 			.portfolio-header {
 				text-align: center;
-				margin-bottom: 2.5rem;
+				padding: 0.25rem 0 0;
 			}
 
 			.portfolio-header h1 {
@@ -120,45 +387,145 @@ const categoryLabels: Record<string, string> = {
 
 			.portfolio-subtitle {
 				color: rgb(var(--gray));
-				font-size: 1.05rem;
+				font-size: 1.02rem;
 				margin: 0;
 			}
 
-			/* Filter bar */
-			.filter-bar {
+			/* Sticky Section Jump-Nav Bar */
+			.section-jump-nav {
+				position: sticky;
+				top: calc(var(--site-header-height, 64px) + 0.5rem);
+				z-index: 15;
+				margin-top: -0.5rem;
 				display: flex;
 				justify-content: center;
-				gap: 0.5rem;
-				margin-bottom: 2rem;
-				flex-wrap: wrap;
 			}
 
-			.filter-btn {
-				padding: 0.4rem 1.1rem;
-				background: transparent;
+			.jump-nav-track {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.3rem;
+				max-width: 100%;
+				padding: 0.35rem;
+				border-radius: 9999px;
+				background: rgba(11, 16, 33, 0.74);
+				backdrop-filter: blur(16px);
+				-webkit-backdrop-filter: blur(16px);
 				border: 1px solid rgba(123, 158, 255, 0.2);
-				border-radius: 20px;
-				color: rgb(var(--gray));
-				font-family: inherit;
-				font-size: 0.85rem;
-				font-weight: 500;
-				cursor: pointer;
-				transition: all 0.25s ease;
+				box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+				overflow-x: auto;
+				scrollbar-width: none;
 			}
 
-			.filter-btn:hover {
-				border-color: var(--accent);
-				color: var(--accent);
+			.jump-nav-track::-webkit-scrollbar {
+				display: none;
 			}
 
-			.filter-btn.active {
-				background: var(--accent);
-				border-color: var(--accent);
-				color: #0B1021;
+			.jump-nav-pill {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.45rem;
+				padding: 0.38rem 0.9rem;
+				border-radius: 9999px;
+				font-size: 0.78rem;
 				font-weight: 600;
+				color: rgb(var(--gray));
+				text-decoration: none;
+				white-space: nowrap;
+				border: 1px solid transparent;
+				transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 			}
 
-			/* Project grid */
+			.jump-nav-pill:hover {
+				color: #ffffff;
+				background: rgba(123, 158, 255, 0.12);
+			}
+
+			.jump-nav-pill.is-active {
+				color: #67e8f9;
+				background: rgba(34, 211, 238, 0.14);
+				border-color: rgba(103, 232, 249, 0.42);
+				box-shadow: 0 0 14px rgba(34, 211, 238, 0.16);
+			}
+
+			.jump-nav-pill:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 2px;
+			}
+
+			.jump-nav-count {
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.68rem;
+				font-weight: 700;
+				padding: 0.05rem 0.4rem;
+				border-radius: 9999px;
+				background: rgba(123, 158, 255, 0.12);
+				color: inherit;
+			}
+
+			.jump-nav-pill.is-active .jump-nav-count {
+				background: rgba(34, 211, 238, 0.18);
+			}
+
+			/* Grouped Portfolio Sections */
+			.portfolio-sections {
+				display: flex;
+				flex-direction: column;
+				gap: 3rem;
+			}
+
+			.jump-section {
+				scroll-margin-top: calc(var(--site-header-height, 64px) + 4.75rem);
+			}
+
+			.section-title-wrap {
+				display: flex;
+				justify-content: space-between;
+				align-items: flex-end;
+				flex-wrap: wrap;
+				gap: 1rem;
+				margin-bottom: 1.5rem;
+				border-bottom: 1px solid rgba(123, 158, 255, 0.14);
+				padding-bottom: 0.9rem;
+			}
+
+			.title-with-pill {
+				display: flex;
+				flex-direction: column;
+				gap: 0.35rem;
+			}
+
+			.section-pill {
+				font-size: 0.68rem;
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-weight: 700;
+				color: var(--accent);
+				letter-spacing: 0.08em;
+			}
+
+			.section-heading {
+				font-size: 1.55rem;
+				font-weight: 800;
+				color: #ffffff;
+				margin: 0;
+				letter-spacing: -0.02em;
+			}
+
+			.section-count-badge {
+				display: inline-flex;
+				align-items: center;
+				padding: 0.32rem 0.78rem;
+				border-radius: 9999px;
+				background: rgba(123, 158, 255, 0.1);
+				border: 1px solid rgba(123, 158, 255, 0.25);
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.72rem;
+				font-weight: 700;
+				color: #c7d6ff;
+				letter-spacing: 0.03em;
+			}
+
+			/* Project Grid */
 			.projects-grid {
 				display: grid;
 				grid-template-columns: 1fr;
@@ -167,71 +534,65 @@ const categoryLabels: Record<string, string> = {
 
 			@media (min-width: 600px) {
 				.projects-grid {
-					grid-template-columns: repeat(2, 1fr);
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+
+				.projects-grid--pair {
+					max-width: 900px;
 				}
 			}
 
 			@media (min-width: 900px) {
 				.projects-grid {
-					grid-template-columns: repeat(3, 1fr);
+					grid-template-columns: repeat(3, minmax(0, 1fr));
+				}
+
+				.projects-grid--pair {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
 				}
 			}
 
 			@media (min-width: 1200px) {
 				.projects-grid {
-					grid-template-columns: repeat(4, 1fr);
+					grid-template-columns: repeat(4, minmax(0, 1fr));
+				}
+
+				.projects-grid--pair {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
 				}
 			}
 
-			@media (min-width: 1500px) {
-				.projects-grid {
-					grid-template-columns: repeat(5, 1fr);
-				}
+			.projects-grid--single {
+				grid-template-columns: 1fr;
+				max-width: 440px;
 			}
 
 			.project-item {
 				display: flex;
 				flex-direction: column;
-				transition: opacity 0.3s ease, transform 0.3s ease;
-			}
-
-			.project-item.hidden {
-				display: none;
-			}
-
-			/* Empty state */
-			.empty-state {
-				text-align: center;
-				padding: 3rem 1rem;
-				color: rgb(var(--gray));
 			}
 
 			/* GitHub CTA */
 			.github-cta {
-				margin-top: 3rem;
 				padding: 2.5rem;
 				text-align: center;
-				border-radius: 12px;
-				background: rgba(30, 35, 50, 0.5);
-				backdrop-filter: blur(12px);
-				-webkit-backdrop-filter: blur(12px);
-				border: 1px solid rgba(123, 158, 255, 0.1);
+				border-radius: 16px;
+				background: rgba(13, 19, 38, 0.72);
+				backdrop-filter: blur(16px);
+				-webkit-backdrop-filter: blur(16px);
+				border: 1px solid rgba(123, 158, 255, 0.14);
+				box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
 			}
 
 			.cta-icon {
 				color: var(--accent);
 				margin-bottom: 1rem;
-				opacity: 0.7;
-			}
-
-			.github-cta h2 {
-				margin: 0 0 0.5rem 0;
-				font-size: 1.4rem;
-				color: rgb(var(--black));
+				opacity: 0.8;
 			}
 
 			.github-cta p {
-				margin: 0 0 1.25rem 0;
+				margin: 0 auto 1.25rem;
+				max-width: 34rem;
 				color: rgb(var(--gray));
 				font-size: 0.95rem;
 			}
@@ -247,7 +608,7 @@ const categoryLabels: Record<string, string> = {
 				border-radius: 8px;
 				font-weight: 600;
 				font-size: 0.9rem;
-				transition: all 0.2s ease;
+				transition: background-color 0.2s ease, transform 0.2s ease;
 			}
 
 			.cta-link:hover {
@@ -256,63 +617,78 @@ const categoryLabels: Record<string, string> = {
 				color: #0B1021;
 			}
 
+			.cta-link:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 2px;
+			}
+
+			@media (max-width: 768px) {
+				.portfolio-page {
+					padding: 1rem 0.75rem 3rem 0.75rem;
+				}
+
+				.portfolio-telemetry-bar {
+					flex-direction: column;
+					align-items: flex-start;
+					gap: 0.5rem;
+				}
+
+				.telemetry-tags {
+					gap: 0.6rem 1rem;
+				}
+
+				.section-jump-nav {
+					top: calc(var(--site-header-height, 63px) + 0.5rem);
+					justify-content: flex-start;
+				}
+
+				.jump-nav-track {
+					width: 100%;
+					box-sizing: border-box;
+				}
+
+				.jump-nav-pill {
+					padding: 0.34rem 0.75rem;
+					font-size: 0.74rem;
+				}
+
+				.jump-section {
+					scroll-margin-top: calc(var(--site-header-height, 63px) + 4.25rem);
+				}
+
+				.portfolio-sections {
+					gap: 2.25rem;
+				}
+
+				.section-heading {
+					font-size: 1.35rem;
+				}
+			}
+
 			@media (max-width: 720px) {
 				.portfolio-header h1 {
 					font-size: 2rem;
 				}
 
 				.github-cta {
-					padding: 1.5rem;
+					padding: 1.75rem 1.25rem;
 				}
 			}
 
 			@media (prefers-reduced-motion: reduce) {
+				.status-ping-ring {
+					animation: none !important;
+				}
+
+				.jump-nav-pill,
 				.cta-link {
 					transition: none !important;
 				}
+
 				.cta-link:hover {
 					transform: none !important;
 				}
 			}
 		</style>
-
-		<script is:inline>
-			document.addEventListener('DOMContentLoaded', function () {
-				const buttons = document.querySelectorAll('.filter-btn');
-				const items = document.querySelectorAll('.project-item');
-				const emptyState = document.getElementById('empty-state');
-
-				buttons.forEach(function (btn) {
-					btn.addEventListener('click', function () {
-						const filter = btn.getAttribute('data-filter');
-
-						// Update active button
-						buttons.forEach(function (b) {
-							b.classList.remove('active');
-							b.setAttribute('aria-selected', 'false');
-						});
-						btn.classList.add('active');
-						btn.setAttribute('aria-selected', 'true');
-
-						// Filter items
-						let visibleCount = 0;
-						items.forEach(function (item) {
-							const cat = item.getAttribute('data-category');
-							if (filter === 'all' || cat === filter) {
-								item.classList.remove('hidden');
-								visibleCount++;
-							} else {
-								item.classList.add('hidden');
-							}
-						});
-
-						// Toggle empty state
-						if (emptyState) {
-							emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
-						}
-					});
-				});
-			});
-		</script>
 	</body>
 </html>
