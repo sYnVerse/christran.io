@@ -55,7 +55,7 @@ const latestHeroLoader = latestPost ? resolveHeroImage(latestPost.data.heroImage
 	<head>
 		<BaseHead
 			title="IT & Technology Blog | Chris Tran"
-			description="Read technical deep-dives on home labs, virtualization, network engineering, AI tooling, and automation by Chris Tran."
+			description="Read technical deep-dives on home labs, AI engineering, markets, and motorsport analysis by Chris Tran."
 		/>
 	</head>
 	<body>
@@ -159,9 +159,18 @@ const latestHeroLoader = latestPost ? resolveHeroImage(latestPost.data.heroImage
 											alt=""
 											quality={80}
 											format="webp"
+											loading="eager"
+											fetchpriority="high"
 										/>
 									) : latestPost.data.heroImage ? (
-										<img width={720} height={360} src={latestPost.data.heroImage} alt="" />
+										<img
+											width={720}
+											height={360}
+											src={latestPost.data.heroImage}
+											alt=""
+											loading="eager"
+											fetchpriority="high"
+										/>
 									) : (
 										<div class="post-media-placeholder" aria-hidden="true">
 											<span>{latestPost.data.title[0]}</span>
@@ -283,13 +292,44 @@ const latestHeroLoader = latestPost ? resolveHeroImage(latestPost.data.heroImage
 
 				if (jumpSections.length === 0) return;
 
+				let currentActiveId = '';
+
+				function keepActivePillVisible(activeLink) {
+					const track = activeLink.closest('.jump-nav-track');
+					if (!track || track.scrollWidth <= track.clientWidth) return;
+
+					const trackRect = track.getBoundingClientRect();
+					const linkRect = activeLink.getBoundingClientRect();
+					const targetLeft =
+						track.scrollLeft +
+						(linkRect.left - trackRect.left) -
+						(track.clientWidth - linkRect.width) / 2;
+					const clampedLeft = Math.max(0, Math.min(targetLeft, track.scrollWidth - track.clientWidth));
+					const reducedMotion =
+						window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+					track.scrollTo({
+						left: clampedLeft,
+						behavior: reducedMotion ? 'auto' : 'smooth',
+					});
+				}
+
 				function setActiveJump(activeId) {
+					if (!activeId || activeId === currentActiveId) return;
+					currentActiveId = activeId;
+
+					let activeLink = null;
 					jumpLinks.forEach(function (link) {
 						const isActive = link.getAttribute('data-jump-link') === activeId;
 						link.classList.toggle('is-active', isActive);
-						if (isActive) link.setAttribute('aria-current', 'location');
-						else link.removeAttribute('aria-current');
+						if (isActive) {
+							link.setAttribute('aria-current', 'location');
+							activeLink = link;
+						} else {
+							link.removeAttribute('aria-current');
+						}
 					});
+
+					if (activeLink) keepActivePillVisible(activeLink);
 				}
 
 				const initialHash = window.location.hash ? window.location.hash.slice(1) : '';
