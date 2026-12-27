@@ -11,9 +11,10 @@ import { sanitizeViewTransitionName } from '../lib/view-transitions';
 type Props = CollectionEntry<'blog'>['data'] & {
 	id?: string;
 	loadKatex?: boolean;
+	showBackLink?: boolean;
 };
 
-const { title, description, pubDate, updatedDate, heroImage, tags, id, loadKatex = false } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, tags, id, loadKatex = false, showBackLink = true } = Astro.props;
 const transitionSlug = id ? sanitizeViewTransitionName(id) : '';
 
 // Dynamically resolve optimized blog hero images from src/assets/img/blog/
@@ -155,9 +156,11 @@ if (imagePath && !hasImage) {
 							))}
 						</div>
 					)}
-					<div class="back-link-wrapper">
-						<a href="/blog" class="back-link">← Back to Blog</a>
-					</div>
+					{showBackLink && (
+						<div class="back-link-wrapper">
+							<a href="/blog" class="back-link">← Back to Blog</a>
+						</div>
+					)}
 				</div>
 			</article>
 		</main>
