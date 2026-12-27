@@ -2,140 +2,1007 @@
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../../consts';
 import { getCollection } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
 import { Image } from 'astro:assets';
+import {
+	formatLatestMonthYear,
+	formatPostCount,
+	groupPostsByTopic,
+} from '../../lib/blog-topics';
 
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 
+const latestPost = posts[0];
+const topicSections = groupPostsByTopic(posts);
+
+const totalPosts = posts.length;
+const totalTopics = topicSections.length;
+const latestMonthYear = latestPost ? formatLatestMonthYear(latestPost.data.pubDate) : '—';
+
+const sectionNavItems = [
+	...(latestPost ? [{ id: 'latest', label: 'Latest', count: null as number | null }] : []),
+	...topicSections.map((section) => ({
+		id: section.id,
+		label: section.navLabel,
+		count: section.posts.length,
+	})),
+];
+
+const getGridModifier = (count: number) => {
+	if (count === 1) return 'posts-grid--single';
+	if (count === 2) return 'posts-grid--pair';
+	return null;
+};
+
 // Dynamically resolve optimized blog hero images from src/assets/img/blog/
-const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/img/blog/*.{jpeg,jpg,png,gif,webp}');
+const images = import.meta.glob<{ default: ImageMetadata }>(
+	'/src/assets/img/blog/*.{jpeg,jpg,png,gif,webp}',
+);
+
+const resolveHeroImage = (heroImage?: string) => {
+	const imagePath = heroImage ? heroImage.replace(/^\/img\//, '/src/assets/img/blog/') : '';
+	return imagePath && images[imagePath] ? images[imagePath] : null;
+};
+
+const latestHeroLoader = latestPost ? resolveHeroImage(latestPost.data.heroImage) : null;
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title="IT & Technology Blog | Chris Tran" description="Read technical deep-dives on home labs, virtualization, network engineering, and automation by Chris Tran." />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 2rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			@media (min-width: 720px) {
-				ul li:first-child a {
-					display: flex;
-					flex-direction: row;
-					align-items: center;
-					gap: 2rem;
-					text-align: left;
-				}
-				ul li:first-child img {
-					width: calc(50% - 1rem);
-					margin-bottom: 0;
-				}
-				ul li:first-child .content {
-					width: calc(50% - 1rem);
-				}
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
+		<BaseHead
+			title="IT & Technology Blog | Chris Tran"
+			description="Read technical deep-dives on infrastructure, AI engineering, markets, and Formula 1 by Chris Tran."
+		/>
 	</head>
 	<body>
 		<Header />
-		<main>
-			<section>
-				<ul>
-					{
-						posts.map((post) => {
-							const imagePath = post.data.heroImage ? post.data.heroImage.replace(/^\/img\//, '/src/assets/img/blog/') : '';
-							const hasImage = imagePath && images[imagePath];
-							return (
-								<li>
-									<a href={`/blog/${post.id}/`}>
-										{hasImage ? (
-											<Image width={720} height={360} src={images[imagePath]()} alt="" quality={80} format="webp" />
-										) : (
-											<img width={720} height={360} src={post.data.heroImage} alt="" />
-										)}
-										<div class="content">
-											<h4 class="title">{post.data.title}</h4>
-											<p class="date">
-												<FormattedDate date={post.data.pubDate} />
-											</p>
+		<main class="blog-page">
+			<div class="blog-container">
+				<header class="blog-telemetry-bar" aria-label="Blog archive summary telemetry">
+					<div class="telemetry-node">
+						<span class="status-ping" aria-hidden="true">
+							<span class="status-ping-ring"></span>
+							<span class="status-ping-dot"></span>
+						</span>
+						<span class="telemetry-label">INDEX:</span>
+						<span class="telemetry-val">BLOG-ARCHIVE</span>
+					</div>
+					<div class="telemetry-tags">
+						<span class="telemetry-item">
+							<span class="k">TOTAL:</span>{' '}
+							<strong class="v">
+								{totalPosts} {totalPosts === 1 ? 'POST' : 'POSTS'}
+							</strong>
+						</span>
+						<span class="telemetry-item">
+							<span class="k">TOPICS:</span>{' '}
+							<strong class="v-accent">{totalTopics}</strong>
+						</span>
+						<span class="telemetry-item">
+							<span class="k">LATEST:</span>{' '}
+							<strong class="v-emerald">{latestMonthYear}</strong>
+						</span>
+						<a href="/rss.xml" class="telemetry-rss-link">
+							<svg
+								width="13"
+								height="13"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<path d="M4 11a9 9 0 0 1 9 9" />
+								<path d="M4 4a16 16 0 0 1 16 16" />
+								<circle cx="5" cy="19" r="1" />
+							</svg>
+							<span>RSS</span>
+						</a>
+					</div>
+				</header>
+
+				<div class="blog-header">
+					<h1>Blog</h1>
+					<p class="blog-subtitle">
+						Technical deep-dives on infrastructure, AI engineering, markets, and Formula 1.
+					</p>
+				</div>
+
+				{sectionNavItems.length > 0 && (
+					<nav class="section-jump-nav" aria-label="Jump to blog topic section">
+						<div class="jump-nav-track">
+							{sectionNavItems.map((item, i) => (
+								<a
+									href={`#${item.id}`}
+									class:list={['jump-nav-pill', { 'is-active': i === 0 }]}
+									data-jump-link={item.id}
+									aria-current={i === 0 ? 'location' : undefined}
+								>
+									<span>{item.label}</span>
+									{item.count !== null && (
+										<span class="jump-nav-count" aria-hidden="true">{item.count}</span>
+									)}
+								</a>
+							))}
+						</div>
+					</nav>
+				)}
+
+				<div class="blog-sections">
+					{latestPost && (
+						<section
+							id="latest"
+							class="blog-section jump-section"
+							aria-labelledby="latest-heading"
+						>
+							<div class="section-title-wrap">
+								<div class="title-with-pill">
+									<span class="section-pill">LATEST DEEP-DIVE</span>
+									<h2 id="latest-heading" class="section-heading">Featured Article</h2>
+								</div>
+								<span class="section-count-badge">{latestMonthYear}</span>
+							</div>
+
+							<a href={`/blog/${latestPost.id}/`} class="featured-post-card">
+								<div class="featured-card-media">
+									{latestHeroLoader ? (
+										<Image
+											width={720}
+											height={360}
+											src={latestHeroLoader()}
+											alt=""
+											quality={80}
+											format="webp"
+											loading="eager"
+											fetchpriority="high"
+										/>
+									) : latestPost.data.heroImage ? (
+										<img
+											width={720}
+											height={360}
+											src={latestPost.data.heroImage}
+											alt=""
+											loading="eager"
+											fetchpriority="high"
+										/>
+									) : (
+										<div class="post-media-placeholder" aria-hidden="true">
+											<span>{latestPost.data.title[0]}</span>
 										</div>
-									</a>
-								</li>
-							);
-						})
-					}
-				</ul>
-			</section>
+									)}
+									<div class="post-media-overlay" aria-hidden="true"></div>
+								</div>
+
+								<div class="featured-card-body">
+									<div class="post-meta-row">
+										<span class="featured-badge">LATEST</span>
+										<p class="post-date">
+											<FormattedDate date={latestPost.data.pubDate} />
+										</p>
+									</div>
+									<h3 class="featured-card-title">{latestPost.data.title}</h3>
+									<p class="featured-card-description">{latestPost.data.description}</p>
+									{latestPost.data.tags && latestPost.data.tags.length > 0 && (
+										<div class="post-tags">
+											{latestPost.data.tags.slice(0, 4).map((tag) => (
+												<span class="post-tag">{tag}</span>
+											))}
+										</div>
+									)}
+									<span class="featured-read-cue">
+										Read article
+										<svg
+											width="15"
+											height="15"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											aria-hidden="true"
+										>
+											<path d="M5 12h14" />
+											<path d="M12 5l7 7-7 7" />
+										</svg>
+									</span>
+								</div>
+							</a>
+						</section>
+					)}
+
+					{topicSections.map((section) => (
+						<section
+							id={section.id}
+							class="blog-section jump-section"
+							aria-labelledby={`${section.id}-heading`}
+						>
+							<div class="section-title-wrap">
+								<div class="title-with-pill">
+									<span class="section-pill">{section.pill}</span>
+									<h2 id={`${section.id}-heading`} class="section-heading">{section.heading}</h2>
+								</div>
+								<span class="section-count-badge">{formatPostCount(section.posts.length)}</span>
+							</div>
+
+							<div class:list={['posts-grid', getGridModifier(section.posts.length)]}>
+								{section.posts.map((post) => {
+									const heroLoader = resolveHeroImage(post.data.heroImage);
+									return (
+										<a href={`/blog/${post.id}/`} class="post-card">
+											<div class="post-card-media">
+												{heroLoader ? (
+													<Image
+														width={720}
+														height={360}
+														src={heroLoader()}
+														alt=""
+														quality={80}
+														format="webp"
+													/>
+												) : post.data.heroImage ? (
+													<img width={720} height={360} src={post.data.heroImage} alt="" />
+												) : (
+													<div class="post-media-placeholder" aria-hidden="true">
+														<span>{post.data.title[0]}</span>
+													</div>
+												)}
+												<div class="post-media-overlay" aria-hidden="true"></div>
+											</div>
+											<div class="post-card-body">
+												<p class="post-date">
+													<FormattedDate date={post.data.pubDate} />
+												</p>
+												<h3 class="post-card-title">{post.data.title}</h3>
+												<p class="post-card-description">{post.data.description}</p>
+												{post.data.tags && post.data.tags.length > 0 && (
+													<div class="post-tags">
+														{post.data.tags.slice(0, 3).map((tag) => (
+															<span class="post-tag">{tag}</span>
+														))}
+													</div>
+												)}
+											</div>
+										</a>
+									);
+								})}
+							</div>
+						</section>
+					))}
+				</div>
+			</div>
 		</main>
 		<Footer />
+
+		<script is:inline>
+			document.addEventListener('DOMContentLoaded', function () {
+				const jumpLinks = Array.from(document.querySelectorAll('[data-jump-link]'));
+				const jumpSections = jumpLinks
+					.map(function (link) {
+						const id = link.getAttribute('data-jump-link');
+						return id ? document.getElementById(id) : null;
+					})
+					.filter(Boolean);
+
+				if (jumpSections.length === 0) return;
+
+				let currentActiveId = '';
+
+				function keepActivePillVisible(activeLink) {
+					const track = activeLink.closest('.jump-nav-track');
+					if (!track || track.scrollWidth <= track.clientWidth) return;
+
+					const trackRect = track.getBoundingClientRect();
+					const linkRect = activeLink.getBoundingClientRect();
+					const targetLeft =
+						track.scrollLeft +
+						(linkRect.left - trackRect.left) -
+						(track.clientWidth - linkRect.width) / 2;
+					const clampedLeft = Math.max(0, Math.min(targetLeft, track.scrollWidth - track.clientWidth));
+					const reducedMotion =
+						window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+					track.scrollTo({
+						left: clampedLeft,
+						behavior: reducedMotion ? 'auto' : 'smooth',
+					});
+				}
+
+				function setActiveJump(activeId) {
+					if (!activeId || activeId === currentActiveId) return;
+					currentActiveId = activeId;
+
+					let activeLink = null;
+					jumpLinks.forEach(function (link) {
+						const isActive = link.getAttribute('data-jump-link') === activeId;
+						link.classList.toggle('is-active', isActive);
+						if (isActive) {
+							link.setAttribute('aria-current', 'location');
+							activeLink = link;
+						} else {
+							link.removeAttribute('aria-current');
+						}
+					});
+
+					if (activeLink) keepActivePillVisible(activeLink);
+				}
+
+				const initialHash = window.location.hash ? window.location.hash.slice(1) : '';
+				if (initialHash && jumpSections.some(function (sec) { return sec.id === initialHash; })) {
+					setActiveJump(initialHash);
+				}
+
+				jumpLinks.forEach(function (link) {
+					link.addEventListener('click', function () {
+						const id = link.getAttribute('data-jump-link');
+						if (id) setActiveJump(id);
+					});
+				});
+
+				if ('IntersectionObserver' in window) {
+					const visibleSectionIds = new Set();
+					const spyObserver = new IntersectionObserver(function (entries) {
+						entries.forEach(function (entry) {
+							if (entry.isIntersecting) visibleSectionIds.add(entry.target.id);
+							else visibleSectionIds.delete(entry.target.id);
+						});
+						const activeSection = jumpSections.find(function (sec) {
+							return visibleSectionIds.has(sec.id);
+						});
+						if (activeSection) {
+							setActiveJump(activeSection.id);
+						}
+					}, {
+						rootMargin: '-18% 0px -65% 0px',
+						threshold: 0,
+					});
+					jumpSections.forEach(function (sec) { spyObserver.observe(sec); });
+				}
+
+				// Keep the final section pill active when scrolled to the bottom of the page
+				const lastSection = jumpSections[jumpSections.length - 1];
+				let bottomCheckPending = false;
+				window.addEventListener('scroll', function () {
+					if (bottomCheckPending) return;
+					bottomCheckPending = true;
+					window.requestAnimationFrame(function () {
+						bottomCheckPending = false;
+						const scrollBottom = window.scrollY + window.innerHeight;
+						const maxScroll = document.documentElement.scrollHeight;
+						if (maxScroll - scrollBottom <= 24) {
+							setActiveJump(lastSection.id);
+						}
+					});
+				}, { passive: true });
+			});
+		</script>
+
+		<style>
+			@media (prefers-reduced-motion: no-preference) {
+				:global(html) {
+					scroll-behavior: smooth;
+				}
+			}
+
+			.blog-page {
+				min-height: calc(100vh - 200px);
+				padding: 1.5rem 1rem 4rem 1rem;
+				box-sizing: border-box;
+				width: 100%;
+				max-width: 100%;
+			}
+
+			.blog-container {
+				max-width: 1400px;
+				margin: 0 auto;
+				width: 100%;
+				box-sizing: border-box;
+				display: flex;
+				flex-direction: column;
+				gap: 1.75rem;
+			}
+
+			/* Telemetry Summary Bar */
+			.blog-telemetry-bar {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				flex-wrap: wrap;
+				gap: 0.75rem;
+				padding: 0.65rem 1.25rem;
+				background: rgba(15, 23, 42, 0.85);
+				backdrop-filter: blur(12px);
+				-webkit-backdrop-filter: blur(12px);
+				border: 1px solid rgba(56, 189, 248, 0.25);
+				border-radius: 10px;
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.78rem;
+				box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+			}
+
+			.telemetry-node {
+				display: flex;
+				align-items: center;
+				gap: 0.55rem;
+			}
+
+			.status-ping {
+				position: relative;
+				display: inline-flex;
+				width: 10px;
+				height: 10px;
+			}
+
+			.status-ping-ring {
+				position: absolute;
+				display: inline-flex;
+				width: 100%;
+				height: 100%;
+				border-radius: 9999px;
+				background-color: #34d399;
+				opacity: 0.75;
+				animation: ping-pulse 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+			}
+
+			.status-ping-dot {
+				position: relative;
+				display: inline-flex;
+				border-radius: 9999px;
+				width: 10px;
+				height: 10px;
+				background-color: #10b981;
+			}
+
+			@keyframes ping-pulse {
+				75%, 100% {
+					transform: scale(2.2);
+					opacity: 0;
+				}
+			}
+
+			.telemetry-label {
+				color: rgb(var(--gray));
+			}
+
+			.telemetry-val {
+				color: #38bdf8;
+				font-weight: 700;
+			}
+
+			.telemetry-tags {
+				display: flex;
+				align-items: center;
+				flex-wrap: wrap;
+				gap: 0.75rem 1.25rem;
+			}
+
+			.telemetry-item .k {
+				color: rgb(var(--gray));
+			}
+
+			.telemetry-item .v {
+				color: #ffffff;
+			}
+
+			.telemetry-item .v-accent {
+				color: #38bdf8;
+			}
+
+			.telemetry-item .v-emerald {
+				color: #34d399;
+			}
+
+			.telemetry-rss-link {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.35rem;
+				padding: 0.18rem 0.6rem;
+				border-radius: 9999px;
+				border: 1px solid rgba(123, 158, 255, 0.3);
+				background: rgba(123, 158, 255, 0.1);
+				color: #c7d6ff;
+				text-decoration: none;
+				font-weight: 700;
+				letter-spacing: 0.04em;
+				transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+			}
+
+			.telemetry-rss-link:hover {
+				color: #ffffff;
+				background: rgba(123, 158, 255, 0.22);
+				border-color: rgba(123, 158, 255, 0.55);
+			}
+
+			.telemetry-rss-link:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 2px;
+			}
+
+			/* Compact Page Header */
+			.blog-header {
+				text-align: center;
+				padding: 0.25rem 0 0;
+			}
+
+			.blog-header h1 {
+				font-size: 2.5rem;
+				margin: 0 0 0.5rem 0;
+				background: linear-gradient(135deg, rgb(var(--black)) 0%, var(--accent) 100%);
+				-webkit-background-clip: text;
+				-webkit-text-fill-color: transparent;
+				background-clip: text;
+			}
+
+			.blog-subtitle {
+				color: rgb(var(--gray));
+				font-size: 1.02rem;
+				margin: 0 auto;
+				max-width: 44rem;
+			}
+
+			/* Sticky Section Jump-Nav Bar */
+			.section-jump-nav {
+				position: sticky;
+				top: calc(var(--site-header-height, 79px) + 0.5rem);
+				z-index: 15;
+				margin-top: -0.5rem;
+				display: flex;
+				justify-content: center;
+			}
+
+			.jump-nav-track {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.3rem;
+				max-width: 100%;
+				padding: 0.35rem;
+				border-radius: 9999px;
+				background: rgba(11, 16, 33, 0.74);
+				backdrop-filter: blur(16px);
+				-webkit-backdrop-filter: blur(16px);
+				border: 1px solid rgba(123, 158, 255, 0.2);
+				box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+				overflow-x: auto;
+				scrollbar-width: none;
+			}
+
+			.jump-nav-track::-webkit-scrollbar {
+				display: none;
+			}
+
+			.jump-nav-pill {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.45rem;
+				padding: 0.38rem 0.9rem;
+				border-radius: 9999px;
+				font-size: 0.78rem;
+				font-weight: 600;
+				color: rgb(var(--gray));
+				text-decoration: none;
+				white-space: nowrap;
+				border: 1px solid transparent;
+				transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+			}
+
+			.jump-nav-pill:hover {
+				color: #ffffff;
+				background: rgba(123, 158, 255, 0.12);
+			}
+
+			.jump-nav-pill.is-active {
+				color: #67e8f9;
+				background: rgba(34, 211, 238, 0.14);
+				border-color: rgba(103, 232, 249, 0.42);
+				box-shadow: 0 0 14px rgba(34, 211, 238, 0.16);
+			}
+
+			.jump-nav-pill:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 2px;
+			}
+
+			.jump-nav-count {
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.68rem;
+				font-weight: 700;
+				padding: 0.05rem 0.4rem;
+				border-radius: 9999px;
+				background: rgba(123, 158, 255, 0.12);
+				color: inherit;
+			}
+
+			.jump-nav-pill.is-active .jump-nav-count {
+				background: rgba(34, 211, 238, 0.18);
+			}
+
+			/* Grouped Blog Sections */
+			.blog-sections {
+				display: flex;
+				flex-direction: column;
+				gap: 3rem;
+			}
+
+			.jump-section {
+				scroll-margin-top: calc(var(--site-header-height, 79px) + 4.75rem);
+			}
+
+			.section-title-wrap {
+				display: flex;
+				justify-content: space-between;
+				align-items: flex-end;
+				flex-wrap: wrap;
+				gap: 1rem;
+				margin-bottom: 1.5rem;
+				border-bottom: 1px solid rgba(123, 158, 255, 0.14);
+				padding-bottom: 0.9rem;
+			}
+
+			.title-with-pill {
+				display: flex;
+				flex-direction: column;
+				gap: 0.35rem;
+			}
+
+			.section-pill {
+				font-size: 0.68rem;
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-weight: 700;
+				color: var(--accent);
+				letter-spacing: 0.08em;
+			}
+
+			.section-heading {
+				font-size: 1.55rem;
+				font-weight: 800;
+				color: #ffffff;
+				margin: 0;
+				letter-spacing: -0.02em;
+			}
+
+			.section-count-badge {
+				display: inline-flex;
+				align-items: center;
+				padding: 0.32rem 0.78rem;
+				border-radius: 9999px;
+				background: rgba(123, 158, 255, 0.1);
+				border: 1px solid rgba(123, 158, 255, 0.25);
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.72rem;
+				font-weight: 700;
+				color: #c7d6ff;
+				letter-spacing: 0.03em;
+			}
+
+			/* Shared Card Surfaces */
+			.featured-post-card,
+			.post-card {
+				display: flex;
+				flex-direction: column;
+				text-decoration: none;
+				border-radius: 14px;
+				background: rgba(15, 23, 42, 0.68);
+				backdrop-filter: blur(12px);
+				-webkit-backdrop-filter: blur(12px);
+				border: 1px solid rgba(123, 158, 255, 0.14);
+				border-top: 3px solid transparent;
+				overflow: hidden;
+				box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+				transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+			}
+
+			.featured-post-card:hover,
+			.post-card:hover {
+				transform: translateY(-4px);
+				border-color: rgba(123, 158, 255, 0.3);
+				border-top-color: var(--accent);
+				box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(123, 158, 255, 0.14);
+			}
+
+			.featured-post-card:focus-visible,
+			.post-card:focus-visible {
+				outline: 2px solid #67e8f9;
+				outline-offset: 3px;
+			}
+
+			/* Featured Latest Hero Card */
+			.featured-post-card {
+				display: grid;
+				grid-template-columns: 1fr;
+			}
+
+			@media (min-width: 860px) {
+				.featured-post-card {
+					grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+					align-items: stretch;
+				}
+			}
+
+			.featured-card-media,
+			.post-card-media {
+				position: relative;
+				width: 100%;
+				aspect-ratio: 2 / 1;
+				overflow: hidden;
+				background: rgba(11, 16, 33, 0.8);
+			}
+
+			@media (min-width: 860px) {
+				.featured-card-media {
+					height: 100%;
+					min-height: 280px;
+				}
+			}
+
+			.featured-card-media img,
+			.post-card-media img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				display: block;
+				border-radius: 0;
+				transition: transform 0.35s ease;
+			}
+
+			.featured-post-card:hover .featured-card-media img,
+			.post-card:hover .post-card-media img {
+				transform: scale(1.04);
+			}
+
+			.post-media-overlay {
+				position: absolute;
+				inset: 0;
+				background: linear-gradient(to top, rgba(11, 16, 33, 0.58) 0%, transparent 55%);
+				pointer-events: none;
+			}
+
+			.post-media-placeholder {
+				width: 100%;
+				height: 100%;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				background: linear-gradient(135deg, rgba(123, 158, 255, 0.16), rgba(75, 110, 223, 0.28));
+				font-size: 2.75rem;
+				font-weight: 700;
+				color: var(--accent);
+			}
+
+			.featured-card-body {
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				gap: 0.9rem;
+				padding: 1.75rem;
+			}
+
+			.post-meta-row {
+				display: flex;
+				align-items: center;
+				flex-wrap: wrap;
+				gap: 0.65rem;
+			}
+
+			.featured-badge {
+				display: inline-flex;
+				align-items: center;
+				padding: 0.16rem 0.55rem;
+				border-radius: 9999px;
+				background: rgba(52, 211, 153, 0.14);
+				border: 1px solid rgba(52, 211, 153, 0.35);
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.66rem;
+				font-weight: 700;
+				color: #34d399;
+				letter-spacing: 0.06em;
+			}
+
+			.featured-card-title {
+				margin: 0;
+				font-size: 1.65rem;
+				font-weight: 800;
+				line-height: 1.22;
+				color: rgb(var(--black));
+				letter-spacing: -0.02em;
+			}
+
+			.featured-card-description {
+				margin: 0;
+				font-size: 0.98rem;
+				line-height: 1.65;
+				color: rgb(var(--gray-dark));
+			}
+
+			.featured-read-cue {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.4rem;
+				margin-top: 0.25rem;
+				font-size: 0.86rem;
+				font-weight: 700;
+				color: var(--accent);
+			}
+
+			/* Topic Post Grid */
+			.posts-grid {
+				display: grid;
+				grid-template-columns: 1fr;
+				gap: 1.5rem;
+			}
+
+			@media (min-width: 640px) {
+				.posts-grid {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+
+				.posts-grid--pair {
+					max-width: 920px;
+				}
+			}
+
+			@media (min-width: 1024px) {
+				.posts-grid {
+					grid-template-columns: repeat(3, minmax(0, 1fr));
+				}
+
+				.posts-grid--pair {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+
+			.posts-grid--single {
+				grid-template-columns: 1fr;
+				max-width: 460px;
+			}
+
+			.post-card {
+				height: 100%;
+			}
+
+			.post-card-body {
+				display: flex;
+				flex-direction: column;
+				flex: 1;
+				gap: 0.65rem;
+				padding: 1.25rem;
+			}
+
+			.post-date {
+				margin: 0;
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.74rem;
+				color: rgb(var(--gray));
+				letter-spacing: 0.02em;
+			}
+
+			.post-card-title {
+				margin: 0;
+				font-size: 1.15rem;
+				font-weight: 700;
+				line-height: 1.3;
+				color: rgb(var(--black));
+			}
+
+			.post-card:hover .post-card-title,
+			.featured-post-card:hover .featured-card-title {
+				color: var(--accent);
+			}
+
+			.post-card-description {
+				margin: 0;
+				font-size: 0.88rem;
+				line-height: 1.58;
+				color: rgb(var(--gray));
+				display: -webkit-box;
+				-webkit-line-clamp: 3;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+			}
+
+			.post-tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+				margin-top: auto;
+				padding-top: 0.35rem;
+			}
+
+			.post-tag {
+				padding: 0.14rem 0.52rem;
+				border-radius: 4px;
+				background: rgba(123, 158, 255, 0.12);
+				border: 1px solid rgba(123, 158, 255, 0.22);
+				font-size: 0.7rem;
+				font-weight: 500;
+				color: #c7d6ff;
+				letter-spacing: 0.02em;
+			}
+
+			@media (max-width: 720px) {
+				.blog-page {
+					padding: 1rem 0.75rem 3rem 0.75rem;
+				}
+
+				.blog-telemetry-bar {
+					flex-direction: column;
+					align-items: flex-start;
+					gap: 0.5rem;
+				}
+
+				.telemetry-tags {
+					gap: 0.5rem 1rem;
+				}
+
+				.blog-header h1 {
+					font-size: 2rem;
+				}
+
+				.section-jump-nav {
+					top: calc(var(--site-header-height, 63px) + 0.5rem);
+					justify-content: flex-start;
+				}
+
+				.jump-nav-track {
+					width: 100%;
+					box-sizing: border-box;
+				}
+
+				.jump-nav-pill {
+					padding: 0.34rem 0.75rem;
+					font-size: 0.74rem;
+				}
+
+				.jump-section {
+					scroll-margin-top: calc(var(--site-header-height, 63px) + 4.25rem);
+				}
+
+				.blog-sections {
+					gap: 2.25rem;
+				}
+
+				.section-heading {
+					font-size: 1.35rem;
+				}
+
+				.featured-card-body {
+					padding: 1.25rem;
+				}
+
+				.featured-card-title {
+					font-size: 1.32rem;
+				}
+
+				.post-card-body {
+					padding: 1rem;
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				.status-ping-ring {
+					animation: none !important;
+				}
+
+				.telemetry-rss-link,
+				.jump-nav-pill,
+				.featured-post-card,
+				.post-card,
+				.featured-card-media img,
+				.post-card-media img {
+					transition: none !important;
+				}
+
+				.featured-post-card:hover,
+				.post-card:hover,
+				.featured-post-card:hover .featured-card-media img,
+				.post-card:hover .post-card-media img {
+					transform: none !important;
+				}
+			}
+		</style>
 	</body>
 </html>
