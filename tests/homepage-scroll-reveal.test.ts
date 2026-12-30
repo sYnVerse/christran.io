@@ -60,10 +60,30 @@ function parseTopLevelRules(css: string): CssRule[] {
 	return rules;
 }
 
-function extractInlineStyles(html: string): string {
-	return [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
-		.map((match) => match[1])
-		.join('\n');
+function isLocalAssetHref(href: string | undefined): href is string {
+	if (!href) return false;
+	if (href.startsWith('//')) return false;
+	return !/^https?:\/\//i.test(href);
+}
+
+function readStylesheetIfLocal(assetsRoot: string, tag: string): string | null {
+	if (!/\brel\s*=\s*["']stylesheet["']/i.test(tag)) return null;
+	const href = tag.match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
+	if (!isLocalAssetHref(href)) return null;
+
+	const cleanHref = href.split(/[?#]/)[0].replace(/^\/+/, '');
+	const cssPath = path.resolve(assetsRoot, cleanHref);
+	if (!cssPath.startsWith(`${assetsRoot}${path.sep}`)) return null;
+	return fs.existsSync(cssPath) ? fs.readFileSync(cssPath, 'utf-8') : null;
+}
+
+function extractBuiltStyles(html: string, htmlPath: string): string {
+	const inlineChunks = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
+	const assetsRoot = path.dirname(htmlPath);
+	const linkedChunks = [...html.matchAll(/<link\b[^>]*>/gi)]
+		.map((match) => readStylesheetIfLocal(assetsRoot, match[0]))
+		.filter((css): css is string => css !== null);
+	return [...inlineChunks, ...linkedChunks].join('\n');
 }
 
 function extractAstroStyle(astroSource: string): string {
@@ -176,7 +196,7 @@ describe('homepage scroll-reveal scoping and bento tile transitions', () => {
 				expect(tag).toContain(bentoCid);
 			}
 
-			const css = extractInlineStyles(html);
+			const css = extractBuiltStyles(html, builtIndexPath);
 			const motionBlocks = extractBalancedBlocks(css, /@media\s*\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)/g);
 			const motionRules = motionBlocks.flatMap(parseTopLevelRules);
 

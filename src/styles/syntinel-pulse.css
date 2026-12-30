@@ -142,6 +142,7 @@
 	color: #f8fafc;
 	line-height: 1.2;
 	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 .metric-ok {
 	color: #34d399;
@@ -166,6 +167,7 @@
 	margin: 0;
 	font-size: 0.76rem;
 	line-height: 1.45;
+	min-height: 2.9em;
 	color: rgb(var(--gray));
 }
 .pulse-status-note code {

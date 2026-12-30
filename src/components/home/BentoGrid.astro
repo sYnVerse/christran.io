@@ -2,8 +2,6 @@
 import '../../styles/edge-telemetry.css';
 import '../../styles/syntinel-pulse.css';
 import { formatBayAreaTime } from '../../lib/home-helpers';
-import EdgeTelemetryIsland from './EdgeTelemetryIsland.astro';
-import SyntinelPulseIsland from './SyntinelPulseIsland.astro';
 
 const initialDate = new Date();
 const initialTime = formatBayAreaTime(initialDate);
@@ -70,58 +68,62 @@ const stackPills = [
 		</div>
 	</article>
 
-	<!-- 2. Live sYnVerse Pulse Tile (5 cols) — Server Island with static fallback -->
+	<!-- 2. Live sYnVerse Pulse Tile (5 cols) — Static fallback hydrated via IntersectionObserver -->
 	<article class="bento-tile tile-pulse" id="synverse-pulse-tile" data-reveal style="--reveal-delay: 80ms">
 		<div class="tile-inner">
-			<SyntinelPulseIsland server:defer flagshipApps={flagshipApps}>
-				<div slot="fallback" class="pulse-island-content" data-pulse-state="fallback">
-					<div class="tile-eyebrow-row">
-						<span class="tile-eyebrow">
-							<span class="pulse-beacon is-fallback" aria-hidden="true"></span>
-							Live sYnVerse Pulse
-						</span>
-						<span class="telemetry-mode is-fallback">Edge Status</span>
+			<div
+				class="pulse-island-content"
+				data-pulse-island
+				data-pulse-state="fallback"
+				data-pulse-cached="false"
+				data-flagship-count={flagshipApps.length}
+			>
+				<div class="tile-eyebrow-row">
+					<span class="tile-eyebrow">
+						<span class="pulse-beacon is-fallback" data-pulse-beacon aria-hidden="true"></span>
+						Live sYnVerse Pulse
+					</span>
+					<span class="telemetry-mode is-fallback" data-pulse-badge>Edge Status</span>
+				</div>
+
+				<div class="pulse-summary" aria-live="polite">
+					<div class="pulse-metric">
+						<span class="metric-value" data-pulse-total>{flagshipApps.length}</span>
+						<span class="metric-label">Services</span>
 					</div>
-
-					<div class="pulse-summary" aria-live="polite">
-						<div class="pulse-metric">
-							<span class="metric-value">{flagshipApps.length}</span>
-							<span class="metric-label">Services</span>
-						</div>
-						<div class="pulse-metric">
-							<span class="metric-value metric-ok">Edge</span>
-							<span class="metric-label">Operational</span>
-						</div>
-						<div class="pulse-metric">
-							<span class="metric-value metric-warn">—</span>
-							<span class="metric-label">Incidents</span>
-						</div>
+					<div class="pulse-metric">
+						<span class="metric-value metric-ok" data-pulse-operational>Edge</span>
+						<span class="metric-label">Operational</span>
 					</div>
-					<p class="pulse-status-note">
-						View live global outage telemetry on <a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer">syntinel.christran.io</a>.
-					</p>
-
-					<ul class="service-list" aria-label="Flagship sYnVerse services">
-						{flagshipApps.map((app) => (
-							<li class="service-row">
-								<a href={app.url} target="_blank" rel="noopener noreferrer" class="service-link">
-									<span class="service-left">
-										<span class="service-dot is-fallback" aria-hidden="true"></span>
-										<span class="service-name">{app.name}</span>
-									</span>
-									<span class="service-role">{app.role}</span>
-								</a>
-							</li>
-						))}
-					</ul>
-
-					<div class="tile-footer-row">
-						<a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer" class="tile-link">
-							Open sYntinel Live Globe <span aria-hidden="true">↗</span>
-						</a>
+					<div class="pulse-metric">
+						<span class="metric-value metric-warn" data-pulse-incidents>—</span>
+						<span class="metric-label" data-pulse-incidents-label>Incidents</span>
 					</div>
 				</div>
-			</SyntinelPulseIsland>
+				<p class="pulse-status-note" data-pulse-note>
+					View live global outage telemetry on <a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer">syntinel.christran.io</a>.
+				</p>
+
+				<ul class="service-list" aria-label="Flagship sYnVerse services">
+					{flagshipApps.map((app) => (
+						<li class="service-row">
+							<a href={app.url} target="_blank" rel="noopener noreferrer" class="service-link">
+								<span class="service-left">
+									<span class="service-dot is-fallback" data-pulse-service-dot aria-hidden="true"></span>
+									<span class="service-name">{app.name}</span>
+								</span>
+								<span class="service-role">{app.role}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+
+				<div class="tile-footer-row">
+					<a href="https://syntinel.christran.io" target="_blank" rel="noopener noreferrer" class="tile-link">
+						Open sYntinel Live Globe <span aria-hidden="true">↗</span>
+					</a>
+				</div>
+			</div>
 		</div>
 	</article>
 
@@ -204,50 +206,48 @@ const stackPills = [
 		</div>
 	</article>
 
-	<!-- 5. Live Edge Network Telemetry Server Island (Full width: 12 cols) -->
+	<!-- 5. Live Edge Network Telemetry (Full width: 12 cols) — Static fallback hydrated via IntersectionObserver -->
 	<article class="bento-tile tile-edge" id="edge-telemetry-tile" data-reveal style="--reveal-delay: 240ms">
 		<div class="tile-inner">
-			<EdgeTelemetryIsland server:defer>
-				<div slot="fallback" class="edge-telemetry-content" data-edge-mode="fallback">
-					<div class="tile-eyebrow-row">
-						<span class="tile-eyebrow">
-							<span class="edge-beacon is-fallback" aria-hidden="true"></span>
-							Edge Network Telemetry
-						</span>
-						<span class="edge-mode-badge is-fallback">Edge Network</span>
-					</div>
-
-					<div class="edge-metrics-grid" role="list" aria-label="Cloudflare edge connection details">
-						<div class="edge-metric-card" role="listitem">
-							<span class="edge-metric-label">Cloudflare PoP</span>
-							<span class="edge-metric-value">Global Edge</span>
-							<span class="edge-metric-sub">Nearest Anycast node</span>
-						</div>
-
-						<div class="edge-metric-card" role="listitem">
-							<span class="edge-metric-label">ASN / Provider</span>
-							<span class="edge-metric-value">Direct</span>
-							<span class="edge-metric-sub">No external IP lookup</span>
-						</div>
-
-						<div class="edge-metric-card" role="listitem">
-							<span class="edge-metric-label">Protocol &amp; TLS</span>
-							<span class="edge-metric-value">HTTPS</span>
-							<span class="edge-metric-sub">HTTP/2 &amp; HTTP/3 capable</span>
-						</div>
-
-						<div class="edge-metric-card" role="listitem">
-							<span class="edge-metric-label">IP Family</span>
-							<span class="edge-metric-value">Dual-Stack</span>
-							<span class="edge-metric-sub">IPv4 / IPv6 ready</span>
-						</div>
-					</div>
-
-					<p class="edge-privacy-note">
-						Static fallback rendered with zero client IP lookups. Live per-request telemetry runs on Cloudflare Workers via <code>request.cf</code>.
-					</p>
+			<div class="edge-telemetry-content" data-edge-island data-edge-mode="fallback">
+				<div class="tile-eyebrow-row">
+					<span class="tile-eyebrow">
+						<span class="edge-beacon is-fallback" data-edge-beacon aria-hidden="true"></span>
+						Edge Network Telemetry
+					</span>
+					<span class="edge-mode-badge is-fallback" data-edge-badge>Edge Network</span>
 				</div>
-			</EdgeTelemetryIsland>
+
+				<div class="edge-metrics-grid" role="list" aria-label="Cloudflare edge connection details">
+					<div class="edge-metric-card" role="listitem">
+						<span class="edge-metric-label">Cloudflare PoP</span>
+						<span class="edge-metric-value" data-edge-pop-value>Global Edge</span>
+						<span class="edge-metric-sub" data-edge-pop-sub>Nearest Anycast node</span>
+					</div>
+
+					<div class="edge-metric-card" role="listitem">
+						<span class="edge-metric-label">ASN / Provider</span>
+						<span class="edge-metric-value" data-edge-asn-value>Direct</span>
+						<span class="edge-metric-sub" data-edge-asn-sub>No external IP lookup</span>
+					</div>
+
+					<div class="edge-metric-card" role="listitem">
+						<span class="edge-metric-label">Protocol &amp; TLS</span>
+						<span class="edge-metric-value" data-edge-transport-value>HTTPS</span>
+						<span class="edge-metric-sub" data-edge-transport-sub>HTTP/2 &amp; HTTP/3 capable</span>
+					</div>
+
+					<div class="edge-metric-card" role="listitem">
+						<span class="edge-metric-label">IP Family</span>
+						<span class="edge-metric-value" data-edge-ip-value>Dual-Stack</span>
+						<span class="edge-metric-sub" data-edge-ip-sub>IPv4 / IPv6 ready</span>
+					</div>
+				</div>
+
+				<p class="edge-privacy-note" data-edge-note>
+					Static fallback rendered with zero client IP lookups. Live per-request telemetry runs on Cloudflare Workers via <code>request.cf</code>.
+				</p>
+			</div>
 		</div>
 	</article>
 </div>
@@ -258,6 +258,9 @@ const stackPills = [
 		formatBayAreaTime,
 		type GraphPayloadRaw,
 	} from '../../lib/home-helpers';
+	import { applyEdgeTelemetry, applySyntinelPulse } from '../../lib/bento-telemetry';
+	import type { EdgeTelemetry } from '../../lib/edge-telemetry';
+	import type { SyntinelStatusSnapshot } from '../../lib/syntinel-status';
 
 	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -600,6 +603,74 @@ const stackPills = [
 		if (graphTile) lazyObserver.observe(graphTile);
 	} else {
 		loadMiniGraph();
+	}
+
+	// 5. Deferred live telemetry hydration (replaces eager server:defer preloads in <head>)
+	const pulseTile = document.getElementById('synverse-pulse-tile');
+	const pulseRoot = pulseTile?.querySelector<HTMLElement>('[data-pulse-island]') ?? null;
+	const edgeTile = document.getElementById('edge-telemetry-tile');
+	const edgeRoot = edgeTile?.querySelector<HTMLElement>('[data-edge-island]') ?? null;
+
+	const fetchJsonOnce = <T,>(
+		url: string,
+		onData: (data: T) => void,
+	): (() => void) => {
+		let loaded = false;
+		return () => {
+			if (loaded) return;
+			loaded = true;
+			void fetch(url, { credentials: 'same-origin' })
+				.then((res) => (res.ok ? (res.json() as Promise<T>) : null))
+				.then((data) => {
+					if (data) onData(data);
+				})
+				.catch(() => {
+					// Preserve static fallback markup when telemetry endpoint is unreachable.
+				});
+		};
+	};
+
+	const loadSyntinelPulse = pulseRoot
+		? fetchJsonOnce<SyntinelStatusSnapshot>('/api/syntinel/status', (snapshot) => {
+				applySyntinelPulse(pulseRoot, snapshot);
+			})
+		: null;
+
+	const loadEdgeTelemetry = edgeRoot
+		? fetchJsonOnce<EdgeTelemetry>('/api/edge/telemetry', (telemetry) => {
+				applyEdgeTelemetry(edgeRoot, telemetry);
+			})
+		: null;
+
+	if ('IntersectionObserver' in window) {
+		const telemetryObserver = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					if (entry.target === pulseTile && loadSyntinelPulse) {
+						loadSyntinelPulse();
+						telemetryObserver.unobserve(entry.target);
+					} else if (entry.target === edgeTile && loadEdgeTelemetry) {
+						loadEdgeTelemetry();
+						telemetryObserver.unobserve(entry.target);
+					}
+				}
+			},
+			{ rootMargin: '150px 0px', threshold: 0.05 },
+		);
+
+		if (pulseTile && loadSyntinelPulse) telemetryObserver.observe(pulseTile);
+		if (edgeTile && loadEdgeTelemetry) telemetryObserver.observe(edgeTile);
+	} else {
+		const triggerFallbackLoad = () => {
+			loadSyntinelPulse?.();
+			loadEdgeTelemetry?.();
+		};
+		if (document.readyState === 'complete') {
+			triggerFallbackLoad();
+		} else {
+			window.addEventListener('load', triggerFallbackLoad, { once: true });
+		}
 	}
 </script>
 

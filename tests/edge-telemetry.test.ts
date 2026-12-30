@@ -110,18 +110,21 @@ describe('edge-telemetry (#92)', () => {
 		});
 	});
 
-	describe('BentoGrid Server Island wiring', () => {
-		it('mounts EdgeTelemetryIsland with server:defer and static slot="fallback"', () => {
+	describe('BentoGrid deferred telemetry wiring', () => {
+		it('hydrates EdgeTelemetry fallback via IntersectionObserver and /api/edge/telemetry', () => {
 			const bento = fs.readFileSync(path.resolve('src/components/home/BentoGrid.astro'), 'utf-8');
-			const island = fs.readFileSync(path.resolve('src/components/home/EdgeTelemetryIsland.astro'), 'utf-8');
+			const route = fs.readFileSync(path.resolve('src/pages/api/edge/telemetry.ts'), 'utf-8');
 
-			expect(bento).toContain('<EdgeTelemetryIsland server:defer>');
-			expect(bento).toContain('slot="fallback"');
+			expect(bento).not.toContain('<EdgeTelemetryIsland server:defer');
+			expect(bento).toContain('data-edge-island');
+			expect(bento).toContain("rootMargin: '150px 0px'");
+			expect(bento).toContain("'/api/edge/telemetry'");
 			expect(bento).not.toContain('\r\n');
-			expect(island).toContain('Astro.request');
-			expect(island).toContain('extractEdgeTelemetry');
-			expect(island).not.toMatch(/fetch\s*\(\s*['"]https?:\/\//);
-			expect(island).not.toContain('\r\n');
+			expect(route).toContain('export const prerender = false;');
+			expect(route).toContain('extractEdgeTelemetry');
+			expect(route).toContain("'Cache-Control': 'no-store'");
+			expect(route).not.toMatch(/fetch\s*\(\s*['"]https?:\/\//);
+			expect(route).not.toContain('\r\n');
 		});
 	});
 });
