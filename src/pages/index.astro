@@ -972,22 +972,63 @@ const quickCommands = [
 
 				// Progressive section reveals
 				const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+				const revealAllImmediately = () => {
+					revealObserver?.disconnect();
+					revealObserver = null;
+					targets.forEach((el) => el.classList.add('is-visible', 'is-revealed'));
+				};
+
+				const parseRevealDelayMs = (el: HTMLElement): number => {
+					const raw = getComputedStyle(el).getPropertyValue('--reveal-delay').trim();
+					const value = Number.parseFloat(raw);
+					if (!Number.isFinite(value) || value <= 0) return 0;
+					return raw.endsWith('s') && !raw.endsWith('ms') ? value * 1000 : value;
+				};
+
 				const markRevealedOnEnd = (el: HTMLElement) => {
 					if (el.classList.contains('is-revealed')) return;
-					const onTransitionEnd = (event: TransitionEvent) => {
-						if (event.target !== el || event.propertyName !== 'transform') return;
-						el.classList.add('is-revealed');
-						el.removeEventListener('transitionend', onTransitionEnd);
+					let fallbackTimer: number | null = null;
+					const clearFallbackTimer = () => {
+						if (fallbackTimer !== null) {
+							window.clearTimeout(fallbackTimer);
+							fallbackTimer = null;
+						}
 					};
-					el.addEventListener('transitionend', onTransitionEnd, { signal });
+
+					const finish = () => {
+						clearFallbackTimer();
+						el.classList.add('is-revealed');
+						el.removeEventListener('transitionend', onTransitionFinish);
+						el.removeEventListener('transitioncancel', onTransitionFinish);
+					};
+
+					const onTransitionFinish = (event: TransitionEvent) => {
+						if (event.target !== el || event.propertyName !== 'transform') return;
+						finish();
+					};
+
+					el.addEventListener('transitionend', onTransitionFinish, { signal });
+					el.addEventListener('transitioncancel', onTransitionFinish, { signal });
+					fallbackTimer = window.setTimeout(finish, parseRevealDelayMs(el) + 750);
+					signal.addEventListener('abort', clearFallbackTimer, { once: true });
 				};
+
+				reducedMotionMq.addEventListener(
+					'change',
+					(event: MediaQueryListEvent) => {
+						if (event.matches) {
+							revealAllImmediately();
+						}
+					},
+					{ signal },
+				);
 
 				if (
 					reducedMotionMq.matches ||
 					!('IntersectionObserver' in window) ||
 					!document.documentElement.classList.contains('reveal-ready')
 				) {
-					targets.forEach((el) => el.classList.add('is-visible', 'is-revealed'));
+					revealAllImmediately();
 				} else {
 					revealObserver = new IntersectionObserver(
 						(entries) => {

@@ -71,6 +71,7 @@ function extractAstroStyle(astroSource: string): string {
 	return match ? match[1] : '';
 }
 
+const isCi = Boolean(process.env.CI);
 const builtIndexPath = path.resolve('.cloudflare/output/v1/workers/default/assets/index.html');
 const hasBuiltIndex = fs.existsSync(builtIndexPath);
 
@@ -110,10 +111,17 @@ describe('homepage scroll-reveal scoping and bento tile transitions', () => {
 		expect(reducedRevealRule!.body).toMatch(/transform\s*:\s*none\s*!important/);
 		expect(reducedRevealRule!.body).toMatch(/transition\s*:\s*none\s*!important/);
 
-		// Ensure the script transitions tiles into .is-revealed after the transform reveal ends
+		// Ensure the script transitions tiles into .is-revealed on end, cancel, fallback timeout, or reduced-motion change
 		expect(indexSource).toContain("event.propertyName !== 'transform'");
+		expect(indexSource).toContain("el.addEventListener('transitionend', onTransitionFinish, { signal })");
+		expect(indexSource).toContain("el.addEventListener('transitioncancel', onTransitionFinish, { signal })");
+		expect(indexSource).toContain("el.removeEventListener('transitionend', onTransitionFinish)");
+		expect(indexSource).toContain("el.removeEventListener('transitioncancel', onTransitionFinish)");
+		expect(indexSource).toContain('window.setTimeout(finish, parseRevealDelayMs(el) + 750)');
+		expect(indexSource).toContain("signal.addEventListener('abort', clearFallbackTimer, { once: true })");
 		expect(indexSource).toContain("el.classList.add('is-revealed')");
 		expect(indexSource).toContain("el.classList.add('is-visible', 'is-revealed')");
+		expect(indexSource).toMatch(/reducedMotionMq\.addEventListener\(\s*'change'/);
 	});
 
 	it('preserves reveal timing and restores snappy hover transitions in BentoGrid.astro', () => {
@@ -147,9 +155,13 @@ describe('homepage scroll-reveal scoping and bento tile transitions', () => {
 		expect(hoverLiftRule!.body).toMatch(/transform\s*:\s*translateY\(\s*-2px\s*\)\s*;/);
 	});
 
-	it.skipIf(!hasBuiltIndex)(
+	it.skipIf(!hasBuiltIndex && !isCi)(
 		'compiles unscoped [data-reveal] selectors that match BentoGrid tiles in built index.html',
 		() => {
+			expect(
+				fs.existsSync(builtIndexPath),
+				`expected built homepage at ${builtIndexPath} when CI=true`,
+			).toBe(true);
 			const html = fs.readFileSync(builtIndexPath, 'utf-8');
 			const bentoTags = [...html.matchAll(/<article[^>]*class="[^"]*\bbento-tile\b[^"]*"[^>]*>/g)].map((m) => m[0]);
 			expect(bentoTags.length).toBe(5);
