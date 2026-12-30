@@ -2,7 +2,9 @@
   "name": "sYnVerse",
   "short_name": "sYnVerse",
   "description": "Portfolio of Chris Tran, a San Francisco Bay Area Network Engineer specializing in IT infrastructure, network security, virtualization, and automation.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "theme_color": "#0B1021",
   "background_color": "#0F172A",
   "display": "standalone",
@@ -22,6 +24,22 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/desktop-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "sYnVerse homepage on desktop"
+    },
+    {
+      "src": "/screenshots/mobile-narrow.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "sYnVerse homepage on mobile"
     }
   ]
 }
