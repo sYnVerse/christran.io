@@ -555,20 +555,22 @@ describe('syntinel-status (#93)', () => {
 		expect(result.statusNote).toContain('unreachable');
 	});
 
-	it('uses SyntinelPulseIsland server:defer in BentoGrid and scopes island CSS', () => {
+	it('hydrates SyntinelPulse via IntersectionObserver and /api/syntinel/status and scopes CSS', () => {
 		const bento = fs.readFileSync(path.resolve('src/components/home/BentoGrid.astro'), 'utf-8');
-		const island = fs.readFileSync(path.resolve('src/components/home/SyntinelPulseIsland.astro'), 'utf-8');
+		const route = fs.readFileSync(path.resolve('src/pages/api/syntinel/status.ts'), 'utf-8');
 		const pulseCss = fs.readFileSync(path.resolve('src/styles/syntinel-pulse.css'), 'utf-8');
 		const edgeCss = fs.readFileSync(path.resolve('src/styles/edge-telemetry.css'), 'utf-8');
 
-		expect(bento).toContain('<SyntinelPulseIsland server:defer');
-		expect(bento).toContain('slot="fallback"');
+		expect(bento).not.toContain('<SyntinelPulseIsland server:defer');
+		expect(bento).toContain('data-pulse-island');
+		expect(bento).toContain("rootMargin: '150px 0px'");
+		expect(bento).toContain("'/api/syntinel/status'");
 		expect(bento).toContain('https://syntinel.christran.io');
 		expect(bento).not.toContain('syntinel.christran.io/api/outages');
 		expect(bento).not.toContain('\r\n');
-		expect(island).toContain('fetchSyntinelStatus');
-		expect(island).toContain("status.state === 'healthy' || status.state === 'advisories'");
-		expect(island).not.toContain('\r\n');
+		expect(route).toContain('export const prerender = false;');
+		expect(route).toContain('fetchSyntinelStatus');
+		expect(route).not.toContain('\r\n');
 		expect(pulseCss).toContain('.pulse-island-content .tile-eyebrow-row');
 		expect(pulseCss).toContain('.pulse-island-content .tile-footer-row');
 		expect(pulseCss).toContain('.pulse-island-content .tile-link');

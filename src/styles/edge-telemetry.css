@@ -139,6 +139,9 @@
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
 	color: rgb(var(--gray));
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .edge-metric-value {
@@ -165,12 +168,20 @@
 	margin: 0;
 	font-size: 0.74rem;
 	line-height: 1.45;
+	min-height: 1.45em;
 	color: rgb(var(--gray));
 }
 
 .edge-privacy-note code {
 	font-size: 0.72rem;
-	padding: 0.08rem 0.32rem;
+	padding: 0 0.28rem;
+	line-height: 1;
+}
+
+@media (max-width: 720px) {
+	.edge-privacy-note {
+		min-height: 2.9em;
+	}
 }
 
 @media (max-width: 960px) {

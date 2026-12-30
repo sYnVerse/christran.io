@@ -48,6 +48,13 @@ export default defineConfig({
         ? { delete: true }
         : { upload: false, injectDebugIds: false },
       release: hasSentryAuthToken ? undefined : { create: false, finalize: false },
+      bundleSizeOptimizations: {
+        excludeDebugStatements: true,
+        excludeTracing: { client: true, server: false },
+        excludeReplayShadowDom: true,
+        excludeReplayIframe: true,
+        excludeReplayWorker: true,
+      },
       silent: !hasSentryAuthToken,
       telemetry: false,
     }),
@@ -59,7 +66,7 @@ export default defineConfig({
     }),
   },
   build: {
-    inlineStylesheets: "always",
+    inlineStylesheets: "auto",
   },
   adapter: cloudflare({
     prerenderEnvironment: "node",
