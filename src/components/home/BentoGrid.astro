@@ -639,6 +639,20 @@ const stackPills = [
 		transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 	}
 
+	/* Keep border/shadow feedback immediate while revealing, then restore crisp hover transitions */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.reveal-ready) .bento-tile[data-reveal]:not(.is-revealed) {
+			transition:
+				opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+				transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+				border-color 0.25s ease 0ms,
+				box-shadow 0.25s ease 0ms;
+		}
+		:global(html.reveal-ready) .bento-tile[data-reveal].is-revealed {
+			transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+		}
+	}
+
 	.bento-tile::before,
 	.bento-tile::after {
 		content: '';
@@ -679,7 +693,8 @@ const stackPills = [
 		.bento-tile:hover::after {
 			opacity: 1;
 		}
-		.bento-tile:hover {
+		.bento-tile:hover,
+		:global(html.reveal-ready) .bento-tile[data-reveal].is-visible:hover {
 			transform: translateY(-2px);
 			box-shadow: 0 18px 42px rgba(0, 0, 0, 0.44);
 		}
