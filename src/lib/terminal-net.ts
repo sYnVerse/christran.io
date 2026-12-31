@@ -8,7 +8,7 @@ export const ALLOWLISTED_DNS_HOSTS = [
 	'christran.io',
 	'syntinel.christran.io',
 	'synx.christran.io',
-	'synid.christran.io',
+	'auth.christran.io',
 ] as const;
 export type AllowlistedDnsHost = (typeof ALLOWLISTED_DNS_HOSTS)[number];
 
