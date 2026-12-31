@@ -2,6 +2,11 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const builtAssetsDir = path.resolve('.cloudflare/output/v1/workers/default/assets');
+const builtPrivacyPath = path.join(builtAssetsDir, 'privacy', 'index.html');
+const builtTermsPath = path.join(builtAssetsDir, 'terms', 'index.html');
+const hasBuiltLegalPages = fs.existsSync(builtPrivacyPath) && fs.existsSync(builtTermsPath);
+
 describe('Support and Privacy Pages (#102)', () => {
 	it('provides a public /support page using BlogPost layout with required links and FAQ', () => {
 		const supportPath = path.resolve('src/pages/support.astro');
@@ -38,5 +43,59 @@ describe('Support and Privacy Pages (#102)', () => {
 		expect(footer).toContain('href="/privacy"');
 		expect(footer).toContain('href="/terms"');
 		expect(footer).not.toContain('\r\n');
+	});
+});
+
+describe('Legal Pages: Sentry Disclosure & Terms Refresh (#154)', () => {
+	it('discloses Sentry error monitoring, opaque sYnID UUID, scrubbing, and retention in /privacy', () => {
+		const privacy = fs.readFileSync(path.resolve('src/pages/privacy.astro'), 'utf-8');
+		expect(privacy).toContain('Last updated: December 30, 2026');
+		expect(privacy).toContain('4. Error Monitoring &amp; Diagnostics (Sentry)');
+		expect(privacy).toContain('Functional Software, Inc.');
+		expect(privacy).toContain('https://sentry.io/privacy/');
+		expect(privacy).toContain('user.id');
+		expect(privacy).toContain('opaque internal sYnID account UUID');
+		expect(privacy).toContain('Guest and unauthenticated sessions do not attach a user ID');
+		expect(privacy).toContain('https://synx.christran.io/privacy');
+		expect(privacy).toContain('5. How We Use Your Information');
+		expect(privacy).toContain('Diagnose errors, monitor service reliability, and fix bugs.');
+		expect(privacy).toContain('6. Account Deletion &amp; Data Retention');
+		expect(privacy).toContain("Sentry's operational retention window");
+		expect(privacy).toContain('7. Contact Us');
+		expect(privacy).not.toContain('\r\n');
+	});
+
+	it('updates /terms for web, mobile, and API/MCP apps, illusYn casing, and /privacy cross-reference', () => {
+		const terms = fs.readFileSync(path.resolve('src/pages/terms.astro'), 'utf-8');
+		expect(terms).toContain('Last updated: December 30, 2026');
+		expect(terms).toContain('web, mobile, and API/MCP applications');
+		expect(terms).toContain('href="/privacy"');
+		expect(terms).toContain('illusYn');
+		expect(terms).not.toContain('IllusYn');
+		expect(terms).toContain('sYnID');
+		expect(terms).toContain('sYnX');
+		expect(terms).toContain('sYnFi');
+		expect(terms).toContain('sYnaxis');
+		expect(terms).toContain('sYnapse');
+		expect(terms).toContain('sYntinel');
+		expect(terms).toContain('sYnTools');
+		expect(terms).toContain('at: <a href="mailto:support@christran.io">support@christran.io</a>.');
+		expect(terms).not.toContain('\r\n');
+	});
+
+	it.runIf(hasBuiltLegalPages)('renders updated legal disclosures and links in built HTML', () => {
+		const privacyHtml = fs.readFileSync(builtPrivacyPath, 'utf-8');
+		expect(privacyHtml).toContain('Last updated: December 30, 2026');
+		expect(privacyHtml).toContain('Error Monitoring &amp; Diagnostics (Sentry)');
+		expect(privacyHtml).toContain('https://sentry.io/privacy/');
+		expect(privacyHtml).toContain('https://synx.christran.io/privacy');
+		expect(privacyHtml).toContain('7. Contact Us');
+
+		const termsHtml = fs.readFileSync(builtTermsPath, 'utf-8');
+		expect(termsHtml).toContain('Last updated: December 30, 2026');
+		expect(termsHtml).toContain('href="/privacy"');
+		expect(termsHtml).toContain('illusYn');
+		expect(termsHtml).not.toContain('IllusYn');
+		expect(termsHtml).toContain('at: <a href="mailto:support@christran.io">support@christran.io</a>.');
 	});
 });
