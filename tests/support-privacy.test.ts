@@ -10,7 +10,18 @@ const hasBuiltLegalPages = fs.existsSync(builtPrivacyPath) && fs.existsSync(buil
 const hasBuiltSupportPage = fs.existsSync(builtSupportPath);
 
 function stripTags(html: string): string {
-	return html.replace(/<[^>]+>/g, '');
+	const chars: string[] = [];
+	let inTag = false;
+	for (const ch of html) {
+		if (ch === '<') {
+			inTag = true;
+		} else if (ch === '>') {
+			inTag = false;
+		} else if (!inTag) {
+			chars.push(ch);
+		}
+	}
+	return chars.join('');
 }
 
 const COLLAPSED_SUPPORT_PATTERNS = [
