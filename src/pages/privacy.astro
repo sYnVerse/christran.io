@@ -7,7 +7,7 @@ import Layout from '../layouts/BlogPost.astro';
 	description="Privacy Policy for christran.io and associated services"
 	showBackLink={false}
 >
-	<p><em>Last updated: December 26, 2026</em></p>
+	<p><em>Last updated: December 30, 2026</em></p>
 
 	<p>
 		This Privacy Policy describes how <strong>christran.io</strong> collects, uses, and discloses your personal information
@@ -30,6 +30,7 @@ import Layout from '../layouts/BlogPost.astro';
 	</p>
 	<ul>
 		<li><strong>Account Information:</strong> If you sign in via our central single sign-on (SSO) service, <a href="https://auth.christran.io/" target="_blank" rel="noopener noreferrer">sYnID</a>, we store your email address and profile identifiers to manage your sessions.</li>
+		<li><strong>Third-Party OAuth &amp; MCP Clients (sYnID):</strong> When you explicitly approve an external OAuth or MCP client (such as Claude or ChatGPT) on the sYnID consent screen, sYnID shares only the identity claims and application scopes you approve on that screen. You can review and revoke authorized clients at any time from your sYnID account settings at <a href="https://auth.christran.io/" target="_blank" rel="noopener noreferrer">auth.christran.io</a>.</li>
 		<li><strong>Cookies:</strong> We use local browser storage and session cookies to keep you signed in across our services.</li>
 		<li><strong>Push Notification Device Tokens (Mobile):</strong> If you opt in to push notifications in our mobile apps (such as sYnX), we store your Firebase Cloud Messaging (FCM) or Apple Push Notification service (APNs) device token solely to deliver requested notifications and reminders. You can revoke notification permissions at any time in your device settings.</li>
 		<li><strong>Optional Calendar Access (Mobile):</strong> With your explicit permission, sYnX may access your device calendar to create or update reminders you choose to sync. Calendar data is only accessed as needed for that feature, is not sold or used for tracking, and you can disable calendar access at any time in your device settings.</li>
@@ -62,7 +63,19 @@ import Layout from '../layouts/BlogPost.astro';
 		All Cloudflare processing is handled for our legitimate business interests in maintaining a secure, performant, and reliable website. For more information, please review the <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare Privacy Policy</a>.
 	</p>
 
-	<h2>4. How We Use Your Information</h2>
+	<h2>4. Error Monitoring &amp; Diagnostics (Sentry)</h2>
+	<p>
+		Our web, mobile, and API/MCP services across the sYnVerse ecosystem use <strong>Sentry</strong> (Functional Software, Inc.) for crash reporting, error monitoring, and reliability diagnostics strictly to detect and fix bugs&mdash;never for advertising, cross-app tracking, or data resale. For more information on how Sentry handles diagnostic data, please review the <a href="https://sentry.io/privacy/" target="_blank" rel="noopener noreferrer">Sentry Privacy Policy</a>.
+	</p>
+	<ul>
+		<li><strong>What Is Sent:</strong> Error messages, stack traces, basic app/runtime metadata, and&mdash;for signed-in users only&mdash;an opaque internal sYnID account UUID (<code>user.id</code>) so we can measure user impact and troubleshoot failures.</li>
+		<li><strong>What Is Scrubbed / Excluded:</strong> Emails, display names, IP addresses, auth tokens, URL query parameters, request/response bodies, and user content (such as tasks, notes, or financial records) are scrubbed before events leave the app or server. Guest and unauthenticated sessions do not attach a user ID.</li>
+	</ul>
+	<p>
+		Individual apps with specialized third-party integrations (such as sYnX's Google Tasks sync) may provide supplemental app-specific disclosures (for example, <a href="https://synx.christran.io/privacy" target="_blank" rel="noopener noreferrer">synx.christran.io/privacy</a>).
+	</p>
+
+	<h2>5. How We Use Your Information</h2>
 	<p>
 		Any information collected is used solely to:
 	</p>
@@ -70,16 +83,17 @@ import Layout from '../layouts/BlogPost.astro';
 		<li>Authenticate your user session.</li>
 		<li>Prevent abuse, fraud, and server resource depletion.</li>
 		<li>Provide the core features of the applications (e.g. saving generated images to your profile gallery).</li>
+		<li>Diagnose errors, monitor service reliability, and fix bugs.</li>
 	</ul>
 
-	<h2>5. Account Deletion &amp; Data Retention</h2>
+	<h2>6. Account Deletion &amp; Data Retention</h2>
 	<p>
 		You may request deletion of your sYnVerse account at any time through your <a href="https://auth.christran.io/" target="_blank" rel="noopener noreferrer">sYnID</a> account settings. Upon request, your account enters a <strong>30-day scheduled permanent deletion</strong> period, during which you can sign back in to cancel the request. Once the 30-day period elapses,
 		your account profile, associated application data, and registered mobile push notification device
-		tokens are permanently deleted.
+		tokens are permanently deleted. Scrubbed Sentry error logs are automatically purged after Sentry's operational retention window rather than retained indefinitely.
 	</p>
 
-	<h2>6. Contact Us</h2>
+	<h2>7. Contact Us</h2>
 	<p>
 		If you have any questions or concerns about this Privacy Policy or our data practices, please contact us at: <a href="mailto:privacy@christran.io">privacy@christran.io</a>.
 		For app support and help guides, visit our <a href="/support">Support</a> page.
