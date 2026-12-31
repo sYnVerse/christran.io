@@ -62,6 +62,10 @@ describe('Legal Pages: Sentry Disclosure & Terms Refresh (#154)', () => {
 		expect(privacy).toContain('6. Account Deletion &amp; Data Retention');
 		expect(privacy).toContain("Sentry's operational retention window");
 		expect(privacy).toContain('7. Contact Us');
+		expect(privacy).toContain('Third-Party OAuth &amp; MCP Clients (sYnID)');
+		expect(privacy).toContain('Claude or ChatGPT');
+		expect(privacy).toContain('review and revoke authorized clients');
+		expect(privacy).toContain('https://auth.christran.io/');
 		expect(privacy).not.toContain('\r\n');
 	});
 
@@ -90,6 +94,8 @@ describe('Legal Pages: Sentry Disclosure & Terms Refresh (#154)', () => {
 		expect(privacyHtml).toContain('https://sentry.io/privacy/');
 		expect(privacyHtml).toContain('https://synx.christran.io/privacy');
 		expect(privacyHtml).toContain('7. Contact Us');
+		expect(privacyHtml).toContain('Third-Party OAuth &amp; MCP Clients (sYnID)');
+		expect(privacyHtml).toContain('review and revoke authorized clients');
 
 		const termsHtml = fs.readFileSync(builtTermsPath, 'utf-8');
 		expect(termsHtml).toContain('Last updated: December 30, 2026');
