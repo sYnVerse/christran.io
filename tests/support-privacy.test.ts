@@ -24,25 +24,45 @@ function stripTags(html: string): string {
 	return chars.join('');
 }
 
+const ECOSYSTEM_APPS = [
+	{ name: 'sYnID', url: 'https://auth.christran.io/', host: 'auth.christran.io' },
+	{ name: 'sYnX', url: 'https://synx.christran.io/', host: 'synx.christran.io' },
+	{ name: 'sYnFi', url: 'https://synfi.christran.io/', host: 'synfi.christran.io' },
+	{ name: 'illusYn', url: 'https://illusyn.christran.io/', host: 'illusyn.christran.io' },
+	{ name: 'sYnaxis', url: 'https://synaxis.christran.io/', host: 'synaxis.christran.io' },
+	{ name: 'sYnapse', url: 'https://synapse.christran.io/', host: 'synapse.christran.io' },
+	{ name: 'sYntinel', url: 'https://syntinel.christran.io/', host: 'syntinel.christran.io' },
+	{ name: 'sYnTools', url: 'https://tools.christran.io/', host: 'tools.christran.io' },
+];
+
 const COLLAPSED_SUPPORT_PATTERNS = [
-	'forsYnX',
-	',sYnID',
+	'asYnVerse',
+	'thesYnVerse',
+	'underchristran.io',
 	'Email:support@christran.io',
-	'Requests:github.com/',
+	'Requests:Open',
+	'undergithub.com/sYnVerse',
+	'github.com/sYnVersefor',
+	'emailsupport@',
 	'Policies:Privacy Policy',
 	'contactsupport@',
 	'yoursYnIDaccount',
-	'emailsupport@',
 	'ourPrivacy Policy',
 	'ourTerms of Service',
 	'a30-day',
+	...ECOSYSTEM_APPS.map((app) => `${app.name}(${app.host})`),
 ];
 
 const COLLAPSED_SUPPORT_HTML_SNIPPETS = [
+	'a<strong>sYnVerse',
+	'the<strong>sYnVerse',
+	'under<strong>christran.io',
 	'Email:<a',
 	'Email:</strong><a',
 	'Requests:<a',
-	'Requests:</strong><a',
+	'Requests:</strong>Open',
+	'under<a',
+	'</a>for public',
 	'Policies:<a',
 	'Policies:</strong><a',
 	'contact<a',
@@ -50,6 +70,7 @@ const COLLAPSED_SUPPORT_HTML_SNIPPETS = [
 	'email<a',
 	'our<a',
 	'</a>account',
+	'</a>(<code>',
 ];
 
 describe('Support and Privacy Pages (#102)', () => {
@@ -62,7 +83,7 @@ describe('Support and Privacy Pages (#102)', () => {
 		expect(content).toContain('sYnX');
 		expect(content).toContain('sYnID');
 		expect(content).toContain('mailto:support@christran.io');
-		expect(content).toContain('https://github.com/sYnVerse/sYnX/issues');
+		expect(content).toContain('https://github.com/sYnVerse');
 		expect(content).toContain('href="/privacy"');
 		expect(content).toContain('href="/terms"');
 		expect(content).toContain('30-day');
@@ -151,18 +172,25 @@ describe('Legal Pages: Sentry Disclosure & Terms Refresh (#154)', () => {
 	});
 });
 
-describe('Support Page Inline Spacing & auth.christran.io URLs (#156)', () => {
-	it('uses auth.christran.io and preserves inline spacing in src/pages/support.astro', () => {
+describe('Support Page Ecosystem Coverage & Inline Spacing (#156, #158)', () => {
+	it('lists all 8 sYnVerse apps, org bug reporting, auth.christran.io, and preserved spacing in src/pages/support.astro', () => {
 		const content = fs.readFileSync(path.resolve('src/pages/support.astro'), 'utf-8');
 		expect(content).toContain('Last updated: December 30, 2026');
 		expect(content).toContain('https://auth.christran.io/');
 		expect(content).toContain('>auth.christran.io</a>');
 		expect(content).not.toContain('synid.christran.io');
-		expect(content).toContain('for <a href="https://synx.christran.io/"');
-		expect(content).toContain('</a>, <a href="https://auth.christran.io/"');
+		expect(content).not.toContain('https://github.com/sYnVerse/sYnX/issues');
+		expect(content).toContain('a <strong>sYnVerse</strong> web, mobile, or API/MCP application?');
+		expect(content).toContain('across the <strong>sYnVerse</strong> ecosystem');
+		expect(content).toContain('hosted under <strong>christran.io</strong>.');
 		expect(content).toContain('<strong>Email:</strong> <a href="mailto:support@christran.io">');
-		expect(content).toContain('<strong>Bug Reports &amp; Feature Requests:</strong> <a href="https://github.com/sYnVerse/sYnX/issues"');
+		expect(content).toContain('<strong>Bug Reports &amp; Feature Requests:</strong> Open an issue in the relevant repository under <a href="https://github.com/sYnVerse" target="_blank" rel="noopener noreferrer">github.com/sYnVerse</a> for public repositories (such as sYnX, sYnTools, and sYntinel). For private apps or general issues, email <a href="mailto:support@christran.io">support@christran.io</a>.');
 		expect(content).toContain('<strong>Policies:</strong> <a href="/privacy">');
+		for (const app of ECOSYSTEM_APPS) {
+			expect(content).toContain(
+				`<li><a href="${app.url}" target="_blank" rel="noopener noreferrer"><strong>${app.name}</strong></a> (<code>${app.host}</code>) — `
+			);
+		}
 		expect(content).toContain('contact <a href="mailto:support@christran.io">');
 		expect(content).toContain('your <a href="https://auth.christran.io/"');
 		expect(content).toContain('sYnID</a> account settings');
@@ -176,12 +204,14 @@ describe('Support Page Inline Spacing & auth.christran.io URLs (#156)', () => {
 		expect(content).not.toContain('\r\n');
 	});
 
-	it.runIf(hasBuiltSupportPage)('renders auth.christran.io and preserved inline spaces in built /support HTML', () => {
+	it.runIf(hasBuiltSupportPage)('renders all 8 apps, org bug reporting, and preserved inline spaces in built /support HTML', () => {
 		const html = fs.readFileSync(builtSupportPath, 'utf-8');
 		expect(html).toContain('Last updated: December 30, 2026');
 		expect(html).toContain('https://auth.christran.io/');
 		expect(html).toContain('>auth.christran.io</a>');
 		expect(html).not.toContain('synid.christran.io');
+		expect(html).not.toContain('https://github.com/sYnVerse/sYnX/issues');
+		expect(html).toContain('https://github.com/sYnVerse');
 
 		const text = stripTags(html);
 		for (const collapsed of COLLAPSED_SUPPORT_PATTERNS) {
@@ -190,10 +220,16 @@ describe('Support Page Inline Spacing & auth.christran.io URLs (#156)', () => {
 		for (const snippet of COLLAPSED_SUPPORT_HTML_SNIPPETS) {
 			expect(html).not.toContain(snippet);
 		}
-		expect(text).toContain('questions for sYnX, sYnID, and other apps');
+		expect(text).toContain('a sYnVerse web, mobile, or API/MCP application?');
+		expect(text).toContain('across the sYnVerse ecosystem');
+		expect(text).toContain('hosted under christran.io.');
 		expect(text).toContain('Email: support@christran.io');
-		expect(text).toContain('Bug Reports &amp; Feature Requests: github.com/sYnVerse/sYnX/issues');
+		expect(text).toContain('Bug Reports &amp; Feature Requests: Open an issue in the relevant repository under github.com/sYnVerse for public repositories (such as sYnX, sYnTools, and sYntinel). For private apps or general issues, email support@christran.io.');
 		expect(text).toContain('Policies: Privacy Policy');
+		for (const app of ECOSYSTEM_APPS) {
+			expect(html).toContain(`href="${app.url}"`);
+			expect(text).toContain(`${app.name} (${app.host}) — `);
+		}
 		expect(text).toContain('contact support@christran.io');
 		expect(text).toContain('through your sYnID account settings');
 		expect(text).toContain('after a 30-day grace period');
