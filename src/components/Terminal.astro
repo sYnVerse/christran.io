@@ -726,7 +726,7 @@
 					'dig christran.io',
 					'dig syntinel.christran.io',
 					'dig synx.christran.io',
-					'dig synid.christran.io',
+					'dig auth.christran.io',
 					'traceroute career',
 					'explore',
 					'shortestpath',
@@ -1089,7 +1089,7 @@
 					},
 					dig: function (args) {
 						const host = (args || '').trim().toLowerCase();
-						const allowlist = ['christran.io', 'syntinel.christran.io', 'synx.christran.io', 'synid.christran.io'];
+						const allowlist = ['christran.io', 'syntinel.christran.io', 'synx.christran.io', 'auth.christran.io'];
 						if (!host) {
 							return 'Usage: dig <host>\nAllowlisted hosts: ' + allowlist.join(', ');
 						}

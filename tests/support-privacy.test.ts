@@ -5,7 +5,41 @@ import path from 'node:path';
 const builtAssetsDir = path.resolve('.cloudflare/output/v1/workers/default/assets');
 const builtPrivacyPath = path.join(builtAssetsDir, 'privacy', 'index.html');
 const builtTermsPath = path.join(builtAssetsDir, 'terms', 'index.html');
+const builtSupportPath = path.join(builtAssetsDir, 'support', 'index.html');
 const hasBuiltLegalPages = fs.existsSync(builtPrivacyPath) && fs.existsSync(builtTermsPath);
+const hasBuiltSupportPage = fs.existsSync(builtSupportPath);
+
+function stripTags(html: string): string {
+	return html.replace(/<[^>]+>/g, '');
+}
+
+const COLLAPSED_SUPPORT_PATTERNS = [
+	'forsYnX',
+	',sYnID',
+	'Email:support@christran.io',
+	'Requests:github.com/',
+	'Policies:Privacy Policy',
+	'contactsupport@',
+	'yoursYnIDaccount',
+	'emailsupport@',
+	'ourPrivacy Policy',
+	'ourTerms of Service',
+	'a30-day',
+];
+
+const COLLAPSED_SUPPORT_HTML_SNIPPETS = [
+	'Email:<a',
+	'Email:</strong><a',
+	'Requests:<a',
+	'Requests:</strong><a',
+	'Policies:<a',
+	'Policies:</strong><a',
+	'contact<a',
+	'your<a',
+	'email<a',
+	'our<a',
+	'</a>account',
+];
 
 describe('Support and Privacy Pages (#102)', () => {
 	it('provides a public /support page using BlogPost layout with required links and FAQ', () => {
@@ -103,5 +137,57 @@ describe('Legal Pages: Sentry Disclosure & Terms Refresh (#154)', () => {
 		expect(termsHtml).toContain('illusYn');
 		expect(termsHtml).not.toContain('IllusYn');
 		expect(termsHtml).toContain('at: <a href="mailto:support@christran.io">support@christran.io</a>.');
+	});
+});
+
+describe('Support Page Inline Spacing & auth.christran.io URLs (#156)', () => {
+	it('uses auth.christran.io and preserves inline spacing in src/pages/support.astro', () => {
+		const content = fs.readFileSync(path.resolve('src/pages/support.astro'), 'utf-8');
+		expect(content).toContain('Last updated: December 30, 2026');
+		expect(content).toContain('https://auth.christran.io/');
+		expect(content).toContain('>auth.christran.io</a>');
+		expect(content).not.toContain('synid.christran.io');
+		expect(content).toContain('for <a href="https://synx.christran.io/"');
+		expect(content).toContain('</a>, <a href="https://auth.christran.io/"');
+		expect(content).toContain('<strong>Email:</strong> <a href="mailto:support@christran.io">');
+		expect(content).toContain('<strong>Bug Reports &amp; Feature Requests:</strong> <a href="https://github.com/sYnVerse/sYnX/issues"');
+		expect(content).toContain('<strong>Policies:</strong> <a href="/privacy">');
+		expect(content).toContain('contact <a href="mailto:support@christran.io">');
+		expect(content).toContain('your <a href="https://auth.christran.io/"');
+		expect(content).toContain('sYnID</a> account settings');
+		expect(content).toContain('after a <strong>30-day grace period</strong>');
+		expect(content).toContain('email <a href="mailto:support@christran.io">');
+		expect(content).toContain('in our <a href="/privacy">');
+		expect(content).toContain('in our <a href="/terms">');
+		for (const snippet of COLLAPSED_SUPPORT_HTML_SNIPPETS) {
+			expect(content).not.toContain(snippet);
+		}
+		expect(content).not.toContain('\r\n');
+	});
+
+	it.runIf(hasBuiltSupportPage)('renders auth.christran.io and preserved inline spaces in built /support HTML', () => {
+		const html = fs.readFileSync(builtSupportPath, 'utf-8');
+		expect(html).toContain('Last updated: December 30, 2026');
+		expect(html).toContain('https://auth.christran.io/');
+		expect(html).toContain('>auth.christran.io</a>');
+		expect(html).not.toContain('synid.christran.io');
+
+		const text = stripTags(html);
+		for (const collapsed of COLLAPSED_SUPPORT_PATTERNS) {
+			expect(text).not.toContain(collapsed);
+		}
+		for (const snippet of COLLAPSED_SUPPORT_HTML_SNIPPETS) {
+			expect(html).not.toContain(snippet);
+		}
+		expect(text).toContain('questions for sYnX, sYnID, and other apps');
+		expect(text).toContain('Email: support@christran.io');
+		expect(text).toContain('Bug Reports &amp; Feature Requests: github.com/sYnVerse/sYnX/issues');
+		expect(text).toContain('Policies: Privacy Policy');
+		expect(text).toContain('contact support@christran.io');
+		expect(text).toContain('through your sYnID account settings');
+		expect(text).toContain('after a 30-day grace period');
+		expect(text).toContain('email support@christran.io');
+		expect(text).toContain('in our Privacy Policy');
+		expect(text).toContain('in our Terms of Service');
 	});
 });
