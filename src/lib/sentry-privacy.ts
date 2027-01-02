@@ -139,3 +139,75 @@ export function scrubSpan(span: StreamedSpanJSON): StreamedSpanJSON {
   }
   return span;
 }
+
+const SCANNER_PROBE_PATTERNS: RegExp[] = [
+  /^\/\.env(?:$|[/.])/i,
+  /^\/\.git(?:$|\/)/i,
+  /^\/wp-admin(?:$|\/)/i,
+  /^\/wp-login(?:\.php)?(?:$|\/)/i,
+  /^\/xmlrpc\.php$/i,
+  /^\/config\.json$/i,
+  /^\/appsettings\.json$/i,
+  /\.php$/i,
+  /\.aspx?$/i,
+];
+
+export interface ServerTraceSamplingContext {
+  name?: string;
+  attributes?: Record<string, unknown>;
+  normalizedRequest?: { url?: string };
+}
+
+function extractPathname(raw: unknown): string | null {
+  if (typeof raw !== "string" || raw.length === 0) return null;
+  if (raw.startsWith("/")) {
+    return stripUrlQueryAndHash(raw);
+  }
+  try {
+    return new URL(raw).pathname;
+  } catch {
+    return null;
+  }
+}
+
+function extractPathFromName(name: unknown): string | null {
+  if (typeof name !== "string" || name.length === 0) return null;
+  const trimmed = name.trim();
+  const spaceIndex = trimmed.indexOf(" ");
+  const candidate = spaceIndex === -1 ? trimmed : trimmed.slice(spaceIndex + 1);
+  return extractPathname(candidate);
+}
+
+function resolveSamplingPathname(context: ServerTraceSamplingContext): string | null {
+  const attrs = context.attributes;
+  const candidates = [
+    extractPathname(context.normalizedRequest?.url),
+    extractPathname(attrs?.["url.path"]),
+    extractPathname(attrs?.["http.target"]),
+    extractPathname(attrs?.["url.full"]),
+    extractPathFromName(context.name),
+  ];
+  return candidates.find((path) => path !== null) ?? null;
+}
+
+export function isScannerProbePath(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  const clean = stripUrlQueryAndHash(pathname);
+  return SCANNER_PROBE_PATTERNS.some((pattern) => pattern.test(clean));
+}
+
+export function createServerTracesSampler(environment: string) {
+  const baseRate = environment === "development" ? 1.0 : 0.1;
+  return (context: ServerTraceSamplingContext): number => {
+    const pathname = resolveSamplingPathname(context);
+    return isScannerProbePath(pathname) ? 0 : baseRate;
+  };
+}
+
+export function resolveSentryRelease(
+  envRelease: string | undefined,
+  buildRelease: string | undefined,
+  cfVersionId: string | undefined,
+): string | undefined {
+  return envRelease?.trim() || buildRelease?.trim() || cfVersionId?.trim() || undefined;
+}

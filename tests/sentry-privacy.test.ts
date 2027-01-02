@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   RESTRICTIVE_DATA_COLLECTION,
+  createServerTracesSampler,
+  isScannerProbePath,
+  resolveSentryRelease,
   scrubBreadcrumb,
   scrubEvent,
   scrubSpan,
@@ -153,5 +156,40 @@ describe('sentry-privacy', () => {
       'url.full': 'https://christran.io/posts',
       'http.response.status_code': 200,
     });
+  });
+
+  it('drops vulnerability-scanner probe paths in server tracesSampler', () => {
+    const prodSampler = createServerTracesSampler('production');
+    const devSampler = createServerTracesSampler('development');
+
+    for (const probe of [
+      '/.env',
+      '/.env.local',
+      '/.git/config',
+      '/wp-admin',
+      '/wp-admin/setup-config.php',
+      '/wp-login.php',
+      '/xmlrpc.php',
+      '/config.json',
+      '/appsettings.json',
+      '/shell.php',
+      '/admin.asp',
+      '/login.aspx',
+    ]) {
+      expect(isScannerProbePath(probe), probe).toBe(true);
+      expect(prodSampler({ attributes: { 'url.path': probe } }), probe).toBe(0);
+      expect(devSampler({ name: `GET ${probe}` }), probe).toBe(0);
+    }
+
+    expect(isScannerProbePath('/blog')).toBe(false);
+    expect(prodSampler({ attributes: { 'url.path': '/api/homelab/heartbeat' } })).toBe(0.1);
+    expect(devSampler({ normalizedRequest: { url: 'https://christran.io/posts' } })).toBe(1.0);
+  });
+
+  it('prefers env SENTRY_RELEASE over build release and CF version metadata', () => {
+    expect(resolveSentryRelease('env-sha', 'build-sha', 'cf-uuid')).toBe('env-sha');
+    expect(resolveSentryRelease(undefined, 'build-sha', 'cf-uuid')).toBe('build-sha');
+    expect(resolveSentryRelease('', '', 'cf-uuid')).toBe('cf-uuid');
+    expect(resolveSentryRelease(undefined, undefined, undefined)).toBeUndefined();
   });
 });
