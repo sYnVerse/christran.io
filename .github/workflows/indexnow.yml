@@ -1,0 +1,51 @@
+name: Submit IndexNow
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'tools/**'
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview payload without submitting to IndexNow'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    name: Submit URLs to IndexNow
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Wait for Cloudflare deployment
+        if: github.event_name == 'push'
+        run: sleep 60
+
+      - name: Submit URLs to IndexNow
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            node scripts/submit-indexnow.mjs --dry-run
+          else
+            node scripts/submit-indexnow.mjs
+          fi
